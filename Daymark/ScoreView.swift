@@ -121,6 +121,7 @@ struct ScoreView: View {
                             .foregroundStyle(Theme.muted)
                             .multilineTextAlignment(.leading)
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

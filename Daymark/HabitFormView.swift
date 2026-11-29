@@ -147,6 +147,8 @@ struct HabitFormView: View {
                 .foregroundStyle(Theme.ink)
                 .frame(width: 52, height: 52)
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
+                // The box is only an outline, so without this only the symbol would take a tap.
+                .contentShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

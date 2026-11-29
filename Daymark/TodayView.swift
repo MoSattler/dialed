@@ -414,6 +414,7 @@ struct HabitCard: View {
                     }
                     .foregroundStyle(summary.tier.text)
                     .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(habit.name), \(summary.percentText), open the 4-week view")
