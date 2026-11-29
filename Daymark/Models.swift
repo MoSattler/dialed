@@ -34,10 +34,7 @@ final class Habit {
         entries.first { $0.day == day }
     }
 
-    /// The answers in the form the scoring rules work on.
-    ///
-    /// The habit counts from the day it was added, or from the earliest answer if days before
-    /// that were filled in afterwards.
+    /// The answers in the form the scoring rules work on. The habit counts from its first answer.
     var history: HabitHistory {
         var done = Set<Int>()
         var answered = Set<Int>()
@@ -45,8 +42,7 @@ final class Habit {
             answered.insert(entry.day)
             if entry.done { done.insert(entry.day) }
         }
-        let startDay = min(createdDay, answered.min() ?? createdDay)
-        return HabitHistory(count: targetCount, per: period, startDay: startDay, doneDays: done, answeredDays: answered)
+        return HabitHistory(count: targetCount, per: period, doneDays: done, answeredDays: answered)
     }
 
     /// Sets the answer for a day: true for Yes, false for No, nil to erase it.

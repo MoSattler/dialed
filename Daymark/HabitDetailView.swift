@@ -47,8 +47,8 @@ struct HabitDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary.percentText)
                         .font(Theme.title(40))
-                        .foregroundStyle(summary.tier.text)
-                    Text("\(summary.done) done, pace \(HabitSummary.tidy(summary.pace))")
+                        .foregroundStyle(summary.percentColor)
+                    Text(summary.progressText)
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                 }
@@ -64,7 +64,7 @@ struct HabitDetailView: View {
             }
 
             PaceBar(
-                ratio: summary.answeredToday ? summary.ratio : summary.ifNo,
+                ratio: summary.answeredToday ? summary.ratio ?? 0 : summary.ifNo,
                 tier: summary.tier,
                 floor: scoring.rules.floor,
                 preview: summary.answeredToday ? 0 : summary.ifYes - summary.ifNo
@@ -168,7 +168,7 @@ struct HabitDetailView: View {
             Text("How the 4-week number has moved")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-            TrendChart(values: scoring.trend(summary.history, today: today), dot: summary.tier.fill)
+            TrendChart(values: scoring.trend(summary.history, today: today), dot: summary.tier?.fill ?? Theme.neutralSwatch)
             HStack {
                 Text("12 weeks ago")
                 Spacer()

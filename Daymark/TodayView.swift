@@ -169,7 +169,8 @@ struct TodayView: View {
 
     @ViewBuilder
     private var scoreCard: some View {
-        let ratios = habits.map { scoring.currentRatio($0.history, today: today) }
+        // Habits without answers have no score yet, so they are left out; with none answered there is no card.
+        let ratios = habits.compactMap { scoring.currentRatio($0.history, today: today) }
         if let overall = scoring.overall(ratios) {
             let verdict = scoring.verdict(overall)
             NavigationLink(value: Route.score) {
@@ -412,7 +413,7 @@ struct HabitCard: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .semibold))
                     }
-                    .foregroundStyle(summary.tier.text)
+                    .foregroundStyle(summary.percentColor)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }

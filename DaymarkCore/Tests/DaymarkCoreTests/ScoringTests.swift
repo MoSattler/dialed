@@ -7,8 +7,8 @@ final class ScoringTests: XCTestCase {
     let scoring = Scoring()
     let today = 100
 
-    /// A habit that started long ago, with `done` marking the days done counted back from yesterday:
-    /// index 0 is yesterday, index 1 the day before, and so on.
+    /// A habit answered every day for `done.count` days up to yesterday, with `done` marking the days
+    /// done counted back from yesterday: index 0 is yesterday, index 1 the day before, and so on.
     func history(perWeek: Int, doneBackFromYesterday done: [Bool], answeredToday: Bool? = nil) -> HabitHistory {
         var doneDays = Set<Int>()
         var answered = Set<Int>()
@@ -21,7 +21,12 @@ final class ScoringTests: XCTestCase {
             answered.insert(today)
             if answeredToday { doneDays.insert(today) }
         }
-        return HabitHistory(count: perWeek, per: .week, startDay: -1000, doneDays: doneDays, answeredDays: answered)
+        return HabitHistory(count: perWeek, per: .week, doneDays: doneDays, answeredDays: answered)
+    }
+
+    /// Today's ratio, for habits that have answers.
+    func current(_ habit: HabitHistory) -> Double {
+        scoring.currentRatio(habit, today: today)!
     }
 
     /// `count` done days spread over the last `span` days before today.
@@ -34,7 +39,7 @@ final class ScoringTests: XCTestCase {
     func testBeforeTodayIsAnsweredTheWindowIs27Days() {
         // Running: 5 a week, 20 runs in the last 27 days. 5/7 * 27 = 19.29.
         let running = history(perWeek: 5, doneBackFromYesterday: spread(20))
-        XCTAssertEqual(Scoring.percent(scoring.currentRatio(running, today: today)), 104)
+        XCTAssertEqual(Scoring.percent(current(running)), 104)
     }
 
     func testAnsweringTodayUsesTheFull28Days() {
@@ -43,13 +48,13 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(Scoring.percent(scoring.ratio(running, today: today, ifDone: false)), 100)
 
         let answeredNo = history(perWeek: 5, doneBackFromYesterday: spread(20), answeredToday: false)
-        XCTAssertEqual(scoring.currentRatio(answeredNo, today: today), 1.0, accuracy: 1e-9)
+        XCTAssertEqual(current(answeredNo), 1.0, accuracy: 1e-9)
     }
 
     func testDailyHabitWithOneMiss() {
         // Reading: every day, 26 of the last 27 days.
         let reading = history(perWeek: 7, doneBackFromYesterday: spread(26))
-        XCTAssertEqual(Scoring.percent(scoring.currentRatio(reading, today: today)), 96)
+        XCTAssertEqual(Scoring.percent(current(reading)), 96)
         XCTAssertEqual(Scoring.percent(scoring.ratio(reading, today: today, ifDone: false)), 93)
     }
 
@@ -62,8 +67,8 @@ final class ScoringTests: XCTestCase {
 
     func testMonthlyTarget() {
         // 13 times a month is 13 / 30.4375 a day, so about 11.96 in 28 days.
-        let habit = HabitHistory(count: 13, per: .month, startDay: -1000, doneDays: Set(73...84), answeredDays: Set(73...100))
-        XCTAssertEqual(scoring.ratio(habit, endOf: today), 12 / (13 / 30.4375 * 28), accuracy: 1e-9)
+        let habit = HabitHistory(count: 13, per: .month, doneDays: Set(73...84), answeredDays: Set(73...100))
+        XCTAssertEqual(scoring.ratio(habit, endOf: today)!, 12 / (13 / 30.4375 * 28), accuracy: 1e-9)
     }
 
     // MARK: Tiers
@@ -78,7 +83,7 @@ final class ScoringTests: XCTestCase {
     func testExactlyOnTheFloorIsOkay() {
         // 18 of 20 is 90%, which must not fall below the floor through rounding.
         let habit = history(perWeek: 5, doneBackFromYesterday: spread(18), answeredToday: false)
-        XCTAssertEqual(scoring.tier(scoring.currentRatio(habit, today: today)), .okay)
+        XCTAssertEqual(scoring.tier(current(habit)), .okay)
     }
 
     // MARK: Day states
@@ -139,29 +144,38 @@ final class ScoringTests: XCTestCase {
 
     // MARK: New habits
 
-    func testNewHabitStartsOnPace() {
-        let habit = HabitHistory(count: 5, per: .week, startDay: today)
-        XCTAssertEqual(scoring.currentRatio(habit, today: today), 1.0, accuracy: 1e-9)
+    func testNoScoreBeforeTheFirstAnswer() {
+        let habit = HabitHistory(count: 5, per: .week)
+        XCTAssertNil(scoring.currentRatio(habit, today: today))
         XCTAssertEqual(scoring.chain(habit, today: today), 0)
+        XCTAssertEqual(scoring.progress(habit, today: today).pace, 0)
     }
 
-    func testRestOnTheFirstDayDoesNotBreakANewHabit() {
-        let habit = HabitHistory(count: 5, per: .week, startDay: today)
-        let rest = scoring.ratio(habit, today: today, ifDone: false)
-        XCTAssertEqual(rest, 27.0 / 28.0, accuracy: 1e-9)
-        XCTAssertEqual(scoring.tier(rest), .okay)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 1)
+    func testDaysBeforeTheFirstAnswerDoNotCount() {
+        // 3 a week, answered No three days ago and nothing since: 0 done of 3/7 * 3 = 1.29.
+        let habit = HabitHistory(count: 3, per: .week, answeredDays: [today - 3])
+        XCTAssertEqual(current(habit), 0)
+        XCTAssertEqual(scoring.progress(habit, today: today).pace, 9.0 / 7, accuracy: 1e-9)
+        XCTAssertEqual(scoring.dayState(habit, day: today - 3).tier, .below)
+    }
+
+    func testTheFirstAnswerDecidesTheFirstScore() {
+        let habit = HabitHistory(count: 5, per: .week)
+        XCTAssertEqual(scoring.ratio(habit, today: today, ifDone: true), 7.0 / 5, accuracy: 1e-9)
+        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: true), 1)
+        XCTAssertEqual(scoring.ratio(habit, today: today, ifDone: false), 0)
+        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 0)
     }
 
     func testNewHabitFallsBelowTheFloorWhenNeglected() {
-        // Started 14 days ago and never done.
-        let habit = HabitHistory(count: 5, per: .week, startDay: today - 14, answeredDays: Set((today - 14)..<today))
-        XCTAssertEqual(scoring.tier(scoring.currentRatio(habit, today: today)), .below)
+        // Answered for the last 14 days and never done.
+        let habit = HabitHistory(count: 5, per: .week, answeredDays: Set((today - 14)..<today))
+        XCTAssertEqual(scoring.tier(current(habit)), .below)
         XCTAssertEqual(scoring.chain(habit, today: today), 0)
     }
 
-    func testProgressCountsOnlyDaysSinceTheStart() {
-        let habit = HabitHistory(count: 7, per: .week, startDay: today - 3, doneDays: [today - 3, today - 1])
+    func testProgressCountsOnlyDaysSinceTheFirstAnswer() {
+        let habit = HabitHistory(count: 7, per: .week, doneDays: [today - 3, today - 1])
         let progress = scoring.progress(habit, today: today)
         XCTAssertEqual(progress.done, 2)
         XCTAssertEqual(progress.pace, 3, accuracy: 1e-9)
@@ -186,12 +200,20 @@ final class ScoringTests: XCTestCase {
 
     // MARK: Trend
 
-    func testTrendEndsOnTodaysRatio() {
+    func testTrendEndsOnTodaysRatio() throws {
         let running = history(perWeek: 5, doneBackFromYesterday: spread(20))
         let trend = scoring.trend(running, today: today)
         XCTAssertEqual(trend.count, 12)
-        XCTAssertEqual(trend.last!, scoring.currentRatio(running, today: today), accuracy: 1e-9)
-        // Twelve weeks ago nothing had been done in the window before it.
-        XCTAssertEqual(trend.first!, 0, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(trend.last ?? nil), current(running), accuracy: 1e-9)
+        // Twelve weeks ago the habit had no answers yet.
+        XCTAssertNil(trend.first ?? nil)
+    }
+
+    func testOverallTrendLeavesOutHabitsNotAnsweredYet() throws {
+        let running = history(perWeek: 5, doneBackFromYesterday: spread(20))
+        let fresh = HabitHistory(count: 3, per: .week)
+        let trend = scoring.overallTrend([running, fresh], today: today)
+        XCTAssertEqual(try XCTUnwrap(trend.last ?? nil), 1, accuracy: 1e-9)
+        XCTAssertNil(trend.first ?? nil)
     }
 }

@@ -65,5 +65,5 @@ Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance swit
 
 ## Open points
 
-- A habit with less than 4 weeks of history was not designed. The app treats days before a habit was added as on pace; see the root README.
+- A habit with less than 4 weeks of answers was not designed. The app counts it from its first answer and shows "New" before that; see the root README. Whether the first week should show a count like "2 of 5 so far" instead of a swinging percentage is undecided.
 - The per-habit floor (90%) and the overall "On track" threshold (85%) differ, so green means slightly different numbers in the two places.

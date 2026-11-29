@@ -1,11 +1,12 @@
-import Foundation
+import SwiftUI
 import DaymarkCore
 
 /// Everything the screens show about one habit today, worked out once from its answers.
 struct HabitSummary {
     let history: HabitHistory
-    let ratio: Double
-    let tier: Tier
+    /// Nil until the habit's first answer, where it starts counting.
+    let ratio: Double?
+    let tier: Tier?
     let chain: Int
     /// Times done and what the target asks for, over the days that count today.
     let done: Int
@@ -22,7 +23,7 @@ struct HabitSummary {
         let history = habit.history
         self.history = history
         ratio = scoring.currentRatio(history, today: today)
-        tier = scoring.tier(ratio)
+        tier = ratio.map { scoring.tier($0) }
         chain = scoring.chain(history, today: today)
         let progress = scoring.progress(history, today: today)
         done = progress.done
@@ -35,7 +36,14 @@ struct HabitSummary {
         floorPercent = Scoring.percent(scoring.rules.floor)
     }
 
-    var percentText: String { "\(Scoring.percent(ratio))%" }
+    /// No answers yet, so nothing to score.
+    var isNew: Bool { ratio == nil }
+
+    /// "96%", or "New" before the first answer.
+    var percentText: String { ratio.map { "\(Scoring.percent($0))%" } ?? "New" }
+
+    /// The tier's colour, muted before the first answer.
+    var percentColor: Color { tier?.text ?? Theme.muted }
 
     var chainText: String { HabitSummary.chainText(chain) }
 
@@ -43,9 +51,14 @@ struct HabitSummary {
         days > 0 ? "\(days)-day chain" : "No chain yet"
     }
 
+    /// "20 done, pace 19.3", or "No answers yet".
+    var progressText: String {
+        isNew ? "No answers yet" : "\(done) done, pace \(HabitSummary.tidy(pace))"
+    }
+
     /// "24-day chain · 20 done, pace 19.3"
     var statLine: String {
-        "\(chainText) · \(done) done, pace \(HabitSummary.tidy(pace))"
+        isNew ? progressText : "\(chainText) · \(progressText)"
     }
 
     /// One decimal at most, without a trailing ".0".

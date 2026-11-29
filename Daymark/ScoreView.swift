@@ -19,7 +19,8 @@ struct ScoreView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
 
-                if let overall = scoring.overall(summaries.map(\.1.ratio)) {
+                // Habits without answers have no score yet and are left out.
+                if let overall = scoring.overall(summaries.compactMap(\.1.ratio)) {
                     hero(overall: overall, histories: summaries.map(\.1.history))
                     breakdown(summaries)
                     Text("Each habit counts up to 100%, so a strong one can't hide a weak one. A chain holds at \(Scoring.percent(scoring.rules.floor))% or more.")
@@ -28,7 +29,7 @@ struct ScoreView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
                 } else {
-                    Text("Add a habit to see your score.")
+                    Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts with your first answer.")
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.muted)
                         .card()
@@ -46,7 +47,7 @@ struct ScoreView: View {
         let verdict = scoring.verdict(overall)
         let trend = scoring.overallTrend(histories, today: today)
         // "Twelve weeks ago" only means something if a habit is at least that old.
-        let hasTwelveWeeks = histories.contains { $0.startDay <= today - 77 }
+        let hasTwelveWeeks = histories.contains { ($0.startDay ?? today) <= today - 77 }
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom) {
                 Text("\(Scoring.percent(overall))%")
@@ -60,7 +61,7 @@ struct ScoreView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(verdict.colorOnDark)
                     }
-                    if hasTwelveWeeks, let first = trend.first {
+                    if hasTwelveWeeks, let first = trend.first ?? nil {
                         Text(change(from: first, to: overall))
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.mutedOnDark)
@@ -113,9 +114,9 @@ struct ScoreView: View {
                             Spacer()
                             Text(summary.percentText)
                                 .font(Theme.title(17))
-                                .foregroundStyle(summary.tier.text)
+                                .foregroundStyle(summary.percentColor)
                         }
-                        PaceBar(ratio: summary.ratio, tier: summary.tier, floor: scoring.rules.floor)
+                        PaceBar(ratio: summary.ratio ?? 0, tier: summary.tier, floor: scoring.rules.floor)
                         Text(detail(habit, summary))
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.muted)
@@ -140,8 +141,9 @@ struct ScoreView: View {
 
     /// "5 a week. Over target, counts as 100%. 24-day chain."
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
+        guard let ratio = summary.ratio else { return "\(habit.shortTargetText). No answers yet." }
         let status: String
-        if Scoring.percent(summary.ratio) > 100 {
+        if Scoring.percent(ratio) > 100 {
             status = "Over target, counts as 100%."
         } else if summary.tier == .onPace {
             status = "On target."
