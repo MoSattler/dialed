@@ -1,0 +1,19 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T12:00:00Z" },
+  "title": "Daymark app design",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "Today", "is_interactive": true, "radius": 40 },
+    "Welcome.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Welcome", "radius": 40 },
+    "Habit.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Habit detail", "radius": 40 },
+    "NewHabit.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "New habit", "is_interactive": true, "radius": 40 },
+    "Score.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "Score", "radius": 40 }
+  },
+  "order": ["Main.dc.html", "Welcome.dc.html", "Habit.dc.html", "NewHabit.dc.html", "Score.dc.html"],
+  "notes": {
+    "heading": { "x": 0, "y": -300, "text": "Daymark: aim for a pace, not a streak", "kind": "title1", "maxW": 2270 }
+  },
+  "designSystems": []
+}
