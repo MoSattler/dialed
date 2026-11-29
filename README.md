@@ -1,6 +1,8 @@
-# Daymark
+# Dialed
 
 A habit tracker for iPhone that judges a habit by its pace over the last 4 weeks, not by daily streaks or calendar weeks. Miss a day while on pace and nothing breaks.
+
+The code keeps the app's first name, Daymark: the Xcode project and scheme, the `DaymarkCore` package and the bundle ID `com.mosattler.Daymark`.
 
 ## Run it
 
@@ -37,7 +39,7 @@ swift test --package-path DaymarkCore
 
 These were open in the design and are now fixed in `DaymarkCore`:
 
-- **A habit counts from its first answer, then builds for 4 weeks.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete.
+- **A habit counts from its first answer, then spends 4 weeks dialing in.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete.
 - **Unanswered past days count as not done.** They stay grey in the week strip so they are easy to spot and fill in.
 - **The week strip is the last seven days**, today on the right, not Monday to Sunday.
 - **Monthly targets** are converted with an average month of 30.44 days.
@@ -45,7 +47,7 @@ These were open in the design and are now fixed in `DaymarkCore`:
 
 ## Release
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). `feat:` and `fix:` commits make a release and go into its changelog, so write their subjects for the people who use Daymark. `docs:`, `test:`, `refactor:`, `chore:` and `ci:` don't make a release.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). `feat:` and `fix:` commits make a release and go into its changelog, so write their subjects for the people who use Dialed. `docs:`, `test:`, `refactor:`, `chore:` and `ci:` don't make a release.
 
 [release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and its changelog: a `feat:` raises the minor version, a `fix:` the patch. Merging it sets `Config/Version.xcconfig`, updates `CHANGELOG.md`, tags the version and publishes a GitHub release. It works the same way as in Cabs. For release-please to open its PR, the repository's Settings › Actions › General allow GitHub Actions to create and approve pull requests.
 
@@ -53,11 +55,11 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 Once switched on, [`release.yml`](.github/workflows/release.yml) also builds each released version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. If a step fails, fix the cause and re-run the failed job. It stays off until the repository variable `TESTFLIGHT` is `true`.
 
-Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, only on `main` and only after your approval. A distribution certificate can't be limited to one app, but the profile next to it covers only Daymark, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
+Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, only on `main` and only after your approval. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
 
 To switch it on, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profile expire after a year, so each year redo steps 2 and 3 and their three secrets.
 
-1. In App Store Connect › Apps, add an iOS app with the bundle ID `com.mosattler.Daymark`. If the name Daymark is taken on the App Store, give the listing another name; the home screen still shows Daymark.
+1. In App Store Connect › Apps, add an iOS app named `Dialed: Lasting Change` with the bundle ID `com.mosattler.Daymark`. Plain Dialed is taken on the App Store; the home screen still shows Dialed.
 2. Use the Apple Distribution certificate from Cabs, or in Xcode › Settings › Accounts › Manage Certificates add one, then Control-click it and export it as `Distribution.p12` with a password.
 3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/profiles/list), add an App Store Connect profile for `com.mosattler.Daymark` with that certificate, name it `Daymark App Store` and download it.
 4. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.

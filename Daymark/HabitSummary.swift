@@ -60,33 +60,25 @@ struct HabitSummary {
         days > 0 ? "\(days)-day chain" : "No chain yet"
     }
 
-    /// "20 done, pace 19.3", "Building, week 2 of 4", or "No answers yet".
+    /// "20 done, pace 19.3", "Dialing in, week 2 of 4", or "No answers yet".
     var progressText: String {
         if isNew { return "No answers yet" }
-        if let building { return "Building, week \(building.week) of 4" }
+        if let building { return "Dialing in, week \(building.week) of 4" }
         return "\(done) done, pace \(HabitSummary.tidy(pace))"
     }
 
-    /// "24-day chain · 20 done, pace 19.3", "10-day chain · building, week 2 of 4", or "No answers yet".
+    /// "24-day chain · 20 done, pace 19.3", "10-day chain · dialing in, week 2 of 4", or "No answers yet".
     var statLine: String {
         if isNew { return progressText }
-        if let building { return "\(chainText) · building, week \(building.week) of 4" }
+        if let building { return "\(chainText) · dialing in, week \(building.week) of 4" }
         return "\(chainText) · \(progressText)"
     }
 
-    /// How a habit in its first 4 weeks is doing so far.
-    var paceText: String {
-        switch tier {
-        case .onPace?: return "On pace"
-        case .okay?: return "Nearly on pace"
-        case .below?, nil: return "Behind pace"
-        }
-    }
-
-    /// For a habit in its first 4 weeks: why its percentage is still low and when it joins the overall score.
+    /// For a habit in its first 4 weeks: how it is doing so far, why its percentage is still low and
+    /// when it joins the overall score.
     var buildingNote: String? {
-        guard let building else { return nil }
-        return "\(paceText) so far. The percentage counts a full 4 weeks, which are complete on \(Day.longDate(building.joinsOverall)). Then the habit joins your overall score."
+        guard let building, let tier else { return nil }
+        return "\(tier.title) so far. The percentage counts a full 4 weeks, which are complete on \(Day.longDate(building.joinsOverall)). Then the habit joins your overall score."
     }
 
     /// One decimal at most, without a trailing ".0".

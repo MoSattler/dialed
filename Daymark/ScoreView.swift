@@ -142,8 +142,8 @@ struct ScoreView: View {
     /// "5 a week. Over target, counts as 100%. 24-day chain."
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
         guard let ratio = summary.ratio else { return "\(habit.shortTargetText). No answers yet." }
-        if let building = summary.building {
-            return "\(habit.shortTargetText). Building, \(summary.paceText.lowercased()) so far. Joins the overall score on \(Day.dayAndMonth(building.joinsOverall)). \(summary.chainText)."
+        if let building = summary.building, let tier = summary.tier {
+            return "\(habit.shortTargetText). Dialing in, week \(building.week) of 4: \(tier.title.lowercased()) so far. Joins the overall score on \(Day.dayAndMonth(building.joinsOverall)). \(summary.chainText)."
         }
         let status: String
         if Scoring.percent(ratio) > 100 {
@@ -152,7 +152,7 @@ struct ScoreView: View {
             status = "On target."
         } else {
             let short = HabitSummary.tidy(max(summary.pace - Double(summary.done), 0))
-            status = "\(summary.done) done, \(short) short\(summary.tier == .okay ? ", still okay" : "")."
+            status = "\(summary.done) done, \(short) short\(summary.tier == .okay ? ", still dialed in" : "")."
         }
         return "\(habit.shortTargetText). \(status) \(summary.chainText)."
     }

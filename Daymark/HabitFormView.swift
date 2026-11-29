@@ -73,10 +73,10 @@ struct HabitFormView: View {
             } message: {
                 Text("This cannot be undone.")
             }
-            .alert("Notifications are off for Daymark", isPresented: $reminderDenied) {
+            .alert("Notifications are off for Dialed", isPresented: $reminderDenied) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Allow notifications for Daymark in Settings to get the daily reminder.")
+                Text("Allow notifications for Dialed in Settings to get the daily reminder.")
             }
         }
         .tint(Theme.blue)
@@ -130,7 +130,7 @@ struct HabitFormView: View {
             .pickerStyle(.segmented)
             .onChange(of: period) { _, _ in count = min(count, maxCount) }
 
-            Text("That is \(Habit.fourWeekText(count: count, period: period)). Daymark checks your last 28 days, not calendar weeks.")
+            Text("That is \(Habit.fourWeekText(count: count, period: period)). Dialed checks your last 28 days, not calendar weeks.")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)

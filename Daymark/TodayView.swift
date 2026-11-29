@@ -481,7 +481,7 @@ struct HabitCard: View {
     private func label(for state: DayState, day: Int) -> String {
         let date = Day.longDate(day)
         guard state.answered, let tier = state.tier else { return "\(habit.name), \(date): not answered" }
-        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), average \(tier.spoken)"
+        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())"
     }
 }
 

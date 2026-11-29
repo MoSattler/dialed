@@ -1,4 +1,4 @@
-# Daymark design
+# Dialed design
 
 Five iPhone screens (390×844), designed on a Claude Design canvas:
 https://claude.ai/artifact/3PmGmNpVLVpVeSEyuSCnry
@@ -23,15 +23,15 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 - **Floor:** 90% of the target.
 - **Answers:** Yes or No per day, plus Erase. There is no Skip.
 - **Overall score:** the average of all habits, each capped at 100%, so it tops out at 100%. A single habit still shows its real number above 100%.
-- **Verdict on the overall score:** 100% is "Spectacular", 85% to 99% is "On track", below 85% is "Needs to improve".
+- **Words:** one set for each habit and the overall score. A habit is Locked in at 100% or more, Dialed in from the floor, and Drifting below it. The overall score is Dialed in from 85%. In its first 4 weeks a habit is Dialing in.
 
 ## Colour coding, the same on every screen
 
-| Colour | Per habit | Overall verdict |
-|---|---|---|
-| Blue | on pace, 100% or more | Spectacular, 100% |
-| Green | okay, 90% to 99% | On track, 85% to 99% |
-| Orange | below 90% | Needs to improve, below 85% |
+| Colour | Word | Per habit | Overall score |
+|---|---|---|---|
+| Blue | Locked in | 100% or more | 100% |
+| Green | Dialed in | 90% to 99% | 85% to 99% |
+| Orange | Drifting | below 90% | below 85% |
 
 On dark cards the shades are lighter (light blue, mint, light orange); on white cards they are deeper.
 
@@ -65,5 +65,6 @@ Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance swit
 
 ## Open points
 
-- A habit's first 4 weeks are not on the canvas. The app shows them as building: the percentage counts all 4 weeks and grows as they pass, and the colour says whether the habit is on pace for the days so far, so a low percentage can be blue. It joins the overall score once the 4 weeks are complete; see the root README.
-- The per-habit floor (90%) and the overall "On track" threshold (85%) differ, so green means slightly different numbers in the two places.
+- The canvas predates the name Dialed. It still shows Daymark, the old words (Spectacular, On track and Needs to improve for the overall score; on pace, okay and below for a habit), the old icon, and the Today score card without its gauge.
+- A habit's first 4 weeks are not on the canvas. The app shows them as Dialing in: the percentage counts all 4 weeks and grows as they pass, and the colour says whether the habit is on pace for the days so far, so a low percentage can be blue. It joins the overall score once the 4 weeks are complete; see the root README.
+- The per-habit floor (90%) and the overall score's Dialed in threshold (85%) differ, so Dialed in means slightly different numbers in the two places.

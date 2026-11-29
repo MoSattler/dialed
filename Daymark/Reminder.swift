@@ -32,7 +32,7 @@ enum Reminder {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "Daymark"
+        content.title = "Dialed"
         content.body = "Time for today's check-in."
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: 0), repeats: true)

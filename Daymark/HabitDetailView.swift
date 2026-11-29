@@ -168,7 +168,7 @@ struct HabitDetailView: View {
     private func gridLabel(day: Int, state: DayState) -> String {
         let date = Day.longDate(day)
         guard state.answered, let tier = state.tier else { return "\(date): not answered" }
-        return "\(date): \(state.done ? "done" : "rest day"), average \(tier.spoken)"
+        return "\(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())"
     }
 
     private func trendCard(_ summary: HabitSummary) -> some View {

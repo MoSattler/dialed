@@ -11,19 +11,19 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     HStack(spacing: 8) {
-                        Image(systemName: "diamond.fill")
-                            .font(.system(size: 16))
-                        Text("Daymark")
+                        Image(systemName: "dial.medium.fill")
+                            .font(.system(size: 18))
+                        Text("Dialed")
                             .font(Theme.title(20))
                     }
                     .foregroundStyle(Theme.ink)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Habits that survive a bad day.")
+                        Text("Get your habits dialed in.")
                             .font(Theme.title(32))
                             .foregroundStyle(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("Aim for a pace instead of a perfect streak. Keep the pace and a day off costs you nothing.")
+                        Text("Dialed in is a pace, not a streak. Keep the pace and a day off costs you nothing.")
                             .font(.system(size: 16))
                             .foregroundStyle(Theme.body)
                             .fixedSize(horizontal: false, vertical: true)
@@ -37,7 +37,7 @@ struct WelcomeView: View {
                             .foregroundStyle(Theme.muted)
                         step(1, "Set a pace", "Say how often, like running 5 times a week.")
                         step(2, "Check in each day", "Did you do it? Yes or no, one tap.")
-                        step(3, "Keep your chain going", "Daymark looks at your recent weeks, not single days. On pace, your chain holds even when you rest.")
+                        step(3, "Keep your chain going", "Dialed looks at your recent weeks, not single days. While you're dialed in, your chain holds even when you rest.")
                     }
                 }
                 .padding(.horizontal, 24)
@@ -98,10 +98,11 @@ struct WelcomeView: View {
                     .foregroundStyle(Theme.mutedOnDark)
                 Spacer()
                 HStack(spacing: 6) {
-                    Circle().fill(Theme.greenOnDark).frame(width: 8, height: 8)
-                    Text("Still on track")
+                    // The example's days are all blue, so it is locked in.
+                    Circle().fill(Tier.onPace.colorOnDark).frame(width: 8, height: 8)
+                    Text("Still \(Tier.onPace.title.lowercased())")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.greenOnDark)
+                        .foregroundStyle(Tier.onPace.colorOnDark)
                 }
             }
         }

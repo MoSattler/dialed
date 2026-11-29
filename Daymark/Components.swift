@@ -118,9 +118,9 @@ struct Legend: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            swatch(Theme.blue, "on pace")
-            swatch(Theme.green, "okay")
-            swatch(Theme.orange, "below")
+            swatch(.onPace)
+            swatch(.okay)
+            swatch(.below)
             HStack(spacing: 5) {
                 RoundedRectangle(cornerRadius: 3)
                     .fill(Theme.neutralSwatch)
@@ -134,10 +134,10 @@ struct Legend: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func swatch(_ color: Color, _ label: String) -> some View {
+    private func swatch(_ tier: Tier) -> some View {
         HStack(spacing: 5) {
-            RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 12, height: 12)
-            Text(label)
+            RoundedRectangle(cornerRadius: 3).fill(tier.fill).frame(width: 12, height: 12)
+            Text(tier.title.lowercased())
         }
     }
 }

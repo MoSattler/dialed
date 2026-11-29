@@ -12,7 +12,7 @@ extension Color {
 }
 
 /// Colours from the design canvas. Blue, green and orange mean the same on every screen:
-/// on pace, okay, below.
+/// locked in, dialed in, drifting.
 enum Theme {
     static let ground = Color(hex: 0xF2F4F7)
     static let card = Color.white
@@ -43,6 +43,15 @@ enum Theme {
 }
 
 extension Tier {
+    /// What the tier is called on every screen, for a habit and for the overall score.
+    var title: String {
+        switch self {
+        case .onPace: return "Locked in"
+        case .okay: return "Dialed in"
+        case .below: return "Drifting"
+        }
+    }
+
     /// Fill colour on a white card.
     var fill: Color {
         switch self {
@@ -66,29 +75,27 @@ extension Tier {
         self == .onPace ? .white : Theme.ink
     }
 
-    var spoken: String {
+    /// Colour on the dark cards.
+    var colorOnDark: Color {
         switch self {
-        case .onPace: return "on pace"
-        case .okay: return "okay"
-        case .below: return "below the floor"
+        case .onPace: return Theme.blueOnDark
+        case .okay: return Theme.greenOnDark
+        case .below: return Theme.orangeOnDark
         }
     }
 }
 
 extension Verdict {
-    var title: String {
+    /// The overall score is shown in the habits' words and colours, though its Dialed in starts lower,
+    /// at `ScoringRules.onTrackFrom`.
+    var tier: Tier {
         switch self {
-        case .spectacular: return "Spectacular"
-        case .onTrack: return "On track"
-        case .needsToImprove: return "Needs to improve"
+        case .spectacular: return .onPace
+        case .onTrack: return .okay
+        case .needsToImprove: return .below
         }
     }
 
-    var colorOnDark: Color {
-        switch self {
-        case .spectacular: return Theme.blueOnDark
-        case .onTrack: return Theme.greenOnDark
-        case .needsToImprove: return Theme.orangeOnDark
-        }
-    }
+    var title: String { tier.title }
+    var colorOnDark: Color { tier.colorOnDark }
 }
