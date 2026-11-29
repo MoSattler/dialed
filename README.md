@@ -10,7 +10,7 @@ Open `Daymark.xcodeproj` in Xcode and run the `Daymark` scheme, or from the comm
 xcodebuild -project Daymark.xcodeproj -scheme Daymark -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build build
 ```
 
-To see every colour and chain state without weeks of answers, launch with the `-sampleData` argument. It loads four example habits into a store that is not saved to disk:
+To see every colour and chain state without weeks of answers, launch with the `-sampleData` argument. It loads five example habits into a store that is not saved to disk:
 
 ```bash
 xcrun simctl launch booted com.mosattler.Daymark -sampleData
