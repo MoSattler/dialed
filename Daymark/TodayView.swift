@@ -432,6 +432,9 @@ struct HabitCard: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(label(for: states[index], day: day))
+                    // The selection ring reaches past the 3-point gap, so the selected day is drawn above
+                    // both neighbours; otherwise the next day would cover the ring's right edge.
+                    .zIndex(day == selectedDay ? 1 : 0)
                 }
             }
 
