@@ -179,11 +179,55 @@ The auto-advance toggle showed as off whenever I opened a habit on a day with no
 
 ### Closing
 
-I found no direct "close" gesture. The band closes when the day's last empty habit is answered, or by tapping a day chip twice.
+Corrected in the third pass below: there **is** a close gesture. Swiping down on the screen closes the open habit.
 
-### Not checked
+## Check-in interaction, third pass
 
-- What the screen looks like on a normal launch with unanswered habits (whether it opens the first one by itself).
+Done on 2026-11-29 to pin down what each tap does in each situation. This corrects two points from the pass above. Auto-advance was switched on and off during the test.
+
+### Corrections to the second pass
+
+- **Swiping down closes the open habit.** Tested four times, each time it collapsed. The second pass said there was no close gesture.
+- **A tap on a collapsed habit does not always open on today.** Normally it does, whichever cell was tapped. But right after tapping a date in the week header (I only tried dates that were fully answered, which just show a toast), the next tap on a habit selected the day of the **tapped cell** instead. I saw this three times, with the header date and the tapped cell being different days. Without a header tap in between, the same tap opened on today again.
+
+### What each action does
+
+| Situation | Action | Result |
+|---|---|---|
+| Collapsed | Tap a habit, any cell | Opens that habit on today |
+| Collapsed, right after a header date tap | Tap a cell of a habit | Opens that habit on the tapped cell's day |
+| Collapsed | Tap a date with something unanswered | Opens the first habit unanswered for that date |
+| Collapsed | Tap a date with nothing unanswered | Stays collapsed, shows a toast "Thursday is fully updated" |
+| Open | Tap a cell of the open habit | Selects that day |
+| Open | Tap another habit | That habit opens instead, the selected day is kept |
+| Open | Tap a date in the header | Jumps to that date on the same habit |
+| Open | Swipe down | Collapses |
+| Open | Tap the grey band beside the buttons, or empty space | Nothing |
+| Open | Press Home and reopen the app | Still open on the same habit and day |
+
+### What each answer button does
+
+| Auto-advance | Cell before | Button | Result |
+|---|---|---|---|
+| On | empty | Yes / No / Skip | Sets it, moves to the next habit unanswered for that day; collapses if there is none |
+| On | answered | A different answer | Changes it, then moves on or collapses the same way |
+| On | answered | The same answer again | Nothing changes, but it still moves on or collapses |
+| Off | any | Yes / No / Skip | Sets or changes it and stays open on the same cell |
+| Off | answered | The same answer again | Nothing at all |
+| Either | any | Erase | Clears it and stays open on the same cell |
+
+- An answer never toggles off. Tapping Yes on a Yes day does not clear it; only Erase clears.
+- The down arrow moves to the next habit unanswered for the selected day and does nothing when there is none.
+- The auto-advance switch was off each time the app had been freshly opened, and stayed as I set it within a session. I could not tell whether the app resets it.
+
+| | |
+|---|---|
+| ![Toast](screenshots/way-of-life/40-checkin-day-fully-updated.jpg) | ![Stays open](screenshots/way-of-life/41-checkin-stays-open-auto-advance-off.jpg) |
+| Tapping a fully answered date while collapsed | With auto-advance off, the habit stays open after an answer |
+
+### Still not checked
+
+- A cold launch (app fully quit) with unanswered habits: whether it opens the first one by itself. On the launches I saw, everything for today was answered and it stayed collapsed.
 - Week and Month in the title menu, swiping between weeks, and the hamburger menu.
 
 ## State left on the phone

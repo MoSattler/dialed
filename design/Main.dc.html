@@ -245,10 +245,11 @@ class Component extends DCLogic {
       numFg: i === shownDay ? '#FFFFFF' : (i === TODAY ? '#1F4FD1' : '#0E1A2B'),
       aria: 'Answer for ' + dayNames[i],
       pick: () => {
-        // As in Way of Life. Collapsed: open the first habit unanswered for that day.
+        // As in Way of Life. Collapsed: open the first habit unanswered for that day, or stay
+        // collapsed when the day is complete (the app shows a short message then).
         // Open: jump to that day. The selected day again: move to the next habit unanswered for it.
         let id;
-        if (!sel) id = nextOpen(i, week, -1) || base[0].id;
+        if (!sel) { id = nextOpen(i, week, -1); if (!id) return; }
         else if (sel.day !== i) id = sel.id;
         else id = nextOpen(i, week, base.findIndex((h) => h.id === sel.id)) || sel.id;
         this.setState({ sel: { id: id, day: i } });

@@ -26,6 +26,11 @@ struct TodayView: View {
     @State private var didOpenFirst = false
     @State private var showingNewHabit = false
     @State private var path: [Route] = []
+    /// Whether the list is scrolled to its top. A downward swipe only closes the open habit there,
+    /// so scrolling back up a long list does not close it by accident.
+    @State private var isAtTop = true
+    /// A short message at the bottom of the screen, shown for two seconds.
+    @State private var toast: String?
 
     private let scoring = Scoring()
 
@@ -61,6 +66,18 @@ struct TodayView: View {
                 .padding(.bottom, 24)
             }
             .background(Theme.ground)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top <= 1
+            } action: { _, atTop in
+                isAtTop = atTop
+            }
+            .simultaneousGesture(closeOnSwipeDown)
+            .overlay(alignment: .bottom) { toastView }
+            .task(id: toast) {
+                guard toast != nil else { return }
+                try? await Task.sleep(for: .seconds(2))
+                withAnimation { toast = nil }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -213,7 +230,30 @@ struct TodayView: View {
         )
     }
 
+    @ViewBuilder
+    private var toastView: some View {
+        if let toast {
+            Text(toast)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Theme.ink.opacity(0.92), in: Capsule())
+                .padding(.bottom, 24)
+                .transition(.opacity)
+        }
+    }
+
     // MARK: Check-in behaviour
+
+    /// Swiping down closes the open habit, as in Way of Life.
+    private var closeOnSwipeDown: some Gesture {
+        DragGesture(minimumDistance: 24).onEnded { value in
+            let down = value.translation.height
+            guard selection != nil, isAtTop, down > 60, down > 2 * abs(value.translation.width) else { return }
+            withAnimation(.snappy) { selection = nil }
+        }
+    }
 
     /// A collapsed habit opens on today. With another habit open, this one opens instead and
     /// keeps the selected day.
@@ -230,12 +270,18 @@ struct TodayView: View {
         }
     }
 
-    /// Collapsed: opens the first habit unanswered for that day. Open: jumps to that day.
+    /// Collapsed: opens the first habit unanswered for that day, or says the day is complete.
+    /// Open: jumps to that day.
     /// The selected day again: moves to the next habit unanswered for it.
     private func tapHeader(_ day: Int) {
         guard let current = selection else {
-            if let habit = nextUnanswered(on: day, after: nil) ?? habits.first {
+            if let habit = nextUnanswered(on: day, after: nil) {
                 select(Selection(habitID: habit.persistentModelID, day: day))
+            } else {
+                // Nothing left to answer for that day: stay closed and say so.
+                let message = "\(Day.weekday(day)) is fully answered"
+                withAnimation { toast = message }
+                AccessibilityNotification.Announcement(message).post()
             }
             return
         }

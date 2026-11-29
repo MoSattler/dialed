@@ -52,12 +52,12 @@ The behaviour is copied from Way of Life, not its look; see `research/way-of-lif
 - **Opening.** Tapping a collapsed habit opens it on today, whichever cell was tapped.
 - **One at a time.** Tapping another habit opens that one instead and keeps the selected day.
 - **Picking a day.** Tapping a cell of the open habit selects that day. The cell gets a ring and the date is circled in the week header.
-- **Week header.** Collapsed, a tap opens the first habit unanswered for that day. Open, it jumps to that day; tapping the selected day again moves to the next habit unanswered for it.
-- **Answering.** Yes or No, then the next habit unanswered for that day opens. After the last one, everything collapses.
+- **Week header.** Collapsed, a tap opens the first habit unanswered for that day; if the day is complete it stays collapsed and a short message says so ("Thursday is fully answered"). Open, it jumps to that day; tapping the selected day again moves to the next habit unanswered for it.
+- **Answering.** Yes or No, then the next habit unanswered for that day opens. After the last one, everything collapses. This also happens when the answer is changed or the same answer is tapped again.
 - **Erase.** Clears the cell and stays put.
-- **Closing.** There is no close gesture; it closes when the selected day is complete.
+- **Closing.** Swiping down closes the open habit. It also closes by itself when the selected day is complete.
 
-Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance switch, day back and forward, note), its pointer under the selected day, and its changing title.
+Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance switch, day back and forward, note), its pointer under the selected day, and its changing title. Auto-advance is therefore always on. Also not copied: right after a tap on a header date, Way of Life lets the next tap on a collapsed habit pick the tapped cell's day; here a collapsed habit always opens on today.
 
 ## Open points
 
