@@ -97,24 +97,22 @@ button{cursor:pointer}
 
 </div>
 
-<div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px">
 <div style="display: flex; align-items: center; gap: 5px">
 <span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #1F4FD1"></span>
-<span style="font-size: 12px; color: #56627A">done</span>
+<span style="font-size: 12px; color: #56627A">on pace</span>
 </div>
 <div style="display: flex; align-items: center; gap: 5px">
-<span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #E1EAFF; box-shadow: inset 0 0 0 1.5px #1F4FD1"></span>
-<span style="font-size: 12px; color: #56627A">rest, on pace</span>
+<span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #1A9C8C"></span>
+<span style="font-size: 12px; color: #56627A">okay</span>
 </div>
-<sc-if value="{{ hasBand }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 5px">
-<span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #F2F4F7; box-shadow: inset 0 0 0 1.5px #56627A"></span>
-<span style="font-size: 12px; color: #56627A">rest, okay</span>
-</div>
-</sc-if>
 <div style="display: flex; align-items: center; gap: 5px">
 <span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #E0701A"></span>
-<span style="font-size: 12px; color: #56627A">missed</span>
+<span style="font-size: 12px; color: #56627A">below</span>
+</div>
+<div style="display: flex; align-items: center; gap: 5px">
+<span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #E4E8EF; box-shadow: inset 0 0 0 2px #0E1A2B"></span>
+<span style="font-size: 12px; color: #56627A">border = done</span>
 </div>
 </div>
 
@@ -126,10 +124,9 @@ class Component extends DCLogic {
 
   renderVals() {
     const cap = this.props.capAtTarget ?? true;
-    // Below 100 this opens an "okay" band: at or above it the chain holds, at 100 it is good.
+    // The floor: at or above it a habit is okay and its chain holds; at 100% it is on pace.
     const okayFrom = Math.min(Math.max(this.props.okayFrom ?? 90, 50), 100);
     const floor = okayFrom / 100;
-    const hasBand = floor < 1;
     const st = this.state || {};
     const TODAY = 6;
     const dayNames = ['Monday 23', 'Tuesday 24', 'Wednesday 25', 'Thursday 26', 'Friday 27', 'Saturday 28', 'Sunday 29'];
@@ -146,6 +143,7 @@ class Component extends DCLogic {
     const tidy = (n) => String(Math.round(n * 10) / 10);
     const sum = (list) => list.reduce((a, b) => a + b, 0);
     const yesCount = (list) => list.filter((v) => v === 'yes').length;
+    const tierOf = (r) => (r >= 1 ? 'good' : r >= floor ? 'okay' : 'bad');
 
     const week = st.week || base.reduce((acc, h) => { acc[h.id] = h.init.slice(); return acc; }, {});
 
@@ -188,21 +186,18 @@ class Component extends DCLogic {
       const ratio = count / target;
       const ifYes = (before + 1) / goal;
       const ifNo = before / goal;
-      const tier = ratio >= 1 ? 'good' : ratio >= floor ? 'okay' : 'bad';
 
-      // A day keeps the chain if it was done, or if the 4 weeks stayed at or above the floor without it.
-      const kinds = w.map((v, j) => {
-        if (v === 'yes') return 'done';
-        if (v === 'no') {
-          const r = windowCount(j) / goal;
-          return r >= 1 ? 'covered' : r >= floor ? 'okay' : 'missed';
-        }
-        return 'open';
-      });
+      // Fill: where the 4-week average stood at the end of that day. Border: the habit was done that day.
+      const days = w.map((v, j) => ({
+        answered: !!v,
+        done: v === 'yes',
+        tier: v ? tierOf(windowCount(j) / goal) : null,
+      }));
+      // A day keeps the chain if it was done, or if the average stayed at or above the floor without it.
       let chain = h.chainBefore;
-      kinds.forEach((k, j) => {
-        if (j === TODAY && k === 'open') return;
-        chain = (k === 'done' || k === 'covered' || k === 'okay') ? chain + 1 : 0;
+      days.forEach((d, j) => {
+        if (j === TODAY && !d.answered) return;
+        chain = (d.done || d.tier === 'good' || d.tier === 'okay') ? chain + 1 : 0;
       });
 
       const isActive = !!sel && sel.id === h.id;
@@ -217,26 +212,27 @@ class Component extends DCLogic {
       else if (chain > 0) hint = 'Yes takes you to ' + pct(ifYes) + '% and keeps your ' + chainWord + '. No breaks it.';
       else hint = 'Yes takes you to ' + pct(ifYes) + '% and starts a new chain.';
 
-      const fill = { done: '#1F4FD1', covered: '#E1EAFF', okay: '#F2F4F7', missed: '#E0701A', open: '#E4E8EF' };
-      const word = { done: 'done', covered: 'not done, still on pace', okay: 'not done, still okay', missed: 'missed', open: 'not answered' };
-      const cells = kinds.map((k, i) => ({
-        bg: fill[k],
+      // Same colour families as the score card verdicts: blue, green, orange.
+      const fill = { good: '#1F4FD1', okay: '#1A9C8C', bad: '#E0701A' };
+      const word = { good: 'on pace', okay: 'okay', bad: 'below the floor' };
+      const cells = days.map((d, i) => ({
+        bg: d.answered ? fill[d.tier] : '#E4E8EF',
         radius: i === 0 ? '8px 2px 2px 8px' : i === 6 ? '2px 8px 8px 2px' : '2px',
         ring: [
-          k === 'covered' ? 'inset 0 0 0 1.5px #1F4FD1' : '',
-          k === 'okay' ? 'inset 0 0 0 1.5px #56627A' : '',
+          d.done ? 'inset 0 0 0 2px #0E1A2B, inset 0 0 0 3.5px #FFFFFF' : '',
           i === selDay ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0E1A2B' : '',
         ].filter(Boolean).join(', ') || 'none',
-        aria: h.name + ', ' + dayNames[i] + ': ' + word[k],
+        aria: h.name + ', ' + dayNames[i] + ': ' + (d.answered ? (d.done ? 'done' : 'rest day') + ', average ' + word[d.tier] : 'not answered'),
         pick: () => this.setState({ sel: { id: h.id, day: i } }),
       }));
 
+      const tier = tierOf(ratio);
       return {
         name: h.name,
         ratio: ratio,
         statLine: (chain > 0 ? chainWord : 'No chain yet') + ' · ' + count + ' done, pace ' + tidy(target),
         pctText: pct(ratio) + '%',
-        pctColor: tier === 'good' ? '#1F4FD1' : tier === 'okay' ? '#3B475C' : '#A3470A',
+        pctColor: tier === 'good' ? '#1F4FD1' : tier === 'okay' ? '#0F6B60' : '#A3470A',
         cells: cells,
         hint: hint,
         isActive: isActive,
@@ -271,7 +267,6 @@ class Component extends DCLogic {
 
     return {
       habits: habits,
-      hasBand: hasBand,
       weekDays: weekDays,
       overallText: overall + '%',
       verdictText: verdictText,

@@ -51,15 +51,6 @@ button{cursor:pointer}
 <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3B475C">{{ paceText }} Daymark checks your last 28 days, not calendar weeks.</p>
 </div>
 
-<div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 13px; font-weight: 600; color: #56627A">What counts</span>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #F2F4F7">
-<button type="button" onClick="{{ setDo }}" aria-pressed="{{ doOn }}" style="height: 44px; border: 0; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 600; background: {{ doBg }}; color: {{ doFg }}">Doing it</button>
-<button type="button" onClick="{{ setAvoid }}" aria-pressed="{{ avoidOn }}" style="height: 44px; border: 0; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 600; background: {{ avoidBg }}; color: {{ avoidFg }}">Avoiding it</button>
-</div>
-<p style="margin: 0; font-size: 14px; line-height: 20px; color: #3B475C">{{ kindText }}</p>
-</div>
-
 <div style="background: #FFFFFF; border-radius: 16px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 16px; font-weight: 600">Daily check-in reminder</span>
@@ -80,12 +71,11 @@ button{cursor:pointer}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  state = { count: 5, period: 'week', kind: 'do', remind: true };
+  state = { count: 5, period: 'week', remind: true };
 
   renderVals() {
     const st = this.state || {};
     const period = st.period || 'week';
-    const kind = st.kind || 'do';
     const max = period === 'week' ? 7 : 31;
     const count = Math.min(Math.max(st.count ?? 5, 1), max);
     const remind = st.remind ?? true;
@@ -99,9 +89,6 @@ class Component extends DCLogic {
       count: count,
       unitText: count === 1 ? 'time' : 'times',
       paceText: paceText,
-      kindText: kind === 'do'
-        ? 'Each day you do it counts toward your target.'
-        : 'Each day without it counts toward your target.',
       remindText: remind ? 'Every day at 21:00' : 'Off',
       remindOn: remind,
       switchBg: remind ? '#1F4FD1' : '#8C97AA',
@@ -112,18 +99,10 @@ class Component extends DCLogic {
       weekFg: fg(period === 'week'),
       monthBg: on(period === 'month'),
       monthFg: fg(period === 'month'),
-      doOn: kind === 'do',
-      avoidOn: kind === 'avoid',
-      doBg: on(kind === 'do'),
-      doFg: fg(kind === 'do'),
-      avoidBg: on(kind === 'avoid'),
-      avoidFg: fg(kind === 'avoid'),
       less: () => this.setState({ count: Math.max(count - 1, 1) }),
       more: () => this.setState({ count: Math.min(count + 1, max) }),
       setWeek: () => this.setState({ period: 'week', count: Math.min(count, 7) }),
       setMonth: () => this.setState({ period: 'month' }),
-      setDo: () => this.setState({ kind: 'do' }),
-      setAvoid: () => this.setState({ kind: 'avoid' }),
       toggleRemind: () => this.setState({ remind: !remind }),
     };
   }
