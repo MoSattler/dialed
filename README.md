@@ -28,6 +28,8 @@ swift test --package-path DaymarkCore
 |---|---|
 | `DaymarkCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, chain, overall score, trend. Unit-tested. |
 | `Daymark/` | The SwiftUI app. Data is stored with SwiftData. |
+| `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
+| `scripts/` | `make-icon.swift`, which draws the app icon. |
 | `design/` | The design canvas source and the rules the design assumes. |
 | `research/` | Notes and screenshots from Way of Life and Strides. |
 
@@ -40,3 +42,47 @@ These were open in the design and are now fixed in `DaymarkCore`:
 - **The week strip is the last seven days**, today on the right, not Monday to Sunday.
 - **Monthly targets** are converted with an average month of 30.44 days.
 - **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
+
+## Release
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). `feat:` and `fix:` commits make a release and go into its changelog, so write their subjects for the people who use Daymark. `docs:`, `test:`, `refactor:`, `chore:` and `ci:` don't make a release.
+
+[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and its changelog: a `feat:` raises the minor version, a `fix:` the patch. Merging it sets `Config/Version.xcconfig`, updates `CHANGELOG.md`, tags the version and publishes a GitHub release. Then [`release.yml`](.github/workflows/release.yml) builds that version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. If a step fails, fix the cause and re-run the failed job. It works the same way as in Cabs.
+
+Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, only on `main` and only after your approval. A distribution certificate can't be limited to one app, but the profile next to it covers only Daymark, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
+
+Setup, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profile expire after a year, so each year redo steps 3 and 4 and their three secrets.
+
+1. In the repository's Settings › Actions › General, allow GitHub Actions to create and approve pull requests, so release-please can open its PR.
+2. In App Store Connect › Apps, add an iOS app with the bundle ID `com.mosattler.Daymark`. If the name Daymark is taken on the App Store, give the listing another name; the home screen still shows Daymark.
+3. Use the Apple Distribution certificate from Cabs, or in Xcode › Settings › Accounts › Manage Certificates add one, then Control-click it and export it as `Distribution.p12` with a password.
+4. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/profiles/list), add an App Store Connect profile for `com.mosattler.Daymark` with that certificate, name it `Daymark App Store` and download it.
+5. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.
+6. In TestFlight, make Me an internal group with automatic distribution on.
+7. In the repository's Settings › Environments, create an environment named `app-store`, limit its deployment branches to `main` and add yourself as a required reviewer. Then add its secrets from the folder with the downloaded files:
+
+   ```bash
+   base64 -i Distribution.p12 | gh secret set DIST_CERT_P12 --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   gh secret set DIST_CERT_PASSWORD --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   base64 -i Daymark_App_Store.mobileprovision | gh secret set APP_STORE_PROFILE --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   gh secret set ASC_KEY --env app-store --repo MoSattler/daymark < AuthKey_KEYID.p8
+   ```
+
+   ```bash
+   gh secret set ASC_KEY_ID --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   gh secret set ASC_ISSUER_ID --env app-store --repo MoSattler/daymark
+   ```
+
+   The key ID is in the key's file name, and the issuer ID is above the list of keys. Then delete the downloaded files.
