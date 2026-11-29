@@ -45,19 +45,20 @@ A done day can therefore be orange: the habit was done, but the average was stil
 
 ## Check-in behaviour on Today
 
-Copied from Way of Life; see `research/way-of-life.md` for what was observed there.
+The behaviour is copied from Way of Life, not its look; see `research/way-of-life.md` for what was observed there.
 
-- **Two states.** Collapsed shows the legend at the bottom. Open shows a band with Erase / Yes / No under one habit, and a toolbar at the bottom instead of the legend.
+- **Two states.** Collapsed, every habit shows its name, numbers and week strip. Open, one habit also shows a line of text and the Erase / Yes / No buttons.
 - **Launch.** The first habit still unanswered today is open. If today is complete, the screen is collapsed.
 - **Opening.** Tapping a collapsed habit opens it on today, whichever cell was tapped.
-- **One at a time.** Tapping another habit moves the band there and keeps the selected day.
-- **Picking a day.** Tapping a cell of the open habit selects that day. A pointer on the band sits under it, the date is circled in the week header, and the title reads Today, Yesterday or the weekday.
+- **One at a time.** Tapping another habit opens that one instead and keeps the selected day.
+- **Picking a day.** Tapping a cell of the open habit selects that day. The cell gets a ring and the date is circled in the week header.
 - **Week header.** Collapsed, a tap opens the first habit unanswered for that day. Open, it jumps to that day; tapping the selected day again moves to the next habit unanswered for it.
-- **Answering.** Yes or No, then the band moves to the next habit unanswered for that day. After the last one it collapses.
+- **Answering.** Yes or No, then the next habit unanswered for that day opens. After the last one, everything collapses.
 - **Erase.** Clears the cell and stays put.
-- **Toolbar.** Next unanswered habit, auto-advance on/off, day back, day forward. With auto-advance off, an answer stays put.
 - **Closing.** There is no close gesture; it closes when the selected day is complete.
-- **Ours, not Way of Life's.** While today is selected and unanswered, the band also says what today changes.
+- **Ours, not Way of Life's.** While today is selected and unanswered, the open habit says what today changes.
+
+Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance switch, day back and forward, note), its pointer under the selected day, and its changing title.
 
 ## Open points
 
