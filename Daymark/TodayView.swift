@@ -207,17 +207,10 @@ struct TodayView: View {
             days: days,
             states: days.map { scoring.dayState(summary.history, day: $0) },
             selectedDay: selectedDay,
-            hint: selectedDay.map { hint(for: summary, day: $0) },
             onTapName: { tapHabit(habit) },
             onTapDay: { tapCell(habit, day: $0) },
             onAnswer: { answer($0) }
         )
-    }
-
-    private func hint(for summary: HabitSummary, day: Int) -> String {
-        if day != today { return "\(Day.longDate(day)). Pick an answer to change it." }
-        if summary.answeredToday { return "Answered for today. Pick another answer to change it." }
-        return summary.todayHint(scoring: scoring)
     }
 
     // MARK: Check-in behaviour
@@ -325,7 +318,6 @@ struct HabitCard: View {
     let states: [DayState]
     /// The day being answered, or nil when this habit is not open.
     let selectedDay: Int?
-    let hint: String?
     let onTapName: () -> Void
     let onTapDay: (Int) -> Void
     let onAnswer: (Bool?) -> Void
@@ -377,18 +369,10 @@ struct HabitCard: View {
             }
 
             if selectedDay != nil {
-                VStack(alignment: .leading, spacing: 8) {
-                    if let hint {
-                        Text(hint)
-                            .font(.system(size: 13))
-                            .foregroundStyle(Theme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    HStack(spacing: 8) {
-                        answerButton("Erase", systemImage: "delete.left", tint: Theme.muted) { onAnswer(nil) }
-                        answerButton("Yes", systemImage: "checkmark", tint: Theme.blue) { onAnswer(true) }
-                        answerButton("No", systemImage: "xmark", tint: Theme.muted) { onAnswer(false) }
-                    }
+                HStack(spacing: 8) {
+                    answerButton("Erase", systemImage: "delete.left", tint: Theme.muted) { onAnswer(nil) }
+                    answerButton("Yes", systemImage: "checkmark", tint: Theme.blue) { onAnswer(true) }
+                    answerButton("No", systemImage: "xmark", tint: Theme.muted) { onAnswer(false) }
                 }
                 .padding(.top, 2)
                 .padding(.bottom, 8)

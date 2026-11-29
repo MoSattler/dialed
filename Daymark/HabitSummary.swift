@@ -48,26 +48,6 @@ struct HabitSummary {
         "\(chainText) · \(done) done, pace \(HabitSummary.tidy(pace))"
     }
 
-    /// What answering today changes. Shown while today is selected and unanswered.
-    func todayHint(scoring: Scoring) -> String {
-        let yes = Scoring.percent(ifYes)
-        let no = Scoring.percent(ifNo)
-        switch scoring.tier(ifNo) {
-        case .onPace:
-            return chain > 0
-                ? "On pace. Even a No today keeps your \(chain)-day chain."
-                : "On pace. A No today costs nothing."
-        case .okay:
-            return chain > 0
-                ? "A No today leaves you at \(no)%, still above \(floorPercent)%, so your \(chain)-day chain holds. Yes takes you to \(yes)%."
-                : "A No today leaves you at \(no)%, still above \(floorPercent)%. Yes takes you to \(yes)%."
-        case .below:
-            return chain > 0
-                ? "Yes takes you to \(yes)% and keeps your \(chain)-day chain. No breaks it."
-                : "Yes takes you to \(yes)% and starts a new chain."
-        }
-    }
-
     /// One decimal at most, without a trailing ".0".
     static func tidy(_ number: Double) -> String {
         number.formatted(.number.precision(.fractionLength(0...1)))

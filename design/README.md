@@ -47,7 +47,7 @@ A done day can therefore be orange: the habit was done, but the average was stil
 
 The behaviour is copied from Way of Life, not its look; see `research/way-of-life.md` for what was observed there.
 
-- **Two states.** Collapsed, every habit shows its name, numbers and week strip. Open, one habit also shows a line of text and the Erase / Yes / No buttons.
+- **Two states.** Collapsed, every habit shows its name, numbers and week strip. Open, one habit also shows the Erase / Yes / No buttons.
 - **Launch.** The first habit still unanswered today is open. If today is complete, the screen is collapsed.
 - **Opening.** Tapping a collapsed habit opens it on today, whichever cell was tapped.
 - **One at a time.** Tapping another habit opens that one instead and keeps the selected day.
@@ -56,7 +56,6 @@ The behaviour is copied from Way of Life, not its look; see `research/way-of-lif
 - **Answering.** Yes or No, then the next habit unanswered for that day opens. After the last one, everything collapses.
 - **Erase.** Clears the cell and stays put.
 - **Closing.** There is no close gesture; it closes when the selected day is complete.
-- **Ours, not Way of Life's.** While today is selected and unanswered, the open habit says what today changes.
 
 Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance switch, day back and forward, note), its pointer under the selected day, and its changing title.
 

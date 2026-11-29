@@ -79,7 +79,6 @@ button{cursor:pointer}
 
 <sc-if value="{{ item.isActive }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 2px 0 8px">
-<p style="margin: 0; font-size: 13px; line-height: 18px">{{ item.hint }}</p>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <button type="button" onClick="{{ item.erase }}" style="height: 52px; border: 0; border-radius: 12px; background: #F2F4F7; color: #0E1A2B; font-family: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#56627A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h9v10H8l-5-5 5-5z"></path><path d="M10.5 8l4 4M14.5 8l-4 4"></path></svg>Erase</button>
@@ -204,14 +203,6 @@ class Component extends DCLogic {
       const selDay = isActive ? sel.day : -1;
       const chainWord = chain + '-day chain';
 
-      let hint;
-      if (selDay !== TODAY) hint = dayNames[selDay] + ' November. Pick an answer to change it.';
-      else if (today) hint = 'Answered for today. Pick another answer to change it.';
-      else if (ifNo >= 1) hint = 'On pace. Even a No today keeps your ' + chainWord + '.';
-      else if (ifNo >= floor) hint = 'A No today leaves you at ' + pct(ifNo) + '%, still above ' + okayFrom + '%, so your ' + chainWord + ' holds. Yes takes you to ' + pct(ifYes) + '%.';
-      else if (chain > 0) hint = 'Yes takes you to ' + pct(ifYes) + '% and keeps your ' + chainWord + '. No breaks it.';
-      else hint = 'Yes takes you to ' + pct(ifYes) + '% and starts a new chain.';
-
       // Same colour families as the score card verdicts: blue, green, orange.
       const fill = { good: '#1F4FD1', okay: '#1A9C8C', bad: '#E0701A' };
       const word = { good: 'on pace', okay: 'okay', bad: 'below the floor' };
@@ -236,7 +227,6 @@ class Component extends DCLogic {
         pctText: pct(ratio) + '%',
         pctColor: tier === 'good' ? '#1F4FD1' : tier === 'okay' ? '#0F6B60' : '#A3470A',
         cells: cells,
-        hint: hint,
         isActive: isActive,
         hasDetail: !!h.hasDetail,
         noDetail: !h.hasDetail,
