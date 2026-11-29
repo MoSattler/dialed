@@ -45,19 +45,23 @@ A done day can therefore be orange: the habit was done, but the average was stil
 
 ## Check-in behaviour on Today
 
-The behaviour is copied from Way of Life, not its look; see `research/way-of-life.md` for what was observed there.
+The behaviour is copied from Way of Life, not its look. See `research/way-of-life.md` for what was observed there.
 
 - **Two states.** Collapsed, every habit shows its name, numbers and week strip. Open, one habit also shows the Erase / Yes / No buttons.
-- **Launch.** The first habit still unanswered today is open. If today is complete, the screen is collapsed.
+- **Launch.** Collapsed. Nothing opens by itself, also not when the date changes.
 - **Opening.** Tapping a collapsed habit opens it on today, whichever cell was tapped.
-- **One at a time.** Tapping another habit opens that one instead and keeps the selected day.
-- **Picking a day.** Tapping a cell of the open habit selects that day. The cell gets a ring and the date is circled in the week header.
+- **One at a time.** Tapping another habit opens that one instead. It keeps the selected day and what an answer does next.
+- **Picking a day.** Tapping a cell of the open habit selects that day. The cell gets a ring and the date is circled in the week header. Tapping the day already selected changes nothing.
 - **Week header.** Collapsed, a tap opens the first habit unanswered for that day; if the day is complete it stays collapsed and a short message says so ("Thursday is fully answered"). Open, it jumps to that day; tapping the selected day again moves to the next habit unanswered for it.
-- **Answering.** Yes or No, then the next habit unanswered for that day opens. After the last one, everything collapses. This also happens when the answer is changed or the same answer is tapped again.
-- **Erase.** Clears the cell and stays put.
-- **Closing.** Swiping down closes the open habit. It also closes by itself when the selected day is complete.
+- **Answering.** Yes, No and Erase set the answer. What happens next depends on how the habit was opened:
+  - Opened with a tap, day not changed since: it closes.
+  - Opened with a tap, then another day picked with a cell or the week header: it stays open on that habit and day, so several days can be filled in a row.
+  - Opened from the week header while collapsed: Yes or No opens the next habit unanswered for that day and closes after the last one; Erase stays put. Picking another day keeps this going for that day.
+- **Closing.** Swiping down closes the open habit.
 
-Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance switch, day back and forward, note), its pointer under the selected day, and its changing title. Auto-advance is therefore always on. Also not copied: right after a tap on a header date, Way of Life lets the next tap on a collapsed habit pick the tapped cell's day; here a collapsed habit always opens on today.
+In Way of Life the difference comes from its auto-advance switch: a tap on a habit turns it off, a tap on a header date turns it on.
+
+Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance switch, day back and forward, note), its pointer under the selected day, and its changing title. Also not copied: right after a tap on a header date, Way of Life lets the next tap on a collapsed habit pick the tapped cell's day; here a collapsed habit always opens on today. And after its onboarding, Way of Life opens the first empty habit once; here the first habit is added from a form and stays collapsed.
 
 ## Open points
 

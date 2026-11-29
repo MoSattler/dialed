@@ -10,8 +10,9 @@ enum Route: Hashable {
 
 /// The home screen: overall score, then one card per habit with the last seven days.
 ///
-/// The check-in behaves like Way of Life's (see design/README.md): one habit is open at a
-/// time, and answering moves on to the next habit still unanswered for that day.
+/// The check-in behaves like Way of Life's (see design/README.md and research/way-of-life.md):
+/// one habit is open at a time. A habit opened with a tap closes after the answer, unless another
+/// day was picked first. A day opened from the week header moves through its empty habits.
 struct TodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -23,7 +24,6 @@ struct TodayView: View {
     @State private var today = Day.today
     /// The open habit and the day being answered. Nil when nothing is open.
     @State private var selection: Selection?
-    @State private var didOpenFirst = false
     @State private var showingNewHabit = false
     @State private var path: [Route] = []
     /// Whether the list is scrolled to its top. A downward swipe only closes the open habit there,
@@ -37,6 +37,23 @@ struct TodayView: View {
     struct Selection: Equatable {
         var habitID: PersistentIdentifier
         var day: Int
+        var afterAnswer: AfterAnswer
+    }
+
+    /// What happens after an answer. Way of Life decides this by how the habit was opened: a tap on
+    /// a habit switches its auto-advance off, a date in the week header switches it on.
+    enum AfterAnswer: Equatable {
+        /// Opened by tapping a habit, day not changed since: the answer closes it.
+        case close
+        /// Opened from the week header while collapsed: Yes and No move on to the next habit still
+        /// empty for that day and close after the last one. Erase stays.
+        case nextUnanswered
+        /// Opened by tapping a habit, then another day picked: answers leave it where it is, so
+        /// several days can be filled in a row.
+        case stay
+
+        /// After another day is picked while open. Moving through a day's empty habits carries on.
+        var afterPickingAnotherDay: AfterAnswer { self == .close ? .stay : self }
     }
 
     /// The last seven days, today last.
@@ -96,7 +113,6 @@ struct TodayView: View {
         }
         .onAppear {
             refreshToday()
-            openFirstUnansweredOnce()
             if startWithNewHabit {
                 startWithNewHabit = false
                 showingNewHabit = true
@@ -107,7 +123,6 @@ struct TodayView: View {
         }
         .onChange(of: habits.count) { _, _ in
             leaveDeletedHabits()
-            openFirstUnansweredOnce()
         }
     }
 
@@ -255,28 +270,35 @@ struct TodayView: View {
         }
     }
 
-    /// A collapsed habit opens on today. With another habit open, this one opens instead and
-    /// keeps the selected day.
+    /// A collapsed habit opens on today, and closes again after the answer. With another habit
+    /// open, this one opens instead and keeps the selected day and what an answer does.
     private func tapHabit(_ habit: Habit) {
-        select(Selection(habitID: habit.persistentModelID, day: selection?.day ?? today))
+        let id = habit.persistentModelID
+        guard let current = selection else {
+            select(Selection(habitID: id, day: today, afterAnswer: .close))
+            return
+        }
+        guard current.habitID != id else { return }
+        select(Selection(habitID: id, day: current.day, afterAnswer: current.afterAnswer))
     }
 
-    /// A cell of the open habit selects that day. A cell of any other habit only opens it.
+    /// A cell of the open habit selects that day. Tapping the day that is already selected changes
+    /// nothing. A cell of any other habit only opens it.
     private func tapCell(_ habit: Habit, day: Int) {
-        if selection?.habitID == habit.persistentModelID {
-            select(Selection(habitID: habit.persistentModelID, day: day))
-        } else {
+        guard let current = selection, current.habitID == habit.persistentModelID else {
             tapHabit(habit)
+            return
         }
+        guard day != current.day else { return }
+        select(Selection(habitID: current.habitID, day: day, afterAnswer: current.afterAnswer.afterPickingAnotherDay))
     }
 
     /// Collapsed: opens the first habit unanswered for that day, or says the day is complete.
-    /// Open: jumps to that day.
-    /// The selected day again: moves to the next habit unanswered for it.
+    /// Open: jumps to that day. The selected day again: moves to the next habit unanswered for it.
     private func tapHeader(_ day: Int) {
         guard let current = selection else {
             if let habit = nextUnanswered(on: day, after: nil) {
-                select(Selection(habitID: habit.persistentModelID, day: day))
+                select(Selection(habitID: habit.persistentModelID, day: day, afterAnswer: .nextUnanswered))
             } else {
                 // Nothing left to answer for that day: stay closed and say so.
                 let message = "\(Day.weekday(day)) is fully answered"
@@ -286,24 +308,32 @@ struct TodayView: View {
             return
         }
         if current.day != day {
-            select(Selection(habitID: current.habitID, day: day))
+            select(Selection(habitID: current.habitID, day: day, afterAnswer: current.afterAnswer.afterPickingAnotherDay))
         } else if let next = nextUnanswered(on: day, after: current.habitID) {
-            select(Selection(habitID: next.persistentModelID, day: day))
+            select(Selection(habitID: next.persistentModelID, day: day, afterAnswer: current.afterAnswer))
         }
     }
 
-    /// Yes or No moves on to the next habit unanswered for that day, and collapses after the
-    /// last one. Erase (nil) clears the day and stays put.
+    /// Applies Yes, No or Erase (nil), then closes, stays or moves on, depending on how the
+    /// habit was opened.
     private func answer(_ done: Bool?) {
         guard let current = selection,
               let habit = habits.first(where: { $0.persistentModelID == current.habitID }) else { return }
         withAnimation(.snappy) {
             habit.setAnswer(done, on: current.day, in: context)
-            guard done != nil else { return }
-            if let next = nextUnanswered(on: current.day, after: current.habitID) {
-                selection = Selection(habitID: next.persistentModelID, day: current.day)
-            } else {
+            switch current.afterAnswer {
+            case .close:
                 selection = nil
+            case .stay:
+                break
+            case .nextUnanswered:
+                // Erase stays put; Yes and No move on, and close after the last habit.
+                guard done != nil else { return }
+                if let next = nextUnanswered(on: current.day, after: current.habitID) {
+                    selection = Selection(habitID: next.persistentModelID, day: current.day, afterAnswer: .nextUnanswered)
+                } else {
+                    selection = nil
+                }
             }
         }
     }
@@ -336,23 +366,13 @@ struct TodayView: View {
         }
     }
 
-    /// On launch the first habit still unanswered today is open.
-    private func openFirstUnansweredOnce() {
-        guard !didOpenFirst, !habits.isEmpty else { return }
-        didOpenFirst = true
-        if let habit = nextUnanswered(on: today, after: nil) {
-            selection = Selection(habitID: habit.persistentModelID, day: today)
-        }
-    }
-
-    /// When the date has changed since the app was last looked at, start the new day's check-in.
+    /// When the date has changed since the app was last looked at, move the week on and close the
+    /// open habit. Nothing opens by itself, on launch or on a new day, as in Way of Life.
     private func refreshToday() {
         let now = Day.today
         guard now != today else { return }
         today = now
         selection = nil
-        didOpenFirst = false
-        openFirstUnansweredOnce()
     }
 }
 

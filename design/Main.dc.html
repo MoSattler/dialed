@@ -154,23 +154,39 @@ class Component extends DCLogic {
       return null;
     };
 
+    // sel.after: what an answer does next, as in Way of Life.
+    // 'close': opened by tapping a habit, day not changed since.
+    // 'stay': opened by tapping a habit, then another day picked.
+    // 'next': opened from the week header; Yes or No move to the next habit unanswered for that
+    // day and close after the last one. Picking another day keeps it.
+    // The board starts as if today's date had been tapped, so the answer buttons show. The app
+    // itself starts collapsed.
     let sel = st.sel;
     if (sel === undefined) {
       const id = nextOpen(TODAY, week, -1);
-      sel = id ? { id: id, day: TODAY } : null;
+      sel = id ? { id: id, day: TODAY, after: 'next' } : null;
     }
+    // Another day picked while open: a habit opened with a tap then stays open after answers.
+    const pickedDay = (day) => ({ id: sel.id, day: day, after: sel.after === 'close' ? 'stay' : sel.after });
 
     const setAnswer = (id, day, value) => () => {
       const next = {};
       base.forEach((h) => { next[h.id] = week[h.id].slice(); });
       next[id][day] = value;
-      let nextSel = { id: id, day: day };
-      if (value) {
-        const idx = base.findIndex((h) => h.id === id);
-        const nid = nextOpen(day, next, idx);
-        nextSel = nid ? { id: nid, day: day } : null;
+      let nextSel = sel;
+      if (sel.after === 'close') nextSel = null;
+      else if (sel.after === 'next' && value) {
+        const nid = nextOpen(day, next, base.findIndex((h) => h.id === id));
+        nextSel = nid ? { id: nid, day: day, after: 'next' } : null;
       }
       this.setState({ week: next, sel: nextSel });
+    };
+
+    // A collapsed habit opens on today. With another habit open, this one takes over its day and
+    // what an answer does next.
+    const open = (id) => {
+      if (!sel) this.setState({ sel: { id: id, day: TODAY, after: 'close' } });
+      else if (sel.id !== id) this.setState({ sel: { id: id, day: sel.day, after: sel.after } });
     };
 
     const habits = base.map((h) => {
@@ -214,9 +230,12 @@ class Component extends DCLogic {
           i === selDay ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0E1A2B' : '',
         ].filter(Boolean).join(', ') || 'none',
         aria: h.name + ', ' + dayNames[i] + ': ' + (d.answered ? (d.done ? 'done' : 'rest day') + ', average ' + word[d.tier] : 'not answered'),
-        // As in Way of Life: a tap on the open habit selects that day. A tap on another habit
-        // only opens it, on today when nothing was open, else on the day already selected.
-        pick: () => this.setState({ sel: { id: h.id, day: isActive ? i : (sel ? sel.day : TODAY) } }),
+        // As in Way of Life: a tap on the open habit selects that day. A tap on another habit only
+        // opens it.
+        pick: () => {
+          if (!isActive) open(h.id);
+          else if (i !== sel.day) this.setState({ sel: pickedDay(i) });
+        },
       }));
 
       const tier = tierOf(ratio);
@@ -230,7 +249,7 @@ class Component extends DCLogic {
         isActive: isActive,
         hasDetail: !!h.hasDetail,
         noDetail: !h.hasDetail,
-        focus: () => this.setState({ sel: { id: h.id, day: sel ? sel.day : TODAY } }),
+        focus: () => open(h.id),
         yes: setAnswer(h.id, selDay, 'yes'),
         no: setAnswer(h.id, selDay, 'no'),
         erase: setAnswer(h.id, selDay, null),
@@ -248,11 +267,15 @@ class Component extends DCLogic {
         // As in Way of Life. Collapsed: open the first habit unanswered for that day, or stay
         // collapsed when the day is complete (the app shows a short message then).
         // Open: jump to that day. The selected day again: move to the next habit unanswered for it.
-        let id;
-        if (!sel) { id = nextOpen(i, week, -1); if (!id) return; }
-        else if (sel.day !== i) id = sel.id;
-        else id = nextOpen(i, week, base.findIndex((h) => h.id === sel.id)) || sel.id;
-        this.setState({ sel: { id: id, day: i } });
+        if (!sel) {
+          const id = nextOpen(i, week, -1);
+          if (id) this.setState({ sel: { id: id, day: i, after: 'next' } });
+        } else if (sel.day !== i) {
+          this.setState({ sel: pickedDay(i) });
+        } else {
+          const id = nextOpen(i, week, base.findIndex((h) => h.id === sel.id));
+          if (id) this.setState({ sel: { id: id, day: i, after: sel.after } });
+        }
       },
     }));
 

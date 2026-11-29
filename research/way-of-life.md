@@ -207,31 +207,86 @@ Done on 2026-11-29 to pin down what each tap does in each situation. This correc
 
 ### What each answer button does
 
-| Auto-advance | Cell before | Button | Result |
-|---|---|---|---|
-| On | empty | Yes / No / Skip | Sets it, moves to the next habit unanswered for that day; collapses if there is none |
-| On | answered | A different answer | Changes it, then moves on or collapses the same way |
-| On | answered | The same answer again | Nothing changes, but it still moves on or collapses |
-| Off | any | Yes / No / Skip | Sets or changes it and stays open on the same cell |
-| Off | answered | The same answer again | Nothing at all |
-| Either | any | Erase | Clears it and stays open on the same cell |
+Corrected on 2026-11-29 at 19:00 from the screenshots of all three passes. The first version of this table said that with auto-advance off an answer always leaves the menu open. That is only true once another day has been picked.
 
-- An answer never toggles off. Tapping Yes on a Yes day does not clear it; only Erase clears.
+Way of Life has an auto-advance switch in the toolbar (the boxed double arrow, green when on).
+
+**Auto-advance on**
+
+| Button | Result |
+|---|---|
+| Yes / No / Skip | Sets it, then opens the next habit still empty for that day; closes if there is none |
+| The same answer again | Nothing changes, but it still moves on or closes |
+| Erase | Clears it and stays |
+
+**Auto-advance off**
+
+| How the menu got to this habit and day | Button | Result |
+|---|---|---|
+| Opened by tapping the habit, day not changed since | Yes / No / Skip / Erase, or the same answer again | Applies it and **closes** |
+| Another day picked since (a cell or a header date) | Yes / No / Skip / Erase | Applies it and stays on the same habit and day |
+| Another day picked since | The same answer again | Nothing |
+
+- Switching to another habit while open does not change which row applies.
+- Tapping the day that is already selected does not count as picking another day.
+- An answer never toggles off. Only Erase clears.
 - The down arrow moves to the next habit unanswered for the selected day and does nothing when there is none.
-- The auto-advance switch was off each time the app had been freshly opened, and stayed as I set it within a session. I could not tell whether the app resets it.
+
+Seen: closes after tap-and-answer at 16:15 (Yes), 16:15 (Erase, which left the day incomplete), 16:16 (Skip on a day already Skip) and 16:32 (Yes). Stays after picking another day at 16:13 (Yes, then Skip), 16:33 (Skip) and 16:34 (Erase twice, then Yes while Running was still empty).
+
+**The auto-advance switch**
+
+Corrected in the fourth pass below. The switch is set each time the menu opens, by how it was opened:
+
+- Tapping a habit while collapsed switches it **off**, whether or not that day has empty habits left.
+- Tapping a date in the week header while collapsed switches it **on**.
+- Picking another day while open leaves it as it is.
+- It can still be switched by hand while open.
+
+The earlier reading, that it switched itself off on fully answered days and then stayed off, fits the same rule: those menus had been opened by tapping a habit. So tapping a habit and answering always closes the menu, unless another day was picked first.
+
+| | | |
+|---|---|---|
+| ![Before](screenshots/way-of-life/42-checkin-tap-open-auto-advance-off.jpg) | ![After](screenshots/way-of-life/43-checkin-closes-after-yes.jpg) | ![Stays](screenshots/way-of-life/44-checkin-stays-after-day-change.jpg) |
+| Running opened by a tap, auto-advance off | After Yes: closed | After picking Saturday and back, Yes leaves it open |
 
 | | |
 |---|---|
 | ![Toast](screenshots/way-of-life/40-checkin-day-fully-updated.jpg) | ![Stays open](screenshots/way-of-life/41-checkin-stays-open-auto-advance-off.jpg) |
-| Tapping a fully answered date while collapsed | With auto-advance off, the habit stays open after an answer |
+| Tapping a fully answered date while collapsed | Friday picked from the header, so Skip leaves it open |
+
+## Check-in interaction, fourth pass
+
+Done on 2026-11-29 from 19:19 to 19:23 to settle the cases the third pass left open. For the cold launch the app was quit and started again with `xcrun devicectl device process launch --terminate-existing`.
+
+| Situation | Action | Result |
+|---|---|---|
+| Collapsed, Running still empty today | Tap No Alcohol's today cell, then No | Closes. Running stays empty |
+| Same | Tap No Alcohol again, then Yes | Closes |
+| Collapsed, both habits empty on Saturday | Tap Saturday in the header | Opens No Alcohol on Saturday, auto-advance **on** |
+| Then | Skip | Moves on to Running on Saturday |
+| Then | Skip | Closes: Saturday has nothing left |
+| Collapsed, both habits empty today | Quit and start the app | Stays collapsed. Nothing opens by itself |
+| Opened from today's date in the header | Tap No Alcohol's Saturday cell | Selects Saturday. Auto-advance stays on |
+| Then | Yes | Closes: Saturday had nothing else empty |
+| Collapsed, after the header opens above had closed | Tap a habit, once on its Saturday cell | Opens on today with auto-advance **off** |
+
+| | | | |
+|---|---|---|---|
+| ![Closes](screenshots/way-of-life/45-checkin-closes-while-another-is-empty.jpg) | ![Moves on](screenshots/way-of-life/46-checkin-header-open-moves-on.jpg) | ![Launch](screenshots/way-of-life/47-checkin-cold-launch-stays-collapsed.jpg) | ![Other day](screenshots/way-of-life/48-checkin-header-open-other-day-keeps-auto-advance.jpg) |
+| Tapped No Alcohol, No: closed with Running still empty | Opened from Saturday in the header, Skip: moved on to Running | After a cold launch with two habits empty today | Opened from the header, then Saturday picked: auto-advance still on |
+
+Right after onboarding the app did open the first empty habit by itself (first session). A normal launch does not.
 
 ### Still not checked
 
-- A cold launch (app fully quit) with unanswered habits: whether it opens the first one by itself. On the launches I saw, everything for today was answered and it stayed collapsed.
 - Week and Month in the title menu, swiping between weeks, and the hamburger menu.
+- Whether opening from a "Today" or "Yesterday" chip switches auto-advance on.
+- What happens when the date changes while the app is open.
 
 ## State left on the phone
 
 - Two habits: **No Alcohol** and **Running**.
-- Today: No Alcohol answered Yes, Running skipped.
+- Today: No Alcohol Yes, Running Skip (restored at 19:23). Saturday the 28th: both empty, as before the fourth pass.
+- Auto-advance needs no restoring: it is set each time the menu opens.
 - Daily reminder not set.
