@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0](https://github.com/MoSattler/daymark/compare/v0.2.0...v0.3.0) (2026-11-29)
+
+
+### Features
+
+* A new app icon: a dial turned to the top mark of its scale ([63113e5](https://github.com/MoSattler/daymark/commit/63113e50ac9f12b45c37af8697e69331295a9e08))
+* Answering Yes clicks, like a dial settling into place ([27ab3e6](https://github.com/MoSattler/daymark/commit/27ab3e6fb795e2ed523cefa23e173a91da734c32))
+* Daymark is now Dialed, and every score is Locked in, Dialed in or Drifting, with a new habit Dialing in ([52db723](https://github.com/MoSattler/daymark/commit/52db723dde4adf81f879a0a098c3689a53d8985a))
+* The score on Today has a gauge, its needle in the Drifting, Dialed in or Locked in zone ([be6dd98](https://github.com/MoSattler/daymark/commit/be6dd98e7cb2752ec240ee3c67948f79fdd8f863))
+
 ## [0.2.0](https://github.com/MoSattler/daymark/compare/v0.1.0...v0.2.0) (2026-11-29)
 
 
