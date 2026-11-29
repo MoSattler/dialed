@@ -3,8 +3,9 @@ import Foundation
 import SwiftData
 import DaymarkCore
 
-/// The four example habits from the design canvas, in a store that is not saved to disk.
-/// Launch with `-sampleData` to see every colour and chain state without weeks of answers.
+/// The four example habits from the design canvas, and one still in its first 4 weeks, in a store
+/// that is not saved to disk. Launch with `-sampleData` to see every colour and chain state without
+/// weeks of answers.
 enum SampleData {
     static func container() throws -> ModelContainer {
         let container = try ModelContainer(
@@ -40,6 +41,15 @@ enum SampleData {
                 context.insert(entry)
                 entry.habit = habit
             }
+        }
+
+        // Started 10 days ago, oldest first, ending yesterday: on pace, its percentage still growing.
+        let building = Habit(name: "Cardio", targetCount: 3, period: .week, createdDay: today - 10, sortOrder: examples.count)
+        context.insert(building)
+        for (index, answer) in "ynynnynynn".enumerated() {
+            let entry = Entry(day: today - 10 + index, done: answer == "y")
+            context.insert(entry)
+            entry.habit = building
         }
         try context.save()
         return container

@@ -26,7 +26,17 @@ final class ScoringTests: XCTestCase {
 
     /// Today's ratio, for habits that have answers.
     func current(_ habit: HabitHistory) -> Double {
-        scoring.currentRatio(habit, today: today)!
+        scoring.currentStanding(habit, today: today)!.ratio
+    }
+
+    /// The ratio today would end on, answered Yes or No.
+    func ratio(_ habit: HabitHistory, ifDone done: Bool) -> Double {
+        scoring.standing(habit, today: today, ifDone: done).ratio
+    }
+
+    /// A habit past its first 4 weeks, for the overall score.
+    func established(_ ratio: Double) -> Standing {
+        Standing(ratio: ratio, tier: scoring.tier(ratio), isBuilding: false)
     }
 
     /// `count` done days spread over the last `span` days before today.
@@ -44,8 +54,8 @@ final class ScoringTests: XCTestCase {
 
     func testAnsweringTodayUsesTheFull28Days() {
         let running = history(perWeek: 5, doneBackFromYesterday: spread(20))
-        XCTAssertEqual(Scoring.percent(scoring.ratio(running, today: today, ifDone: true)), 105)
-        XCTAssertEqual(Scoring.percent(scoring.ratio(running, today: today, ifDone: false)), 100)
+        XCTAssertEqual(Scoring.percent(ratio(running, ifDone: true)), 105)
+        XCTAssertEqual(Scoring.percent(ratio(running, ifDone: false)), 100)
 
         let answeredNo = history(perWeek: 5, doneBackFromYesterday: spread(20), answeredToday: false)
         XCTAssertEqual(current(answeredNo), 1.0, accuracy: 1e-9)
@@ -55,20 +65,20 @@ final class ScoringTests: XCTestCase {
         // Reading: every day, 26 of the last 27 days.
         let reading = history(perWeek: 7, doneBackFromYesterday: spread(26))
         XCTAssertEqual(Scoring.percent(current(reading)), 96)
-        XCTAssertEqual(Scoring.percent(scoring.ratio(reading, today: today, ifDone: false)), 93)
+        XCTAssertEqual(Scoring.percent(ratio(reading, ifDone: false)), 93)
     }
 
     func testDaysOlderThanTheWindowDoNotCount() {
         var done = spread(10)
         done.append(contentsOf: Array(repeating: true, count: 60))
         let habit = history(perWeek: 5, doneBackFromYesterday: done)
-        XCTAssertEqual(scoring.ratio(habit, today: today, ifDone: false), 10.0 / 20.0, accuracy: 1e-9)
+        XCTAssertEqual(ratio(habit, ifDone: false), 10.0 / 20.0, accuracy: 1e-9)
     }
 
     func testMonthlyTarget() {
         // 13 times a month is 13 / 30.4375 a day, so about 11.96 in 28 days.
         let habit = HabitHistory(count: 13, per: .month, doneDays: Set(73...84), answeredDays: Set(73...100))
-        XCTAssertEqual(scoring.ratio(habit, endOf: today)!, 12 / (13 / 30.4375 * 28), accuracy: 1e-9)
+        XCTAssertEqual(scoring.standing(habit, endOf: today)!.ratio, 12 / (13 / 30.4375 * 28), accuracy: 1e-9)
     }
 
     // MARK: Tiers
@@ -83,7 +93,7 @@ final class ScoringTests: XCTestCase {
     func testExactlyOnTheFloorIsOkay() {
         // 18 of 20 is 90%, which must not fall below the floor through rounding.
         let habit = history(perWeek: 5, doneBackFromYesterday: spread(18), answeredToday: false)
-        XCTAssertEqual(scoring.tier(current(habit)), .okay)
+        XCTAssertEqual(scoring.currentStanding(habit, today: today)?.tier, .okay)
     }
 
     // MARK: Day states
@@ -142,36 +152,81 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(scoring.chain(third, today: today), 1)
     }
 
-    // MARK: New habits
+    // MARK: New habits and their first 4 weeks
 
     func testNoScoreBeforeTheFirstAnswer() {
         let habit = HabitHistory(count: 5, per: .week)
-        XCTAssertNil(scoring.currentRatio(habit, today: today))
+        XCTAssertNil(scoring.currentStanding(habit, today: today))
+        XCTAssertNil(scoring.firstDayInOverall(habit))
         XCTAssertEqual(scoring.chain(habit, today: today), 0)
         XCTAssertEqual(scoring.progress(habit, today: today).pace, 0)
     }
 
-    func testDaysBeforeTheFirstAnswerDoNotCount() {
-        // 3 a week, answered No three days ago and nothing since: 0 done of 3/7 * 3 = 1.29.
-        let habit = HabitHistory(count: 3, per: .week, answeredDays: [today - 3])
-        XCTAssertEqual(current(habit), 0)
-        XCTAssertEqual(scoring.progress(habit, today: today).pace, 9.0 / 7, accuracy: 1e-9)
-        XCTAssertEqual(scoring.dayState(habit, day: today - 3).tier, .below)
+    func testTheFirstAnswerStartsFourWeeksOfBuilding() {
+        let habit = HabitHistory(count: 5, per: .week)
+        // Done on day one is 1 of the 20 that 4 weeks ask for.
+        let yes = scoring.standing(habit, today: today, ifDone: true)
+        XCTAssertTrue(yes.isBuilding)
+        XCTAssertEqual(yes.ratio, 1.0 / 20, accuracy: 1e-9)
+        XCTAssertEqual(yes.tier, .onPace)
+        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: true), 1)
+        // Five a week owes nothing on its first day, so a rest keeps it on pace.
+        let no = scoring.standing(habit, today: today, ifDone: false)
+        XCTAssertEqual(no.ratio, 0)
+        XCTAssertEqual(no.tier, .onPace)
+        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 1)
     }
 
-    func testTheFirstAnswerDecidesTheFirstScore() {
-        let habit = HabitHistory(count: 5, per: .week)
-        XCTAssertEqual(scoring.ratio(habit, today: today, ifDone: true), 7.0 / 5, accuracy: 1e-9)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: true), 1)
-        XCTAssertEqual(scoring.ratio(habit, today: today, ifDone: false), 0)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 0)
+    func testWhileBuildingThePercentageCountsAllFourWeeks() {
+        // 3 a week since 10 days ago, done 4 times, today still open: on pace, but 4 of the 11.6 that
+        // the last 27 days ask for.
+        let habit = HabitHistory(count: 3, per: .week, doneDays: [90, 92, 95, 97], answeredDays: Set(90..<100))
+        let standing = scoring.currentStanding(habit, today: today)!
+        XCTAssertTrue(standing.isBuilding)
+        XCTAssertEqual(standing.ratio, 4 / (3.0 / 7 * 27), accuracy: 1e-9)
+        XCTAssertEqual(standing.tier, .onPace)
+        XCTAssertEqual(scoring.chain(habit, today: today), 10)
+    }
+
+    func testWhileBuildingOnPaceMeansTheWholeTimesOwedSoFar() {
+        // 3 a week owes its first time on the third day: a No yesterday as the first answer is still
+        // on pace, a No three days ago with nothing done since is behind.
+        let fromYesterday = HabitHistory(count: 3, per: .week, answeredDays: [today - 1])
+        XCTAssertEqual(scoring.currentStanding(fromYesterday, today: today)?.tier, .onPace)
+        let fromThreeDaysAgo = HabitHistory(count: 3, per: .week, answeredDays: [today - 3])
+        XCTAssertEqual(scoring.currentStanding(fromThreeDaysAgo, today: today)?.tier, .below)
+        XCTAssertEqual(current(fromThreeDaysAgo), 0)
+        // Its first day was still on pace, so that day is drawn as such.
+        XCTAssertEqual(scoring.dayState(fromThreeDaysAgo, day: today - 3).tier, .onPace)
+        // Every day owes one on the first day.
+        let daily = HabitHistory(count: 7, per: .week, answeredDays: [today - 1])
+        XCTAssertEqual(scoring.currentStanding(daily, today: today)?.tier, .below)
+    }
+
+    func testAThreeTimesAWeekRhythmKeepsItsChainFromTheStart() {
+        // Done on days 1, 4 and 6 of each week. Judged on the exact share instead of whole times, the
+        // two rests after day 1 would already fall behind and break the chain.
+        let done = Set((0..<21).filter { [0, 3, 5].contains($0 % 7) }.map { 79 + $0 })
+        let habit = HabitHistory(count: 3, per: .week, doneDays: done, answeredDays: Set(79..<100))
+        XCTAssertEqual(scoring.chain(habit, today: today), 21)
+        XCTAssertEqual(scoring.currentStanding(habit, today: today)?.tier, .onPace)
     }
 
     func testNewHabitFallsBelowTheFloorWhenNeglected() {
         // Answered for the last 14 days and never done.
         let habit = HabitHistory(count: 5, per: .week, answeredDays: Set((today - 14)..<today))
-        XCTAssertEqual(scoring.tier(current(habit)), .below)
+        XCTAssertEqual(scoring.currentStanding(habit, today: today)?.tier, .below)
         XCTAssertEqual(scoring.chain(habit, today: today), 0)
+    }
+
+    func testBuildingEndsWhenTheFirstFourWeeksAreComplete() {
+        let habit = HabitHistory(count: 7, per: .week, doneDays: Set(80..<100), answeredDays: Set(80..<100))
+        XCTAssertEqual(scoring.firstDayInOverall(habit), 107)
+        XCTAssertTrue(scoring.standing(habit, endOf: 106)!.isBuilding)
+        XCTAssertFalse(scoring.standing(habit, endOf: 107)!.isBuilding)
+        // The same on the day itself before it is answered, when the window ends the day before.
+        XCTAssertTrue(scoring.currentStanding(habit, today: 106)!.isBuilding)
+        XCTAssertFalse(scoring.currentStanding(habit, today: 107)!.isBuilding)
     }
 
     func testProgressCountsOnlyDaysSinceTheFirstAnswer() {
@@ -185,9 +240,16 @@ final class ScoringTests: XCTestCase {
 
     func testOverallCapsEachHabitAt100Percent() {
         // The four example habits: 104%, 96.3%, 104%, 77.8%.
-        let overall = scoring.overall([20 / (5.0 / 7 * 27), 26.0 / 27, 8 / (2.0 / 7 * 27), 15 / (5.0 / 7 * 27)])
+        let ratios = [20 / (5.0 / 7 * 27), 26.0 / 27, 8 / (2.0 / 7 * 27), 15 / (5.0 / 7 * 27)]
+        let overall = scoring.overall(ratios.map(established))
         XCTAssertEqual(Scoring.percent(overall!), 94)
         XCTAssertNil(scoring.overall([]))
+    }
+
+    func testOverallLeavesOutHabitsInTheirFirstFourWeeks() {
+        let building = Standing(ratio: 0.3, tier: .onPace, isBuilding: true)
+        XCTAssertEqual(scoring.overall([established(0.8), building])!, 0.8, accuracy: 1e-9)
+        XCTAssertNil(scoring.overall([building]))
     }
 
     func testVerdicts() {
@@ -214,6 +276,8 @@ final class ScoringTests: XCTestCase {
         let fresh = HabitHistory(count: 3, per: .week)
         let trend = scoring.overallTrend([running, fresh], today: today)
         XCTAssertEqual(try XCTUnwrap(trend.last ?? nil), 1, accuracy: 1e-9)
+        // A week ago Running was still in its first 4 weeks.
+        XCTAssertNil(trend[10])
         XCTAssertNil(trend.first ?? nil)
     }
 }

@@ -19,8 +19,8 @@ struct ScoreView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
 
-                // Habits without answers have no score yet and are left out.
-                if let overall = scoring.overall(summaries.compactMap(\.1.ratio)) {
+                // Habits without answers or in their first 4 weeks are left out.
+                if let overall = scoring.overall(summaries.compactMap(\.1.standing)) {
                     hero(overall: overall, histories: summaries.map(\.1.history))
                     breakdown(summaries)
                     Text("Each habit counts up to 100%, so a strong one can't hide a weak one. A chain holds at \(Scoring.percent(scoring.rules.floor))% or more.")
@@ -29,7 +29,7 @@ struct ScoreView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
                 } else {
-                    Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts with your first answer.")
+                    Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts once a habit has 4 weeks of answers.")
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.muted)
                         .card()
@@ -142,6 +142,9 @@ struct ScoreView: View {
     /// "5 a week. Over target, counts as 100%. 24-day chain."
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
         guard let ratio = summary.ratio else { return "\(habit.shortTargetText). No answers yet." }
+        if let building = summary.building {
+            return "\(habit.shortTargetText). Building, \(summary.paceText.lowercased()) so far. Joins the overall score on \(Day.dayAndMonth(building.joinsOverall)). \(summary.chainText)."
+        }
         let status: String
         if Scoring.percent(ratio) > 100 {
             status = "Over target, counts as 100%."

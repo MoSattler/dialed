@@ -76,6 +76,14 @@ struct HabitDetailView: View {
                     outcome("Leave it", ratio: summary.ifNo, chain: summary.chainIfNo, chainNow: summary.chain)
                 }
             }
+
+            if let note = summary.buildingNote {
+                Text(note)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .card()
     }

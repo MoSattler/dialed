@@ -36,6 +36,7 @@ enum Day {
     private static let weekdayLetter = formatter("EEEEE")
     private static let dayOfMonth = formatter("d")
     private static let longDate = formatter("EEEEdMMMM")
+    private static let dayAndMonth = formatter("dMMMM")
     private static let weekday = formatter("EEEE")
 
     private static func date(for number: Int) -> Date {
@@ -50,4 +51,6 @@ enum Day {
     static func weekday(_ number: Int) -> String { weekday.string(from: date(for: number)) }
     /// "Sunday 29 November", in the user's language and order.
     static func longDate(_ number: Int) -> String { longDate.string(from: date(for: number)) }
+    /// "29 November", in the user's language and order.
+    static func dayAndMonth(_ number: Int) -> String { dayAndMonth.string(from: date(for: number)) }
 }

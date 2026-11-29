@@ -5,8 +5,7 @@ import DaymarkCore
 struct HabitSummary {
     let history: HabitHistory
     /// Nil until the habit's first answer, where it starts counting.
-    let ratio: Double?
-    let tier: Tier?
+    let standing: Standing?
     let chain: Int
     /// Times done and what the target asks for, over the days that count today.
     let done: Int
@@ -18,26 +17,36 @@ struct HabitSummary {
     let chainIfYes: Int
     let chainIfNo: Int
     let floorPercent: Int
+    /// In its first 4 weeks: which of them today falls in, and the day it joins the overall score.
+    let building: (week: Int, joinsOverall: Int)?
 
     init(habit: Habit, today: Int, scoring: Scoring) {
         let history = habit.history
         self.history = history
-        ratio = scoring.currentRatio(history, today: today)
-        tier = ratio.map { scoring.tier($0) }
+        standing = scoring.currentStanding(history, today: today)
         chain = scoring.chain(history, today: today)
         let progress = scoring.progress(history, today: today)
         done = progress.done
         pace = progress.pace
         answeredToday = history.answeredDays.contains(today)
-        ifYes = scoring.ratio(history, today: today, ifDone: true)
-        ifNo = scoring.ratio(history, today: today, ifDone: false)
+        ifYes = scoring.standing(history, today: today, ifDone: true).ratio
+        ifNo = scoring.standing(history, today: today, ifDone: false).ratio
         chainIfYes = scoring.chain(history, today: today, ifDone: true)
         chainIfNo = scoring.chain(history, today: today, ifDone: false)
         floorPercent = Scoring.percent(scoring.rules.floor)
+        if standing?.isBuilding == true, let startDay = history.startDay, let joinsOverall = scoring.firstDayInOverall(history) {
+            building = (week: (today - startDay) / 7 + 1, joinsOverall: joinsOverall)
+        } else {
+            building = nil
+        }
     }
 
+    /// Nil until the habit's first answer. In its first 4 weeks it counts all 4, so it grows.
+    var ratio: Double? { standing?.ratio }
+    var tier: Tier? { standing?.tier }
+
     /// No answers yet, so nothing to score.
-    var isNew: Bool { ratio == nil }
+    var isNew: Bool { standing == nil }
 
     /// "96%", or "New" before the first answer.
     var percentText: String { ratio.map { "\(Scoring.percent($0))%" } ?? "New" }
@@ -51,14 +60,33 @@ struct HabitSummary {
         days > 0 ? "\(days)-day chain" : "No chain yet"
     }
 
-    /// "20 done, pace 19.3", or "No answers yet".
+    /// "20 done, pace 19.3", "Building, week 2 of 4", or "No answers yet".
     var progressText: String {
-        isNew ? "No answers yet" : "\(done) done, pace \(HabitSummary.tidy(pace))"
+        if isNew { return "No answers yet" }
+        if let building { return "Building, week \(building.week) of 4" }
+        return "\(done) done, pace \(HabitSummary.tidy(pace))"
     }
 
-    /// "24-day chain · 20 done, pace 19.3"
+    /// "24-day chain · 20 done, pace 19.3", "10-day chain · building, week 2 of 4", or "No answers yet".
     var statLine: String {
-        isNew ? progressText : "\(chainText) · \(progressText)"
+        if isNew { return progressText }
+        if let building { return "\(chainText) · building, week \(building.week) of 4" }
+        return "\(chainText) · \(progressText)"
+    }
+
+    /// How a habit in its first 4 weeks is doing so far.
+    var paceText: String {
+        switch tier {
+        case .onPace?: return "On pace"
+        case .okay?: return "Nearly on pace"
+        case .below?, nil: return "Behind pace"
+        }
+    }
+
+    /// For a habit in its first 4 weeks: why its percentage is still low and when it joins the overall score.
+    var buildingNote: String? {
+        guard let building else { return nil }
+        return "\(paceText) so far. The percentage counts a full 4 weeks, which are complete on \(Day.longDate(building.joinsOverall)). Then the habit joins your overall score."
     }
 
     /// One decimal at most, without a trailing ".0".

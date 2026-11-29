@@ -169,9 +169,9 @@ struct TodayView: View {
 
     @ViewBuilder
     private var scoreCard: some View {
-        // Habits without answers have no score yet, so they are left out; with none answered there is no card.
-        let ratios = habits.compactMap { scoring.currentRatio($0.history, today: today) }
-        if let overall = scoring.overall(ratios) {
+        // Habits without answers or in their first 4 weeks are left out; with none left there is no card.
+        let standings = habits.compactMap { scoring.currentStanding($0.history, today: today) }
+        if let overall = scoring.overall(standings) {
             let verdict = scoring.verdict(overall)
             NavigationLink(value: Route.score) {
                 HStack {
