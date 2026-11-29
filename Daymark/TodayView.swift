@@ -1,0 +1,441 @@
+import SwiftUI
+import SwiftData
+import DaymarkCore
+
+/// Where the user can go from Today.
+enum Route: Hashable {
+    case score
+    case habit(PersistentIdentifier)
+}
+
+/// The home screen: overall score, then one card per habit with the last seven days.
+///
+/// The check-in behaves like Way of Life's (see design/README.md): one habit is open at a
+/// time, and answering moves on to the next habit still unanswered for that day.
+struct TodayView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \Habit.sortOrder) private var habits: [Habit]
+
+    /// Set by the welcome screen to open the new-habit form straight away.
+    @Binding var startWithNewHabit: Bool
+
+    @State private var today = Day.today
+    /// The open habit and the day being answered. Nil when nothing is open.
+    @State private var selection: Selection?
+    @State private var didOpenFirst = false
+    @State private var showingNewHabit = false
+    @State private var path: [Route] = []
+
+    private let scoring = Scoring()
+
+    struct Selection: Equatable {
+        var habitID: PersistentIdentifier
+        var day: Int
+    }
+
+    /// The last seven days, today last.
+    private var days: [Int] { Array((today - 6)...today) }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(spacing: 12) {
+                    header
+                    if habits.isEmpty {
+                        emptyState
+                    } else {
+                        scoreCard
+                        VStack(spacing: 6) {
+                            weekHeader
+                            VStack(spacing: 8) {
+                                ForEach(habits) { habit in
+                                    card(for: habit)
+                                }
+                            }
+                        }
+                        Legend().padding(.top, 4)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .background(Theme.ground)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .score:
+                    ScoreView(today: today)
+                case .habit(let id):
+                    if let habit = habits.first(where: { $0.persistentModelID == id }) {
+                        HabitDetailView(habit: habit, today: today)
+                    }
+                }
+            }
+        }
+        .tint(Theme.blue)
+        .sheet(isPresented: $showingNewHabit) {
+            HabitFormView(habit: nil)
+        }
+        .onAppear {
+            refreshToday()
+            openFirstUnansweredOnce()
+            if startWithNewHabit {
+                startWithNewHabit = false
+                showingNewHabit = true
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshToday() }
+        }
+        .onChange(of: habits.count) { _, _ in
+            leaveDeletedHabits()
+            openFirstUnansweredOnce()
+        }
+    }
+
+    // MARK: Sections
+
+    private var header: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Day.longDate(today))
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Theme.muted)
+                Text("Today")
+                    .font(Theme.title(32))
+                    .foregroundStyle(Theme.ink)
+            }
+            Spacer()
+            Button {
+                showingNewHabit = true
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.card, in: Circle())
+            }
+            .accessibilityLabel("Add a habit")
+        }
+        .padding(.top, 8)
+    }
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("No habits yet")
+                .font(.system(size: 17, weight: .semibold))
+            Text("Add something you want to do regularly, and how often.")
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.muted)
+            Button("Add a habit") { showingNewHabit = true }
+                .buttonStyle(PrimaryButtonStyle())
+        }
+        .foregroundStyle(Theme.ink)
+        .card()
+    }
+
+    @ViewBuilder
+    private var scoreCard: some View {
+        let ratios = habits.map { scoring.currentRatio($0.history, today: today) }
+        if let overall = scoring.overall(ratios) {
+            let verdict = scoring.verdict(overall)
+            NavigationLink(value: Route.score) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("All habits, last 4 weeks")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Theme.mutedOnDark)
+                        HStack(spacing: 6) {
+                            Circle().fill(verdict.colorOnDark).frame(width: 8, height: 8)
+                            Text(verdict.title)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(verdict.colorOnDark)
+                        }
+                    }
+                    Spacer()
+                    Text("\(Scoring.percent(overall))%")
+                        .font(Theme.title(40))
+                        .foregroundStyle(verdict.colorOnDark)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.mutedOnDark)
+                }
+                .padding(.vertical, 12)
+                .padding(.leading, 20)
+                .padding(.trailing, 16)
+                .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Overall score \(Scoring.percent(overall)) percent, \(verdict.title)")
+        }
+    }
+
+    private var weekHeader: some View {
+        HStack(spacing: 3) {
+            ForEach(days, id: \.self) { day in
+                let isSelected = selection?.day == day
+                Button {
+                    tapHeader(day)
+                } label: {
+                    VStack(spacing: 2) {
+                        Text(Day.weekdayLetter(day))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Theme.muted)
+                        Text(Day.dayOfMonth(day))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(isSelected ? .white : (day == today ? Theme.blue : Theme.ink))
+                            .frame(width: 28, height: 28)
+                            .background(isSelected ? Theme.ink : .clear, in: Circle())
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Answer for \(Day.longDate(day))")
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func card(for habit: Habit) -> some View {
+        let summary = HabitSummary(habit: habit, today: today, scoring: scoring)
+        let selectedDay = selection?.habitID == habit.persistentModelID ? selection?.day : nil
+        return HabitCard(
+            habit: habit,
+            summary: summary,
+            days: days,
+            states: days.map { scoring.dayState(summary.history, day: $0) },
+            selectedDay: selectedDay,
+            hint: selectedDay.map { hint(for: summary, day: $0) },
+            onTapName: { tapHabit(habit) },
+            onTapDay: { tapCell(habit, day: $0) },
+            onAnswer: { answer($0) }
+        )
+    }
+
+    private func hint(for summary: HabitSummary, day: Int) -> String {
+        if day != today { return "\(Day.longDate(day)). Pick an answer to change it." }
+        if summary.answeredToday { return "Answered for today. Pick another answer to change it." }
+        return summary.todayHint(scoring: scoring)
+    }
+
+    // MARK: Check-in behaviour
+
+    /// A collapsed habit opens on today. With another habit open, this one opens instead and
+    /// keeps the selected day.
+    private func tapHabit(_ habit: Habit) {
+        select(Selection(habitID: habit.persistentModelID, day: selection?.day ?? today))
+    }
+
+    /// A cell of the open habit selects that day. A cell of any other habit only opens it.
+    private func tapCell(_ habit: Habit, day: Int) {
+        if selection?.habitID == habit.persistentModelID {
+            select(Selection(habitID: habit.persistentModelID, day: day))
+        } else {
+            tapHabit(habit)
+        }
+    }
+
+    /// Collapsed: opens the first habit unanswered for that day. Open: jumps to that day.
+    /// The selected day again: moves to the next habit unanswered for it.
+    private func tapHeader(_ day: Int) {
+        guard let current = selection else {
+            if let habit = nextUnanswered(on: day, after: nil) ?? habits.first {
+                select(Selection(habitID: habit.persistentModelID, day: day))
+            }
+            return
+        }
+        if current.day != day {
+            select(Selection(habitID: current.habitID, day: day))
+        } else if let next = nextUnanswered(on: day, after: current.habitID) {
+            select(Selection(habitID: next.persistentModelID, day: day))
+        }
+    }
+
+    /// Yes or No moves on to the next habit unanswered for that day, and collapses after the
+    /// last one. Erase (nil) clears the day and stays put.
+    private func answer(_ done: Bool?) {
+        guard let current = selection,
+              let habit = habits.first(where: { $0.persistentModelID == current.habitID }) else { return }
+        withAnimation(.snappy) {
+            habit.setAnswer(done, on: current.day, in: context)
+            guard done != nil else { return }
+            if let next = nextUnanswered(on: current.day, after: current.habitID) {
+                selection = Selection(habitID: next.persistentModelID, day: current.day)
+            } else {
+                selection = nil
+            }
+        }
+    }
+
+    /// The next habit in list order without an answer for that day, wrapping round.
+    private func nextUnanswered(on day: Int, after id: PersistentIdentifier?) -> Habit? {
+        guard !habits.isEmpty else { return nil }
+        let start = id.flatMap { id in habits.firstIndex { $0.persistentModelID == id } } ?? -1
+        for step in 1...habits.count {
+            let habit = habits[(start + step) % habits.count]
+            if habit.entry(on: day) == nil { return habit }
+        }
+        return nil
+    }
+
+    private func select(_ new: Selection) {
+        withAnimation(.snappy) { selection = new }
+    }
+
+    /// After a habit is deleted from its own screen, go back instead of showing an empty page,
+    /// and drop a selection that pointed at it.
+    private func leaveDeletedHabits() {
+        let ids = Set(habits.map(\.persistentModelID))
+        path.removeAll { route in
+            if case .habit(let id) = route { return !ids.contains(id) }
+            return false
+        }
+        if let current = selection, !ids.contains(current.habitID) {
+            selection = nil
+        }
+    }
+
+    /// On launch the first habit still unanswered today is open.
+    private func openFirstUnansweredOnce() {
+        guard !didOpenFirst, !habits.isEmpty else { return }
+        didOpenFirst = true
+        if let habit = nextUnanswered(on: today, after: nil) {
+            selection = Selection(habitID: habit.persistentModelID, day: today)
+        }
+    }
+
+    /// When the date has changed since the app was last looked at, start the new day's check-in.
+    private func refreshToday() {
+        let now = Day.today
+        guard now != today else { return }
+        today = now
+        selection = nil
+        didOpenFirst = false
+        openFirstUnansweredOnce()
+    }
+}
+
+/// One habit on Today: name and numbers, the week strip, and the answer buttons when open.
+struct HabitCard: View {
+    let habit: Habit
+    let summary: HabitSummary
+    let days: [Int]
+    let states: [DayState]
+    /// The day being answered, or nil when this habit is not open.
+    let selectedDay: Int?
+    let hint: String?
+    let onTapName: () -> Void
+    let onTapDay: (Int) -> Void
+    let onAnswer: (Bool?) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Button(action: onTapName) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(habit.name)
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text(summary.statLine)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink(value: Route.habit(habit.persistentModelID)) {
+                    HStack(spacing: 2) {
+                        Text(summary.percentText)
+                            .font(Theme.title(20))
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                    .foregroundStyle(summary.tier.text)
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(habit.name), \(summary.percentText), open the 4-week view")
+            }
+
+            HStack(spacing: 3) {
+                ForEach(Array(days.enumerated()), id: \.element) { index, day in
+                    Button {
+                        onTapDay(day)
+                    } label: {
+                        DayCell(state: states[index], corners: corners(at: index), isSelected: day == selectedDay)
+                            .frame(height: 26)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(label(for: states[index], day: day))
+                }
+            }
+
+            if selectedDay != nil {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let hint {
+                        Text(hint)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack(spacing: 8) {
+                        answerButton("Erase", systemImage: "delete.left", tint: Theme.muted) { onAnswer(nil) }
+                        answerButton("Yes", systemImage: "checkmark", tint: Theme.blue) { onAnswer(true) }
+                        answerButton("No", systemImage: "xmark", tint: Theme.muted) { onAnswer(false) }
+                    }
+                }
+                .padding(.top, 2)
+                .padding(.bottom, 8)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func answerButton(_ title: String, systemImage: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(tint)
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Theme.ground, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The strip reads as one bar: only its outer corners are fully rounded.
+    private func corners(at index: Int) -> RectangleCornerRadii {
+        let left: CGFloat = index == 0 ? 8 : 2
+        let right: CGFloat = index == days.count - 1 ? 8 : 2
+        return RectangleCornerRadii(topLeading: left, bottomLeading: left, bottomTrailing: right, topTrailing: right)
+    }
+
+    private func label(for state: DayState, day: Int) -> String {
+        let date = Day.longDate(day)
+        guard state.answered, let tier = state.tier else { return "\(habit.name), \(date): not answered" }
+        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), average \(tier.spoken)"
+    }
+}
+
+struct PrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Theme.ink.opacity(configuration.isPressed ? 0.85 : 1), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
