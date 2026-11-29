@@ -102,6 +102,90 @@ Not present: target frequency, quantity (how many, how long), time of day, sched
 
 Notes tab, Reminders tab, the pie and line chart types, "Create New Item" from scratch, and the upgrade screen.
 
+## Check-in interaction in detail
+
+Second pass on 2026-11-29, done to copy the behaviour. Two habits in the journal, today already answered at the start. Everything below was observed directly unless marked as a guess.
+
+### Two states
+
+| | |
+|---|---|
+| ![Collapsed](screenshots/way-of-life/30-checkin-collapsed.jpg) | ![Open](screenshots/way-of-life/31-checkin-open-today.jpg) |
+| Collapsed: title "This Week", no day selected, tab bar at the bottom | Open: answer band under one habit, title "Today", today circled, tab bar replaced by a toolbar |
+
+- **Collapsed** is the resting state when nothing is being answered.
+- **Open** shows a grey band with Erase / Yes / No / Skip directly under one habit. The habits below are pushed down. Only one habit is open at a time.
+- A small pointer on top of the band sits under the selected day's cell.
+- The bar under the title is a tally of the green and red entries in the visible week.
+
+### Opening
+
+- Tap anywhere on a habit (name or strip) → it opens with **today** selected, whichever cell was under the finger. The first tap never picks a past day.
+- Tap a day in the week header while collapsed → opens the first habit that is still empty for that day.
+
+### Moving the selection
+
+| | |
+|---|---|
+| ![Past day](screenshots/way-of-life/32-checkin-pointer-on-past-day.jpg) | ![Next habit](screenshots/way-of-life/33-checkin-menu-under-next-habit.jpg) |
+| Tapping a cell of the open habit moves the pointer to that day | The band has moved under the next habit |
+
+- Tap inside the **open** habit → selects the day in that column. This works on the name row too, not only on the strip.
+- Tap a **different** habit → the band moves there and the selected day stays the same.
+- Tap a day in the header while open → jumps to that day; tapping the same day again moves to the next habit that is empty for it.
+- The selected day is shown three ways: circled in the header (green for today, black for a past day), the pointer on the band, and the title ("Today", "Yesterday", or the full date).
+- Tapping the cell that is already selected does nothing. Tapping empty space does nothing.
+
+### Answering
+
+![After an answer](screenshots/way-of-life/35-checkin-after-answer-advanced.jpg)
+
+- Yes, No and Skip colour the cell at once (green, red, hatched).
+- With auto-advance on, the band then moves to the next habit that is empty for the same day.
+- When the last empty habit for that day is answered, everything **collapses by itself**: band gone, tab bar back, title "This Week".
+- Erase clears the cell and stays put. It never advances.
+- With auto-advance off, an answer stays put as well.
+
+### Toolbar while open
+
+Five buttons replace the tab bar:
+
+| Button | What it does |
+|---|---|
+| Down arrow | Moves the band to the next habit that is **empty** for the selected day. Does nothing if none is. |
+| Boxed double arrow | Auto-advance on/off, green when on. Its tip: "When enabled, Way of Life will automatically move to the next empty journal once you've updated the current one." |
+| Left arrow | Selected day one back |
+| Right arrow | Selected day one forward |
+| Text cursor | Swaps the answer buttons for a Notes field in the same band; a second tap focuses it |
+
+| | |
+|---|---|
+| ![Tip](screenshots/way-of-life/34-checkin-auto-advance-tip.jpg) | ![Notes](screenshots/way-of-life/37-checkin-notes-field.jpg) |
+| Auto-advance tip | Notes field in place of the buttons |
+
+The auto-advance toggle showed as off whenever I opened a habit on a day with nothing left to answer, and on after I had switched it on. I could not tell whether the app changes it by itself.
+
+### Day chips and the title menu
+
+| | | |
+|---|---|---|
+| ![Yesterday](screenshots/way-of-life/38-checkin-yesterday-chip.jpg) | ![Today filter](screenshots/way-of-life/39-checkin-today-chip-filter.jpg) | ![Menu](screenshots/way-of-life/36-checkin-calendar-menu.jpg) |
+| "Yesterday" chip active | "Today" chip active: only the habit still empty today is listed | Title menu: Week / Month / Today |
+
+- The "Yesterday" and "Today" chips show how many habits are still empty for that day.
+- Tapping a chip **filters** the list to those habits and opens the first one. The tab bar stays visible in this mode.
+- Tapping the active chip again removes the filter and collapses everything.
+- The title is a menu: Week, Month, Today. "Today" moves the selection back to today.
+
+### Closing
+
+I found no direct "close" gesture. The band closes when the day's last empty habit is answered, or by tapping a day chip twice.
+
+### Not checked
+
+- What the screen looks like on a normal launch with unanswered habits (whether it opens the first one by itself).
+- Week and Month in the title menu, swiping between weeks, and the hamburger menu.
+
 ## State left on the phone
 
 - Two habits: **No Alcohol** and **Running**.

@@ -96,7 +96,7 @@ a{color:#1F4FD1}a:hover{color:#173BA0}
 <span style="font-size: 12px; color: #56627A">below</span>
 </div>
 <div style="display: flex; align-items: center; gap: 5px">
-<span style="display: block; width: 10px; height: 10px; border-radius: 3px; background: #E4E8EF; box-shadow: inset 0 0 0 2px #0E1A2B"></span>
+<span style="display: block; width: 10px; height: 10px; border-radius: 3px; background: #9AA4B5; box-shadow: inset 0 0 0 2px #9AA4B5, inset 0 0 0 3.5px #FFFFFF"></span>
 <span style="font-size: 12px; color: #56627A">border = ran</span>
 </div>
 </div>
@@ -135,7 +135,7 @@ class Component extends DCLogic {
       isToday: s === 't',
       bg: fill[tier[i]] || 'transparent',
       fg: text[tier[i]] || '#0E1A2B',
-      ring: s === 'd' ? 'inset 0 0 0 2px #0E1A2B, inset 0 0 0 3.5px #FFFFFF' : 'none',
+      ring: s === 'd' ? 'inset 0 0 0 2px ' + fill[tier[i]] + ', inset 0 0 0 3.5px rgba(255, 255, 255, 0.9)' : 'none',
     }));
     const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label) => ({ label: label }));
     return { days: days, weekdays: weekdays };

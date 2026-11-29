@@ -15,19 +15,19 @@ a{color:#1F4FD1}a:hover{color:#173BA0}
 button{cursor:pointer}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 20px 20px; background: #F2F4F7; color: #0E1A2B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 48px 20px 20px; background: #F2F4F7; color: #0E1A2B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px">
 
 <div style="display: flex; justify-content: space-between; align-items: flex-end">
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 13px; font-weight: 500; color: #56627A">Sunday 29 November</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 38px; font-weight: 600">Today</h1>
+<span style="font-size: 13px; font-weight: 500; color: #56627A">{{ dateLine }}</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; line-height: 34px; font-weight: 600">{{ titleText }}</h1>
 </div>
 <a href="NewHabit.dc.html" aria-label="Add a habit" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; color: #0E1A2B; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"></path></svg>
 </a>
 </div>
 
-<a href="Score.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px 12px 20px; border-radius: 20px; background: #0E1A2B; color: #FFFFFF; text-decoration: none">
+<a href="Score.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 16px 10px 20px; border-radius: 20px; background: #0E1A2B; color: #FFFFFF; text-decoration: none">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 13px; font-weight: 500; color: #AAB6CC">All habits, last 4 weeks</span>
 <div style="display: flex; align-items: center; gap: 6px">
@@ -41,11 +41,11 @@ button{cursor:pointer}
 </div>
 </a>
 
-<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-direction: column; gap: 4px">
 
 <div style="padding: 0 16px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">
 <sc-for list="{{ weekDays }}" as="wd" hint-placeholder-count="7">
-<button type="button" onClick="{{ wd.pick }}" aria-label="{{ wd.aria }}" style="height: 48px; padding: 0; border: 0; background: none; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<button type="button" onClick="{{ wd.pick }}" aria-label="{{ wd.aria }}" style="height: 44px; padding: 0; border: 0; background: none; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
 <span style="font-size: 11px; font-weight: 600; color: #56627A">{{ wd.letter }}</span>
 <span style="width: 28px; height: 28px; border-radius: 14px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; background: {{ wd.numBg }}; color: {{ wd.numFg }}">{{ wd.num }}</span>
 </button>
@@ -54,10 +54,10 @@ button{cursor:pointer}
 
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{ habits }}" as="item" hint-placeholder-count="4">
-<div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px 6px; display: flex; flex-direction: column">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px; display: flex; flex-direction: column">
 
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-<button type="button" onClick="{{ item.focus }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #0E1A2B; font-family: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px">
+<button type="button" onClick="{{ item.open }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #0E1A2B; font-family: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px">
 <span style="font-size: 16px; font-weight: 600">{{ item.name }}</span>
 <span style="font-size: 12px; color: #56627A">{{ item.statLine }}</span>
 </button>
@@ -78,15 +78,22 @@ button{cursor:pointer}
 </div>
 
 <sc-if value="{{ item.isActive }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 2px 0 8px">
-<p style="margin: 0; font-size: 13px; line-height: 18px">{{ item.hint }}</p>
+<div style="display: flex; flex-direction: column; margin-top: -6px; padding-bottom: 6px">
+<div style="position: relative; height: 7px">
+<span style="position: absolute; top: 0; left: {{ item.pointerLeft }}; margin-left: -7px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 7px solid #E4E8EF"></span>
+</div>
+<div style="background: #E4E8EF; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ item.hasHint }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 0 2px; font-size: 13px; line-height: 17px">{{ item.hint }}</p>
+</sc-if>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<button type="button" onClick="{{ item.erase }}" style="height: 52px; border: 0; border-radius: 12px; background: #F2F4F7; color: #0E1A2B; font-family: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#56627A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h9v10H8l-5-5 5-5z"></path><path d="M10.5 8l4 4M14.5 8l-4 4"></path></svg>Erase</button>
-<button type="button" onClick="{{ item.yes }}" style="height: 52px; border: 0; border-radius: 12px; background: #F2F4F7; color: #0E1A2B; font-family: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1F4FD1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg>Yes</button>
-<button type="button" onClick="{{ item.no }}" style="height: 52px; border: 0; border-radius: 12px; background: #F2F4F7; color: #0E1A2B; font-family: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#56627A" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"></path></svg>No</button>
+<button type="button" onClick="{{ item.erase }}" style="height: 44px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0E1A2B; font-family: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#56627A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h9v10H8l-5-5 5-5z"></path><path d="M10.5 8l4 4M14.5 8l-4 4"></path></svg>Erase</button>
+<button type="button" onClick="{{ item.yes }}" style="height: 44px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0E1A2B; font-family: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1F4FD1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg>Yes</button>
+<button type="button" onClick="{{ item.no }}" style="height: 44px; border: 0; border-radius: 10px; background: #FFFFFF; color: #0E1A2B; font-family: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#56627A" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"></path></svg>No</button>
+</div>
 </div>
 </div>
 </sc-if>
@@ -97,7 +104,25 @@ button{cursor:pointer}
 
 </div>
 
-<div style="display: flex; align-items: center; justify-content: center; gap: 10px">
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; height: 52px; box-sizing: border-box; padding: 0 8px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(14, 26, 43, 0.12); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center">
+<button type="button" onClick="{{ nextHabit }}" aria-label="Next unanswered habit" style="height: 44px; border: 0; border-radius: 22px; background: none; color: #0E1A2B; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M5 11l5 5 5-5"></path></svg>
+</button>
+<button type="button" onClick="{{ toggleAuto }}" aria-pressed="{{ autoOn }}" aria-label="Move on automatically after an answer" style="height: 44px; border: 0; border-radius: 22px; background: {{ autoBg }}; color: {{ autoFg }}; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="3"></rect><path d="M7 7l3 3 3-3M7 11l3 3 3-3"></path></svg>
+</button>
+<button type="button" onClick="{{ dayBack }}" aria-label="Previous day" style="height: 44px; border: 0; border-radius: 22px; background: none; color: #0E1A2B; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"></path></svg>
+</button>
+<button type="button" onClick="{{ dayForward }}" aria-label="Next day" style="height: 44px; border: 0; border-radius: 22px; background: none; color: #0E1A2B; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isClosed }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; bottom: 26px; display: flex; align-items: center; justify-content: center; gap: 10px">
 <div style="display: flex; align-items: center; gap: 5px">
 <span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #1F4FD1"></span>
 <span style="font-size: 12px; color: #56627A">on pace</span>
@@ -111,16 +136,19 @@ button{cursor:pointer}
 <span style="font-size: 12px; color: #56627A">below</span>
 </div>
 <div style="display: flex; align-items: center; gap: 5px">
-<span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #E4E8EF; box-shadow: inset 0 0 0 2px #0E1A2B"></span>
+<span style="display: block; width: 12px; height: 12px; border-radius: 3px; background: #9AA4B5; box-shadow: inset 0 0 0 2px #9AA4B5, inset 0 0 0 3.5px #FFFFFF"></span>
 <span style="font-size: 12px; color: #56627A">border = done</span>
 </div>
 </div>
+</sc-if>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"okayFrom":{"editor":"range","default":90,"min":70,"max":100,"step":5,"unit":"%","section":"Chain"},"capAtTarget":{"editor":"boolean","default":true,"section":"Score"},"onTrackFrom":{"editor":"range","default":85,"min":70,"max":100,"step":5,"unit":"%","section":"Score"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  state = { week: null, sel: undefined };
+  // sel: the open habit and selected day, null when collapsed, undefined before the first render.
+  // auto: move on to the next unanswered habit after an answer.
+  state = { week: null, sel: undefined, auto: true };
 
   renderVals() {
     const cap = this.props.capAtTarget ?? true;
@@ -128,8 +156,10 @@ class Component extends DCLogic {
     const okayFrom = Math.min(Math.max(this.props.okayFrom ?? 90, 50), 100);
     const floor = okayFrom / 100;
     const st = this.state || {};
+    const auto = st.auto ?? true;
     const TODAY = 6;
     const dayNames = ['Monday 23', 'Tuesday 24', 'Wednesday 25', 'Thursday 26', 'Friday 27', 'Saturday 28', 'Sunday 29'];
+    const weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     // per: target per week. mid: times done in the 21 days before this week.
     // out: the 7 days before those, which leave the 28-day window one by one this week.
     // chainBefore: chain length at the end of last week.
@@ -144,9 +174,11 @@ class Component extends DCLogic {
     const sum = (list) => list.reduce((a, b) => a + b, 0);
     const yesCount = (list) => list.filter((v) => v === 'yes').length;
     const tierOf = (r) => (r >= 1 ? 'good' : r >= floor ? 'okay' : 'bad');
+    const indexOf = (id) => base.findIndex((h) => h.id === id);
 
     const week = st.week || base.reduce((acc, h) => { acc[h.id] = h.init.slice(); return acc; }, {});
 
+    // The next habit after afterIndex that has no answer for that day, wrapping round. null if none.
     const nextOpen = (day, w, afterIndex) => {
       for (let k = 1; k <= base.length; k++) {
         const h = base[(afterIndex + k) % base.length];
@@ -155,20 +187,31 @@ class Component extends DCLogic {
       return null;
     };
 
+    // On launch the first habit still unanswered today is open.
     let sel = st.sel;
     if (sel === undefined) {
       const id = nextOpen(TODAY, week, -1);
       sel = id ? { id: id, day: TODAY } : null;
     }
+    const select = (next) => this.setState({ sel: next });
+
+    // Tapping a habit: collapsed, it opens on today; another habit open, the band moves and keeps the day.
+    const openHabit = (id) => () => select({ id: id, day: sel ? sel.day : TODAY });
+    // Tapping a cell: on the open habit it selects that day; otherwise it only opens the habit.
+    const tapCell = (id, day) => () => {
+      if (sel && sel.id === id) select({ id: id, day: day });
+      else select({ id: id, day: sel ? sel.day : TODAY });
+    };
 
     const setAnswer = (id, day, value) => () => {
       const next = {};
       base.forEach((h) => { next[h.id] = week[h.id].slice(); });
       next[id][day] = value;
       let nextSel = { id: id, day: day };
-      if (value) {
-        const idx = base.findIndex((h) => h.id === id);
-        const nid = nextOpen(day, next, idx);
+      // After an answer, move to the next unanswered habit for that day, or collapse when none is left.
+      // Erase stays where it is.
+      if (value && auto) {
+        const nid = nextOpen(day, next, indexOf(id));
         nextSel = nid ? { id: nid, day: day } : null;
       }
       this.setState({ week: next, sel: nextSel });
@@ -204,10 +247,10 @@ class Component extends DCLogic {
       const selDay = isActive ? sel.day : -1;
       const chainWord = chain + '-day chain';
 
-      let hint;
-      if (selDay !== TODAY) hint = dayNames[selDay] + ' November. Pick an answer to change it.';
-      else if (today) hint = 'Answered for today. Pick another answer to change it.';
-      else if (ifNo >= 1) hint = 'On pace. Even a No today keeps your ' + chainWord + '.';
+      // The hint about what today changes shows only while today is selected and unanswered.
+      const hasHint = selDay === TODAY && !today;
+      let hint = '';
+      if (ifNo >= 1) hint = 'On pace. Even a No today keeps your ' + chainWord + '.';
       else if (ifNo >= floor) hint = 'A No today leaves you at ' + pct(ifNo) + '%, still above ' + okayFrom + '%, so your ' + chainWord + ' holds. Yes takes you to ' + pct(ifYes) + '%.';
       else if (chain > 0) hint = 'Yes takes you to ' + pct(ifYes) + '% and keeps your ' + chainWord + '. No breaks it.';
       else hint = 'Yes takes you to ' + pct(ifYes) + '% and starts a new chain.';
@@ -218,12 +261,9 @@ class Component extends DCLogic {
       const cells = days.map((d, i) => ({
         bg: d.answered ? fill[d.tier] : '#E4E8EF',
         radius: i === 0 ? '8px 2px 2px 8px' : i === 6 ? '2px 8px 8px 2px' : '2px',
-        ring: [
-          d.done ? 'inset 0 0 0 2px #0E1A2B, inset 0 0 0 3.5px #FFFFFF' : '',
-          i === selDay ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0E1A2B' : '',
-        ].filter(Boolean).join(', ') || 'none',
+        ring: d.done ? 'inset 0 0 0 2px ' + fill[d.tier] + ', inset 0 0 0 3.5px rgba(255, 255, 255, 0.9)' : 'none',
         aria: h.name + ', ' + dayNames[i] + ': ' + (d.answered ? (d.done ? 'done' : 'rest day') + ', average ' + word[d.tier] : 'not answered'),
-        pick: () => this.setState({ sel: { id: h.id, day: i } }),
+        pick: tapCell(h.id, i),
       }));
 
       const tier = tierOf(ratio);
@@ -235,26 +275,31 @@ class Component extends DCLogic {
         pctColor: tier === 'good' ? '#1F4FD1' : tier === 'okay' ? '#0F6B60' : '#A3470A',
         cells: cells,
         hint: hint,
+        hasHint: hasHint,
         isActive: isActive,
+        // The pointer sits under the middle of the selected day's column.
+        pointerLeft: ((Math.max(selDay, 0) + 0.5) / 7 * 100) + '%',
         hasDetail: !!h.hasDetail,
         noDetail: !h.hasDetail,
-        focus: () => this.setState({ sel: { id: h.id, day: sel ? sel.day : TODAY } }),
+        open: openHabit(h.id),
         yes: setAnswer(h.id, selDay, 'yes'),
         no: setAnswer(h.id, selDay, 'no'),
         erase: setAnswer(h.id, selDay, null),
       };
     });
 
-    const shownDay = sel ? sel.day : TODAY;
     const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((letter, i) => ({
       letter: letter,
       num: 23 + i,
-      numBg: i === shownDay ? '#0E1A2B' : 'transparent',
-      numFg: i === shownDay ? '#FFFFFF' : (i === TODAY ? '#1F4FD1' : '#0E1A2B'),
+      numBg: sel && i === sel.day ? '#0E1A2B' : 'transparent',
+      numFg: sel && i === sel.day ? '#FFFFFF' : (i === TODAY ? '#1F4FD1' : '#0E1A2B'),
       aria: 'Answer for ' + dayNames[i],
       pick: () => {
-        const id = nextOpen(i, week, -1) || (sel ? sel.id : base[0].id);
-        this.setState({ sel: { id: id, day: i } });
+        // Collapsed: open the first habit unanswered for that day. Open: jump to that day.
+        // Tapping the selected day again moves to the next habit unanswered for it.
+        if (!sel) select({ id: nextOpen(i, week, -1) || base[0].id, day: i });
+        else if (sel.day !== i) select({ id: sel.id, day: i });
+        else select({ id: nextOpen(i, week, indexOf(sel.id)) || sel.id, day: i });
       },
     }));
 
@@ -265,12 +310,28 @@ class Component extends DCLogic {
     const verdictText = { spectacular: 'Spectacular', onTrack: 'On track', improve: 'Needs to improve' }[verdict];
     const verdictColor = { spectacular: '#7FA2FF', onTrack: '#7ADCC0', improve: '#F5A25D' }[verdict];
 
+    const shownDay = sel ? sel.day : TODAY;
     return {
       habits: habits,
       weekDays: weekDays,
       overallText: overall + '%',
       verdictText: verdictText,
       verdictColor: verdictColor,
+      titleText: shownDay === TODAY ? 'Today' : shownDay === TODAY - 1 ? 'Yesterday' : weekdayNames[shownDay],
+      dateLine: dayNames[shownDay] + ' November',
+      isOpen: !!sel,
+      isClosed: !sel,
+      autoOn: auto,
+      autoBg: auto ? '#E1EAFF' : 'transparent',
+      autoFg: auto ? '#1F4FD1' : '#0E1A2B',
+      toggleAuto: () => this.setState({ auto: !auto }),
+      nextHabit: () => {
+        if (!sel) return;
+        const nid = nextOpen(sel.day, week, indexOf(sel.id));
+        if (nid) select({ id: nid, day: sel.day });
+      },
+      dayBack: () => { if (sel) select({ id: sel.id, day: Math.max(sel.day - 1, 0) }); },
+      dayForward: () => { if (sel) select({ id: sel.id, day: Math.min(sel.day + 1, TODAY) }); },
     };
   }
 }
