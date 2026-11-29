@@ -12,6 +12,7 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 | `Habit.dc.html` | Habit detail: percentage, chain, last 4 weeks, 12-week trend |
 | `NewHabit.dc.html` | New habit: name, N times per week or month, doing or avoiding, reminder |
 | `Score.dc.html` | Overall score with trend and per-habit breakdown |
+| `Verdicts.dc.html` | The Today score card in its three verdict states |
 
 ## Rules the design assumes
 
@@ -21,7 +22,8 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 - **Floor:** 90% of the target.
 - **Tiers:** 100% or more is good (blue), 90–100% is okay (grey), below 90% is bad (orange).
 - **Answers:** Yes or No per day, plus Erase. There is no Skip.
-- **Overall score:** the average of all habits, each capped at 100%.
+- **Overall score:** the average of all habits, each capped at 100%, so it tops out at 100%. A single habit still shows its real number above 100%.
+- **Verdict on the overall score:** 100% is "Spectacular", 85% to 99% is "On track", below 85% is "Needs to improve".
 
 ## Not designed yet
 

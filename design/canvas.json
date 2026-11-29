@@ -9,9 +9,10 @@
     "Welcome.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Welcome", "radius": 40 },
     "Habit.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Habit detail", "radius": 40 },
     "NewHabit.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "New habit", "is_interactive": true, "radius": 40 },
-    "Score.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "Score", "radius": 40 }
+    "Score.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "Score", "radius": 40 },
+    "Verdicts.dc.html": { "x": 470, "y": 964, "w": 390, "h": 372, "title": "Score card verdicts", "radius": 24 }
   },
-  "order": ["Main.dc.html", "Welcome.dc.html", "Habit.dc.html", "NewHabit.dc.html", "Score.dc.html"],
+  "order": ["Main.dc.html", "Welcome.dc.html", "Habit.dc.html", "NewHabit.dc.html", "Score.dc.html", "Verdicts.dc.html"],
   "notes": {
     "heading": { "x": 0, "y": -300, "text": "Daymark: aim for a pace, not a streak", "kind": "title1", "maxW": 2270 }
   },
