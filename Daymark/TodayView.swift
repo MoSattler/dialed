@@ -31,6 +31,8 @@ struct TodayView: View {
     @State private var isAtTop = true
     /// A short message at the bottom of the screen, shown for two seconds.
     @State private var toast: String?
+    /// Counts Yes answers. Each one clicks, like a dial settling into place.
+    @State private var yesCount = 0
 
     private let scoring = Scoring()
 
@@ -108,6 +110,7 @@ struct TodayView: View {
             }
         }
         .tint(Theme.blue)
+        .sensoryFeedback(.selection, trigger: yesCount)
         .sheet(isPresented: $showingNewHabit) {
             HabitFormView(habit: nil)
         }
@@ -319,6 +322,7 @@ struct TodayView: View {
     private func answer(_ done: Bool?) {
         guard let current = selection,
               let habit = habits.first(where: { $0.persistentModelID == current.habitID }) else { return }
+        if done == true { yesCount += 1 }
         withAnimation(.snappy) {
             habit.setAnswer(done, on: current.day, in: context)
             switch current.afterAnswer {
