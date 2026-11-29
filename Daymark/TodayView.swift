@@ -174,28 +174,27 @@ struct TodayView: View {
         if let overall = scoring.overall(standings) {
             let verdict = scoring.verdict(overall)
             NavigationLink(value: Route.score) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 14) {
+                    ScoreGauge(overall: overall, verdict: verdict, onTrackFrom: scoring.rules.onTrackFrom)
+                    VStack(alignment: .leading, spacing: 0) {
                         Text("All habits, last 4 weeks")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Theme.mutedOnDark)
-                        HStack(spacing: 6) {
-                            Circle().fill(verdict.colorOnDark).frame(width: 8, height: 8)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("\(Scoring.percent(overall))%")
+                                .font(Theme.title(36))
                             Text(verdict.title)
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(verdict.colorOnDark)
                         }
-                    }
-                    Spacer()
-                    Text("\(Scoring.percent(overall))%")
-                        .font(Theme.title(40))
                         .foregroundStyle(verdict.colorOnDark)
+                    }
+                    Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.mutedOnDark)
                 }
                 .padding(.vertical, 12)
-                .padding(.leading, 20)
+                .padding(.leading, 16)
                 .padding(.trailing, 16)
                 .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
             }

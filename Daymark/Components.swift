@@ -63,6 +63,61 @@ struct PaceBar: View {
     }
 }
 
+/// The overall score as a dial on the dark card, with Drifting, Dialed in and Locked in as equal thirds
+/// from left to right, so Dialed in points up, like the app icon. The needle sits in the score's zone,
+/// which is lit. The thirds are not to scale: Dialed in and Locked in cover only the top of the range.
+struct ScoreGauge: View {
+    let overall: Double
+    let verdict: Verdict
+    /// Where the overall score's Dialed in starts.
+    let onTrackFrom: Double
+
+    private let lineWidth: CGFloat = 6
+
+    var body: some View {
+        Canvas { context, size in
+            let centre = CGPoint(x: size.width / 2, y: size.height - 4)
+            let radius = min(size.width / 2, centre.y) - lineWidth / 2
+            let zones: [(tier: Tier, from: Double, to: Double)] = [(.below, 0, 1 / 3), (.okay, 1 / 3, 2 / 3), (.onPace, 2 / 3, 1)]
+            for zone in zones {
+                // A small gap between neighbouring zones.
+                let from = zone.from == 0 ? 0 : zone.from + 0.008
+                let to = zone.to == 1 ? 1 : zone.to - 0.008
+                var arc = Path()
+                arc.addArc(center: centre, radius: radius, startAngle: angle(from), endAngle: angle(to), clockwise: false)
+                let lit = zone.tier == verdict.tier
+                context.stroke(arc, with: .color(zone.tier.colorOnDark.opacity(lit ? 1 : 0.3)), lineWidth: lineWidth)
+            }
+            let needle = angle(needleShare).radians
+            let length = radius - lineWidth
+            var line = Path()
+            line.move(to: centre)
+            line.addLine(to: CGPoint(x: centre.x + cos(needle) * length, y: centre.y + sin(needle) * length))
+            context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            context.fill(Path(ellipseIn: CGRect(x: centre.x - 4, y: centre.y - 4, width: 8, height: 8)), with: .color(.white))
+        }
+        .frame(width: 76, height: 44)
+        .accessibilityHidden(true)
+    }
+
+    /// From the left end of the sweep, over the top, to the right end.
+    private func angle(_ share: Double) -> Angle { .degrees(180 + 180 * share) }
+
+    /// The needle's place along the sweep: the zone from the verdict, the place in it from the score.
+    /// Locked in is always 100%, so it sits in the middle of its zone; below 50% it rests at the left end.
+    private var needleShare: Double {
+        func place(from low: Double, to high: Double, inZone zone: Double) -> Double {
+            let share = min(max((overall - low) / (high - low), 0), 1)
+            return zone / 3 + 0.04 + share * (1 / 3 - 0.08)
+        }
+        switch verdict {
+        case .needsToImprove: return place(from: 0.5, to: onTrackFrom, inZone: 0)
+        case .onTrack: return place(from: onTrackFrom, to: 1, inZone: 1)
+        case .spectacular: return 5 / 6
+        }
+    }
+}
+
 /// The score at the end of each of the last weeks, with a dashed line at the target. Weeks before
 /// the first answer have no score and stay empty.
 struct TrendChart: View {
