@@ -1,0 +1,16 @@
+# Changelog
+
+## [0.2.0](https://github.com/MoSattler/daymark/compare/v0.1.0...v0.2.0) (2026-11-29)
+
+
+### Features
+
+* A new app icon: a check made of seven day cells, one week ([d3e8218](https://github.com/MoSattler/daymark/commit/d3e8218e3e57714b5f655126e45cd4901508a106))
+* A new habit's percentage fills up over its first 4 weeks, blue while you're on pace, and only then counts in the overall score ([0885474](https://github.com/MoSattler/daymark/commit/088547408f8b261a8229b64430bfb6e9d12dc46b))
+
+
+### Bug Fixes
+
+* A habit counts from its first answer, so a new one shows "New" instead of 100% and a No lowers it ([119dabb](https://github.com/MoSattler/daymark/commit/119dabb416f418e8208a296e67bc67e86fe8cfcc))
+* The − and + buttons in the habit form respond anywhere on the button, not only on the symbol ([9561030](https://github.com/MoSattler/daymark/commit/95610301ca18d15002f4b45a7b49975e9414dab3))
+* The ring around the selected day is drawn in full, no longer cut on its right edge by the next day ([21b85cd](https://github.com/MoSattler/daymark/commit/21b85cdf38062a07a010239e746f05790119e5f3))
