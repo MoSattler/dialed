@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/MoSattler/daymark/compare/v0.5.0...v0.6.0) (2026-11-30)
+
+
+### Features
+
+* A new app icon: the Today card's gauge, all blue, its needle on Locked in ([7984aec](https://github.com/MoSattler/daymark/commit/7984aec6d619e118d534d43af134bb449faf9ee9))
+* While you're dialing in, Dialed says Great start, Good start or Slow start ([1185d1b](https://github.com/MoSattler/daymark/commit/1185d1b4a42268ab05dbe84be30b9246dfb026b4))
+
 ## [0.5.0](https://github.com/MoSattler/daymark/compare/v0.4.0...v0.5.0) (2026-11-30)
 
 
