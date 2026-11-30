@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/MoSattler/daymark/compare/v0.3.0...v0.4.0) (2026-11-30)
+
+
+### Features
+
+* From your first answer, Today's score card says Dialing in and when your score starts ([8022d79](https://github.com/MoSattler/daymark/commit/8022d79c52c0530594cb7754c6ea347e842bffa7))
+* While your habits are dialing in, the Score screen shows each one and the day your score starts ([182b442](https://github.com/MoSattler/daymark/commit/182b44288cbe382aa7befa1d09184017fa1d0524))
+
 ## [0.3.0](https://github.com/MoSattler/daymark/compare/v0.2.0...v0.3.0) (2026-11-29)
 
 
