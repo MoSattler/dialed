@@ -58,7 +58,9 @@ jobs:
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$keychain_password" "$keychain"
-          security import "$RUNNER_TEMP/certificate.p12" -P "$DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          # -x: the private key can sign but never leave the keychain. -T: only codesign may use it.
+          security import "$RUNNER_TEMP/certificate.p12" -P "$DIST_CERT_PASSWORD" -x -T /usr/bin/codesign -f pkcs12 -k "$keychain"
+          rm "$RUNNER_TEMP/certificate.p12"
           security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain"
           security list-keychain -d user -s "$keychain"
           profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
