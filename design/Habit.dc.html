@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Running, habit detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4FD1}a:hover{color:#173BA0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 52px 20px 20px; background: #F2F4F7; color: #0E1A2B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<a href="Main.dc.html" style="height: 44px; display: flex; align-items: center; gap: 4px; text-decoration: none; font-size: 16px; font-weight: 500">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l-6 6 6 6"></path></svg>Today</a>
+<a href="NewHabit.dc.html" style="height: 44px; display: flex; align-items: center; text-decoration: none; font-size: 16px; font-weight: 500">Edit</a>
+</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; line-height: 36px; font-weight: 600">Running</h1>
+<span style="font-size: 14px; color: #56627A">5 times a week, so 20 in any 4 weeks</span>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 40px; line-height: 44px; font-weight: 600; color: #1F4FD1">104%</span>
+<span style="font-size: 13px; color: #56627A">20 runs in 27 days, pace 19.3</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; text-align: right">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 40px; line-height: 44px; font-weight: 600">24</span>
+<span style="font-size: 13px; color: #56627A">day chain</span>
+</div>
+</div>
+<div style="position: relative; height: 10px; background: #E4E8EF; border-radius: 5px">
+<div style="display: flex; height: 10px; border-radius: 5px; overflow: hidden">
+<div style="width: 80%; background: #1F4FD1"></div>
+<div style="width: 4%; background: #1F4FD1; opacity: 0.3"></div>
+</div>
+<div style="position: absolute; left: 72%; top: -2px; width: 2px; height: 14px; background: #8C97AA; border-radius: 1px"></div>
+<div style="position: absolute; left: 80%; top: -4px; width: 2px; height: 18px; background: #0E1A2B; border-radius: 1px"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="border: 1px solid #D9DEE7; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 600">Run today</span>
+<span style="font-size: 12px; color: #56627A">chain 25</span>
+</div>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600">105%</span>
+</div>
+<div style="border: 1px solid #D9DEE7; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 600">Leave it</span>
+<span style="font-size: 12px; color: #56627A">chain 25</span>
+</div>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600">100%</span>
+</div>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 600">Last 4 weeks</span>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ weekdays }}" as="wd" hint-placeholder-count="7">
+<span style="font-size: 11px; font-weight: 600; color: #56627A; text-align: center">{{ wd.label }}</span>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ days }}" as="day" hint-placeholder-count="28">
+<div style="height: 28px">
+<sc-if value="{{ day.isAnswered }}" hint-placeholder-val="{{ true }}">
+<div style="height: 28px; border-radius: 9px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; background: {{ day.bg }}; color: {{ day.fg }}; box-shadow: {{ day.ring }}">{{ day.num }}</div>
+</sc-if>
+<sc-if value="{{ day.isToday }}" hint-placeholder-val="{{ false }}">
+<div style="height: 28px; box-sizing: border-box; border-radius: 9px; border: 2px dashed #0E1A2B; color: #0E1A2B; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ day.num }}</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; align-items: center; gap: 5px">
+<span style="display: block; width: 10px; height: 10px; border-radius: 3px; background: #1F4FD1"></span>
+<span style="font-size: 12px; color: #56627A">on pace</span>
+</div>
+<div style="display: flex; align-items: center; gap: 5px">
+<span style="display: block; width: 10px; height: 10px; border-radius: 3px; background: #1A9C8C"></span>
+<span style="font-size: 12px; color: #56627A">okay</span>
+</div>
+<div style="display: flex; align-items: center; gap: 5px">
+<span style="display: block; width: 10px; height: 10px; border-radius: 3px; background: #E0701A"></span>
+<span style="font-size: 12px; color: #56627A">below</span>
+</div>
+<div style="display: flex; align-items: center; gap: 5px">
+<span style="display: block; width: 10px; height: 10px; border-radius: 3px; background: #9AA4B5; box-shadow: inset 0 0 0 2px #9AA4B5, inset 0 0 0 3.5px #FFFFFF"></span>
+<span style="font-size: 12px; color: #56627A">border = ran</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: #56627A">The chain holds on any day you ran, or stayed at 90% or more without it.</p>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600">How the 4-week number has moved</span>
+<svg role="img" aria-label="The 4-week percentage over the last 12 weeks, rising from 72 to 104, above target for the last 3 weeks" width="318" height="64" viewBox="0 0 318 64" fill="none">
+<path d="M0 15.2h318" stroke="#0E1A2B" stroke-width="1" stroke-dasharray="3 4"></path>
+<text x="0" y="10" font-family="Inter, sans-serif" font-size="10" fill="#56627A">target</text>
+<polyline points="4,46.6 32.2,42.1 60.4,36.5 88.5,32 116.7,34.2 144.9,28.6 173.1,21.9 201.3,16.3 229.5,18.6 257.6,14.1 285.8,11.8 314,10.7" stroke="#0E1A2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+<circle cx="314" cy="10.7" r="4" fill="#1F4FD1" stroke="#FFFFFF" stroke-width="2"></circle>
+</svg>
+<div style="display: flex; justify-content: space-between">
+<span style="font-size: 11px; color: #56627A">12 weeks ago</span>
+<span style="font-size: 11px; color: #56627A">today</span>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // One character per day, 2 to 29 November.
+    // status: d = ran, r = rest day, t = today (not answered)
+    // tier: where the 4-week average stood that day. B = on pace, G = okay (90% or more), O = below
+    const status = 'ddrdddd' + 'drdddrd' + 'dddrddr' + 'drddrdt';
+    const tier = 'GGOOGGG' + 'GGGBBBB' + 'BBBBBBB' + 'BBBBBB-';
+    const fill = { B: '#1F4FD1', G: '#1A9C8C', O: '#E0701A' };
+    const text = { B: '#FFFFFF', G: '#0E1A2B', O: '#0E1A2B' };
+    const days = status.split('').map((s, i) => ({
+      num: i + 2,
+      isAnswered: s !== 't',
+      isToday: s === 't',
+      bg: fill[tier[i]] || 'transparent',
+      fg: text[tier[i]] || '#0E1A2B',
+      ring: s === 'd' ? 'inset 0 0 0 2px ' + fill[tier[i]] + ', inset 0 0 0 3.5px rgba(255, 255, 255, 0.9)' : 'none',
+    }));
+    const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label) => ({ label: label }));
+    return { days: days, weekdays: weekdays };
+  }
+}
+</script>
+</body>
+</html>

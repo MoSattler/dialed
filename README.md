@@ -1,0 +1,98 @@
+# Dialed
+
+A habit tracker for iPhone that judges a habit by its pace over the last 4 weeks, not by daily streaks or calendar weeks. Miss a day while on pace and nothing breaks.
+
+The code keeps the app's first name, Daymark: the Xcode project and scheme, the `DaymarkCore` package and the bundle ID `com.mosattler.Daymark`.
+
+## Run it
+
+Open `Daymark.xcodeproj` in Xcode and run the `Daymark` scheme, or from the command line:
+
+```bash
+xcodebuild -project Daymark.xcodeproj -scheme Daymark -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build build
+```
+
+To see every colour and chain state without weeks of answers, launch with the `-sampleData` argument. It loads five example habits into a store that is not saved to disk:
+
+```bash
+xcrun simctl launch booted com.mosattler.Daymark -sampleData
+```
+
+## Test the scoring rules
+
+```bash
+swift test --package-path DaymarkCore
+```
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `DaymarkCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, chain, overall score, trend. Unit-tested. |
+| `Daymark/` | The SwiftUI app. Data is stored with SwiftData. |
+| `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
+| `scripts/` | `make-icon.swift`, which draws the app icon. |
+| `design/` | The design canvas source and the rules the design assumes. |
+
+## Rules decided while building
+
+These were open in the design and are now fixed in `DaymarkCore`:
+
+- **A habit counts from its first answer, then spends 4 weeks dialing in.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete. Until the first habit does, the overall score is the average of the habits dialing in, so it grows too, and says until which day it is dialing in. Its verdict comes from how they are doing on the days so far, averaged the same way, and is put in words someone new understands: Great start, Good start or Slow start. A habit dialing in is described the same way.
+- **Unanswered past days count as not done.** They stay grey in the week strip so they are easy to spot and fill in.
+- **The week strip is the last seven days**, today on the right, not Monday to Sunday.
+- **Monthly targets** are converted with an average month of 30.44 days.
+- **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
+
+## Release
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). `feat:` and `fix:` commits make a release and go into its changelog, so write their subjects for the people who use Dialed. `docs:`, `test:`, `refactor:`, `chore:` and `ci:` don't make a release.
+
+[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and its changelog: a `feat:` raises the minor version, a `fix:` the patch. Merging it sets `Config/Version.xcconfig`, updates `CHANGELOG.md`, tags the version and publishes a GitHub release. It works the same way as in Cabs. For release-please to open its PR, the repository's Settings › Actions › General allow GitHub Actions to create and approve pull requests.
+
+### TestFlight
+
+Once switched on, [`release.yml`](.github/workflows/release.yml) also builds each released version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. If a step fails, fix the cause and re-run the failed job. It stays off until the repository variable `TESTFLIGHT` is `true`.
+
+Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, and only on `main`. There is no approval step: GitHub allows a required reviewer on a private repository only on a paid plan, so merging a release PR uploads it. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
+
+To switch it on, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profile expire after a year, so each year redo steps 2 and 3 and their three secrets.
+
+1. In App Store Connect › Apps, add an iOS app named `Dialed: Lasting Change` with the bundle ID `com.mosattler.Daymark`. Plain Dialed is taken on the App Store; the home screen still shows Dialed.
+2. Use the Apple Distribution certificate from Cabs, or in Xcode › Settings › Accounts › Manage Certificates add one, then Control-click it and export it as `Distribution.p12` with a password.
+3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/profiles/list), add an App Store Connect profile for `com.mosattler.Daymark` with that certificate, name it `Daymark App Store` and download it.
+4. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.
+5. In TestFlight, make Me an internal group with automatic distribution on.
+6. In the repository's Settings › Environments, create an environment named `app-store`, and limit its deployment branches to `main`. Then add its secrets from the folder with the downloaded files:
+
+   ```bash
+   base64 -i Distribution.p12 | gh secret set DIST_CERT_P12 --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   gh secret set DIST_CERT_PASSWORD --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   base64 -i Daymark_App_Store.mobileprovision | gh secret set APP_STORE_PROFILE --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   gh secret set ASC_KEY --env app-store --repo MoSattler/daymark < AuthKey_KEYID.p8
+   ```
+
+   ```bash
+   gh secret set ASC_KEY_ID --env app-store --repo MoSattler/daymark
+   ```
+
+   ```bash
+   gh secret set ASC_ISSUER_ID --env app-store --repo MoSattler/daymark
+   ```
+
+   The key ID is in the key's file name, and the issuer ID is above the list of keys. Then delete the downloaded files.
+
+7. Switch the upload on. From the next release, each one goes to TestFlight.
+
+   ```bash
+   gh variable set TESTFLIGHT --body true --repo MoSattler/daymark
+   ```

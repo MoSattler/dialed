@@ -1,0 +1,84 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Habit.dc.html": {
+      "h": 844,
+      "radius": 40,
+      "title": "Habit detail",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 40,
+      "title": "Today",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "NewHabit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 40,
+      "title": "New habit",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Score.dc.html": {
+      "h": 844,
+      "radius": 40,
+      "title": "Score",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Verdicts.dc.html": {
+      "h": 372,
+      "radius": 24,
+      "title": "Score card verdicts",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "Welcome.dc.html": {
+      "h": 844,
+      "radius": 40,
+      "title": "Welcome",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-29T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "heading": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Daymark: aim for a pace, not a streak",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Welcome.dc.html",
+    "Habit.dc.html",
+    "NewHabit.dc.html",
+    "Score.dc.html",
+    "Verdicts.dc.html"
+  ],
+  "pages": [],
+  "title": "Daymark app design"
+}
