@@ -1,98 +1,64 @@
+<div align="center">
+
+<img src="docs/icon.png" width="96" alt="">
+
 # Dialed
 
-A habit tracker for iPhone that judges a habit by its pace over the last 4 weeks, not by daily streaks or calendar weeks. Miss a day while on pace and nothing breaks.
+**A habit tracker that judges your pace, not your streak.**
 
-The code keeps the app's first name, Daymark: the Xcode project and scheme, the `DaymarkCore` package and the bundle ID `com.mosattler.Daymark`.
+An iPhone app for the habits you want to keep up, a few times a week or every day.<br>
+Dialed looks at your last 4 weeks, so a day off while you're on pace costs you nothing.
 
-## Run it
+[![Latest release](https://img.shields.io/github/v/release/MoSattler/dialed?color=1f4fd1&labelColor=0e1a2b)](https://github.com/MoSattler/dialed/releases/latest)
+![iOS 18 or newer](https://img.shields.io/badge/iOS-18%2B-1f4fd1?labelColor=0e1a2b)
 
-Open `Daymark.xcodeproj` in Xcode and run the `Daymark` scheme, or from the command line:
+[Install](#install) · [Features](#features) · [Contributing](CONTRIBUTING.md)
+
+<img src="docs/screenshots/today.webp" width="31%" alt="Today: the overall score at 90%, Dialed in, then five habits, each with its last seven days coloured locked in, dialed in or drifting">
+<img src="docs/screenshots/habit.webp" width="31%" alt="Running: 104%, a 150-day chain, what doing it today or leaving it would mean, and the last 4 weeks">
+<img src="docs/screenshots/score.webp" width="31%" alt="The Score: 90% over the last 4 weeks, its trend over 12 weeks, and each habit against the 90% floor and its target">
+
+</div>
+
+> [!IMPORTANT]
+> Dialed is early software. Expect rough edges.
+>
+> Bug reports and ideas are very welcome: please [open an issue](https://github.com/MoSattler/dialed/issues/new). To help with code, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Features
+
+A streak breaks the day you miss. Dialed asks something else: are you keeping the pace you set?
+
+- **Set a pace, not a schedule.** Say how often, like running 5 times a week or 8 times a month. Dialed checks your last 28 days, not calendar weeks, so it doesn't matter which days you do it.
+- **One tap a day.** Open a habit on Today and answer Yes or No. Forgot a day? Pick it in the week strip and fill it in. Unanswered days stay grey, so they're easy to spot.
+- **Locked in, dialed in or drifting.** Each habit shows how much of its pace you kept over the last 4 weeks. At 100% or more it's locked in, from 90% it's dialed in, and below that it's drifting.
+- **A chain that survives rest days.** The chain holds on any day you did it, or stayed at 90% or more without it. Rest while you're on pace, and it keeps growing.
+- **Know what today is worth.** A habit's page shows where you'd stand if you do it today and if you leave it, the last 4 weeks, and how the number has moved over 12 weeks.
+- **One score for everything.** The gauge on Today averages all your habits. The Score page breaks it down by habit.
+- **A fair start.** A new habit spends its first 4 weeks dialing in. Until then it says Great start, Good start or Slow start, instead of judging you on a month you haven't had yet.
+- **One reminder.** If you want it, one notification at 21:00 reminds you to check in.
+- **Only on your iPhone.** No account, no ads, no tracking. Your habits are stored on your iPhone and go nowhere else.
+
+<p align="center">
+<img src="docs/screenshots/checkin.webp" width="31%" alt="Running opened on Today, with Erase, Yes and No for today">
+<img src="docs/screenshots/new-habit.webp" width="31%" alt="New habit: Meditate, 5 times per week, which is 20 in any 4 weeks, with an optional daily check-in reminder">
+<img src="docs/screenshots/welcome.webp" width="31%" alt="The welcome screen: get your habits dialed in, and how it works in three steps">
+</p>
+
+## Install
+
+You need an iPhone with iOS 18 or newer.
+
+Dialed isn't on the App Store yet. Until it is, build it with Xcode 16 or newer on a Mac:
 
 ```bash
-xcodebuild -project Daymark.xcodeproj -scheme Daymark -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build build
+git clone https://github.com/MoSattler/dialed.git
 ```
 
-To see every colour and chain state without weeks of answers, launch with the `-sampleData` argument. It loads five example habits into a store that is not saved to disk:
+Open `Daymark.xcodeproj` (the code still uses the app's first name). Under Signing & Capabilities, pick your team and a bundle identifier of your own. Then run the **Daymark** scheme on your iPhone.
 
-```bash
-xcrun simctl launch booted com.mosattler.Daymark -sampleData
-```
+## Contributing
 
-## Test the scoring rules
+Dialed is built with SwiftUI and SwiftData. The scoring rules live in the `DaymarkCore` Swift package, which has no UI, so their tests run without a simulator. Launch the app with `-sampleData` to see every colour and chain state without weeks of answers.
 
-```bash
-swift test --package-path DaymarkCore
-```
-
-## Layout
-
-| Path | What it holds |
-|---|---|
-| `DaymarkCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, chain, overall score, trend. Unit-tested. |
-| `Daymark/` | The SwiftUI app. Data is stored with SwiftData. |
-| `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
-| `scripts/` | `make-icon.swift`, which draws the app icon. |
-| `design/` | The design canvas source and the rules the design assumes. |
-
-## Rules decided while building
-
-These were open in the design and are now fixed in `DaymarkCore`:
-
-- **A habit counts from its first answer, then spends 4 weeks dialing in.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete. Until the first habit does, the overall score is the average of the habits dialing in, so it grows too, and says until which day it is dialing in. Its verdict comes from how they are doing on the days so far, averaged the same way, and is put in words someone new understands: Great start, Good start or Slow start. A habit dialing in is described the same way.
-- **Unanswered past days count as not done.** They stay grey in the week strip so they are easy to spot and fill in.
-- **The week strip is the last seven days**, today on the right, not Monday to Sunday.
-- **Monthly targets** are converted with an average month of 30.44 days.
-- **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
-
-## Release
-
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). `feat:` and `fix:` commits make a release and go into its changelog, so write their subjects for the people who use Dialed. `docs:`, `test:`, `refactor:`, `chore:` and `ci:` don't make a release.
-
-[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and its changelog: a `feat:` raises the minor version, a `fix:` the patch. Merging it sets `Config/Version.xcconfig`, updates `CHANGELOG.md`, tags the version and publishes a GitHub release. It works the same way as in Cabs. For release-please to open its PR, the repository's Settings › Actions › General allow GitHub Actions to create and approve pull requests.
-
-### TestFlight
-
-Once switched on, [`release.yml`](.github/workflows/release.yml) also builds each released version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. If a step fails, fix the cause and re-run the failed job. It stays off until the repository variable `TESTFLIGHT` is `true`.
-
-Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, and only on `main`. There is no approval step: GitHub allows a required reviewer on a private repository only on a paid plan, so merging a release PR uploads it. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
-
-To switch it on, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profile expire after a year, so each year redo steps 2 and 3 and their three secrets.
-
-1. In App Store Connect › Apps, add an iOS app named `Dialed: Lasting Change` with the bundle ID `com.mosattler.Daymark`. Plain Dialed is taken on the App Store; the home screen still shows Dialed.
-2. Use the Apple Distribution certificate from Cabs, or in Xcode › Settings › Accounts › Manage Certificates add one, then Control-click it and export it as `Distribution.p12` with a password.
-3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/profiles/list), add an App Store Connect profile for `com.mosattler.Daymark` with that certificate, name it `Daymark App Store` and download it.
-4. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.
-5. In TestFlight, make Me an internal group with automatic distribution on.
-6. In the repository's Settings › Environments, create an environment named `app-store`, and limit its deployment branches to `main`. Then add its secrets from the folder with the downloaded files:
-
-   ```bash
-   base64 -i Distribution.p12 | gh secret set DIST_CERT_P12 --env app-store --repo MoSattler/daymark
-   ```
-
-   ```bash
-   gh secret set DIST_CERT_PASSWORD --env app-store --repo MoSattler/daymark
-   ```
-
-   ```bash
-   base64 -i Daymark_App_Store.mobileprovision | gh secret set APP_STORE_PROFILE --env app-store --repo MoSattler/daymark
-   ```
-
-   ```bash
-   gh secret set ASC_KEY --env app-store --repo MoSattler/daymark < AuthKey_KEYID.p8
-   ```
-
-   ```bash
-   gh secret set ASC_KEY_ID --env app-store --repo MoSattler/daymark
-   ```
-
-   ```bash
-   gh secret set ASC_ISSUER_ID --env app-store --repo MoSattler/daymark
-   ```
-
-   The key ID is in the key's file name, and the issuer ID is above the list of keys. Then delete the downloaded files.
-
-7. Switch the upload on. From the next release, each one goes to TestFlight.
-
-   ```bash
-   gh variable set TESTFLIGHT --body true --repo MoSattler/daymark
-   ```
+How to build, test, take the screenshots and release: [CONTRIBUTING.md](CONTRIBUTING.md).
