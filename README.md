@@ -33,7 +33,6 @@ swift test --package-path DaymarkCore
 | `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
 | `scripts/` | `make-icon.swift`, which draws the app icon. |
 | `design/` | The design canvas source and the rules the design assumes. |
-| `research/` | Notes and screenshots from Way of Life and Strides. |
 
 ## Rules decided while building
 

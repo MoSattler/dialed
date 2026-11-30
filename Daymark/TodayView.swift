@@ -10,7 +10,7 @@ enum Route: Hashable {
 
 /// The home screen: overall score, then one card per habit with the last seven days.
 ///
-/// The check-in behaves like Way of Life's (see design/README.md and research/way-of-life.md):
+/// The check-in behaves like Way of Life's (see design/README.md):
 /// one habit is open at a time. A habit opened with a tap closes after the answer, unless another
 /// day was picked first. A day opened from the week header moves through its empty habits.
 struct TodayView: View {

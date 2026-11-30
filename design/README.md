@@ -45,7 +45,7 @@ A done day can therefore be orange: the habit was done, but the average was stil
 
 ## Check-in behaviour on Today
 
-The behaviour is copied from Way of Life, not its look. See `research/way-of-life.md` for what was observed there.
+The behaviour is copied from Way of Life, not its look.
 
 - **Two states.** Collapsed, every habit shows its name, numbers and week strip. Open, one habit also shows the Erase / Yes / No buttons.
 - **Launch.** Collapsed. Nothing opens by itself, also not when the date changes.

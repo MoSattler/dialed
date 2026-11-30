@@ -1,5 +1,8 @@
 .DS_Store
 
+# Notes and screenshots of other apps, kept out of the repo
+research/
+
 # Xcode
 build/
 DerivedData/
