@@ -64,8 +64,9 @@ struct PaceBar: View {
 }
 
 /// The overall score as a dial on the dark card, with Drifting, Dialed in and Locked in as equal thirds
-/// from left to right, so Dialed in points up, like the app icon. The needle sits in the score's zone,
-/// which is lit. The thirds are not to scale: Dialed in and Locked in cover only the top of the range.
+/// from left to right, so Dialed in points up. The needle sits in the score's zone, which is lit. The
+/// thirds are not to scale: Dialed in and Locked in cover only the top of the range. The app icon is this
+/// dial on Locked in, all blue.
 struct ScoreGauge: View {
     /// The overall score, or while every habit is still dialing in, how they are doing so far.
     let overall: Double
