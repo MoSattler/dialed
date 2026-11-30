@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/MoSattler/daymark/compare/v0.4.0...v0.5.0) (2026-11-30)
+
+
+### Features
+
+* While your habits are dialing in, your score already shows a percent and how you're doing so far ([e199857](https://github.com/MoSattler/daymark/commit/e19985753d834573c1795615b15df02811a493e1))
+
 ## [0.4.0](https://github.com/MoSattler/daymark/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
