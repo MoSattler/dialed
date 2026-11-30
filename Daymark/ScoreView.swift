@@ -12,6 +12,8 @@ struct ScoreView: View {
 
     var body: some View {
         let summaries = habits.map { ($0, HabitSummary(habit: $0, today: today, scoring: scoring)) }
+        // Habits without answers or in their first 4 weeks are left out of the score.
+        let standings = summaries.compactMap(\.1.standing)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("All habits, last 4 weeks")
@@ -19,20 +21,22 @@ struct ScoreView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
 
-                // Habits without answers or in their first 4 weeks are left out.
-                if let overall = scoring.overall(summaries.compactMap(\.1.standing)) {
+                if let overall = scoring.overall(standings) {
                     hero(overall: overall, histories: summaries.map(\.1.history))
+                } else {
+                    Text(startText(summaries.map(\.1.history)))
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.muted)
+                        .card()
+                }
+                // From the first answer on, also while every habit is still dialing in.
+                if !standings.isEmpty {
                     breakdown(summaries)
                     Text("Each habit counts up to 100%, so a strong one can't hide a weak one. A chain holds at \(Scoring.percent(scoring.rules.floor))% or more.")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
-                } else {
-                    Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts once a habit has 4 weeks of answers.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.muted)
-                        .card()
                 }
             }
             .padding(.horizontal, 20)
@@ -81,6 +85,13 @@ struct ScoreView: View {
         }
         .padding(20)
         .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    /// Until a habit has finished its first 4 weeks there is no score: when it starts.
+    private func startText(_ histories: [HabitHistory]) -> String {
+        if habits.isEmpty { return "Add a habit to see your score." }
+        guard let start = scoring.overallStartDay(histories) else { return "Your score starts once a habit has 4 weeks of answers." }
+        return "Your score starts on \(Day.longDate(start)), once a habit has 4 weeks of answers."
     }
 
     private func change(from first: Double, to now: Double) -> String {
