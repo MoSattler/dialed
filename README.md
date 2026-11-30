@@ -55,7 +55,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 Once switched on, [`release.yml`](.github/workflows/release.yml) also builds each released version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. If a step fails, fix the cause and re-run the failed job. It stays off until the repository variable `TESTFLIGHT` is `true`.
 
-Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, only on `main` and only after your approval. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
+Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, and only on `main`. There is no approval step: GitHub allows a required reviewer on a private repository only on a paid plan, so merging a release PR uploads it. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
 
 To switch it on, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profile expire after a year, so each year redo steps 2 and 3 and their three secrets.
 
@@ -64,7 +64,7 @@ To switch it on, once. The distribution certificate and the App Store Connect ke
 3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/profiles/list), add an App Store Connect profile for `com.mosattler.Daymark` with that certificate, name it `Daymark App Store` and download it.
 4. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.
 5. In TestFlight, make Me an internal group with automatic distribution on.
-6. In the repository's Settings › Environments, create an environment named `app-store`, limit its deployment branches to `main` and add yourself as a required reviewer. Then add its secrets from the folder with the downloaded files:
+6. In the repository's Settings › Environments, create an environment named `app-store`, and limit its deployment branches to `main`. Then add its secrets from the folder with the downloaded files:
 
    ```bash
    base64 -i Distribution.p12 | gh secret set DIST_CERT_P12 --env app-store --repo MoSattler/daymark

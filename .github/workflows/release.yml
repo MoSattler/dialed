@@ -27,8 +27,7 @@ jobs:
     # Off until the setup in README.md › Release › TestFlight is done and the repository variable TESTFLIGHT is true.
     if: needs.release-please.outputs.release_created == 'true' && vars.TESTFLIGHT == 'true'
     runs-on: xcode-27
-    # The signing certificate and the App Store Connect key live in this environment, which only main can use,
-    # after an approval.
+    # The signing certificate and the App Store Connect key live in this environment, which only main can use.
     environment: app-store
     permissions:
       contents: read
