@@ -39,7 +39,7 @@ swift test --package-path DaymarkCore
 
 These were open in the design and are now fixed in `DaymarkCore`:
 
-- **A habit counts from its first answer, then spends 4 weeks dialing in.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete.
+- **A habit counts from its first answer, then spends 4 weeks dialing in.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete. Until the first habit does, the score card on Today says Dialing in and the day the score starts.
 - **Unanswered past days count as not done.** They stay grey in the week strip so they are easy to spot and fill in.
 - **The week strip is the last seven days**, today on the right, not Monday to Sunday.
 - **Monthly targets** are converted with an average month of 30.44 days.

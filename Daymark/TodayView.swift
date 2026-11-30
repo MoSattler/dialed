@@ -170,40 +170,54 @@ struct TodayView: View {
         .card()
     }
 
+    /// The overall score, from the first answer on. Until a habit has finished dialing in there is no
+    /// score yet, so the card says when it starts.
     @ViewBuilder
     private var scoreCard: some View {
-        // Habits without answers or in their first 4 weeks are left out; with none left there is no card.
+        // Habits without answers or in their first 4 weeks are left out of the score.
         let standings = habits.compactMap { scoring.currentStanding($0.history, today: today) }
         if let overall = scoring.overall(standings) {
             let verdict = scoring.verdict(overall)
-            NavigationLink(value: Route.score) {
-                HStack(spacing: 14) {
-                    ScoreGauge(overall: overall, verdict: verdict, onTrackFrom: scoring.rules.onTrackFrom)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("All habits, last 4 weeks")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(Theme.mutedOnDark)
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("\(Scoring.percent(overall))%")
-                                .font(Theme.title(36))
-                            Text(verdict.title)
-                                .font(.system(size: 15, weight: .semibold))
-                        }
-                        .foregroundStyle(verdict.colorOnDark)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.mutedOnDark)
+            scoreLink(overall: overall, caption: "All habits, last 4 weeks", label: "Overall score \(Scoring.percent(overall)) percent, \(verdict.title)") {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(Scoring.percent(overall))%")
+                        .font(Theme.title(36))
+                    Text(verdict.title)
+                        .font(.system(size: 15, weight: .semibold))
                 }
-                .padding(.vertical, 12)
-                .padding(.leading, 16)
-                .padding(.trailing, 16)
-                .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
+                .foregroundStyle(verdict.colorOnDark)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Overall score \(Scoring.percent(overall)) percent, \(verdict.title)")
+        } else if let start = scoring.overallStartDay(habits.map(\.history)) {
+            scoreLink(overall: nil, caption: "Score starts \(Day.dayAndMonth(start))", label: "Overall score dialing in, starts \(Day.longDate(start))") {
+                Text("Dialing in")
+                    .font(Theme.title(36))
+                    .foregroundStyle(.white)
+            }
         }
+    }
+
+    /// The dark card that opens the Score screen: the gauge, a caption and one big line.
+    private func scoreLink(overall: Double?, caption: String, label: String, @ViewBuilder line: () -> some View) -> some View {
+        NavigationLink(value: Route.score) {
+            HStack(spacing: 14) {
+                ScoreGauge(overall: overall)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(caption)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Theme.mutedOnDark)
+                    line()
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.mutedOnDark)
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
+            .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     private var weekHeader: some View {

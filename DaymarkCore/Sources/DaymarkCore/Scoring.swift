@@ -160,6 +160,12 @@ public struct Scoring: Sendable {
         history.startDay.map { $0 + rules.windowDays - 1 }
     }
 
+    /// The day the overall score starts: when the first habit has finished its first 4 weeks.
+    /// Nil before any answer.
+    public func overallStartDay(_ histories: [HabitHistory]) -> Int? {
+        histories.compactMap(firstDayInOverall).min()
+    }
+
     public func tier(_ ratio: Double) -> Tier {
         if ratio >= 1 - epsilon { return .onPace }
         if ratio >= rules.floor - epsilon { return .okay }

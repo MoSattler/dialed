@@ -252,6 +252,14 @@ final class ScoringTests: XCTestCase {
         XCTAssertNil(scoring.overall([building]))
     }
 
+    func testTheOverallScoreStartsWhenTheFirstHabitHasFourWeeks() {
+        let early = HabitHistory(count: 3, per: .week, answeredDays: [95])
+        let late = HabitHistory(count: 3, per: .week, answeredDays: [98])
+        let fresh = HabitHistory(count: 3, per: .week)
+        XCTAssertEqual(scoring.overallStartDay([late, fresh, early]), 122)
+        XCTAssertNil(scoring.overallStartDay([fresh]))
+    }
+
     func testVerdicts() {
         XCTAssertEqual(scoring.verdict(1.0), .spectacular)
         XCTAssertEqual(scoring.verdict(0.996), .spectacular)

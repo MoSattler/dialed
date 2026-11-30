@@ -67,15 +67,15 @@ struct PaceBar: View {
 /// from left to right, so Dialed in points up, like the app icon. The needle sits in the score's zone,
 /// which is lit. The thirds are not to scale: Dialed in and Locked in cover only the top of the range.
 struct ScoreGauge: View {
-    let overall: Double
-    let verdict: Verdict
-    /// Where the overall score's Dialed in starts.
-    let onTrackFrom: Double
+    /// Nil while every habit is still dialing in: then no zone is lit and there is no needle.
+    let overall: Double?
 
+    private let scoring = Scoring()
     private let lineWidth: CGFloat = 6
 
     var body: some View {
         Canvas { context, size in
+            let verdict = overall.map(scoring.verdict)
             let centre = CGPoint(x: size.width / 2, y: size.height - 4)
             let radius = min(size.width / 2, centre.y) - lineWidth / 2
             let zones: [(tier: Tier, from: Double, to: Double)] = [(.below, 0, 1 / 3), (.okay, 1 / 3, 2 / 3), (.onPace, 2 / 3, 1)]
@@ -85,10 +85,11 @@ struct ScoreGauge: View {
                 let to = zone.to == 1 ? 1 : zone.to - 0.008
                 var arc = Path()
                 arc.addArc(center: centre, radius: radius, startAngle: angle(from), endAngle: angle(to), clockwise: false)
-                let lit = zone.tier == verdict.tier
+                let lit = zone.tier == verdict?.tier
                 context.stroke(arc, with: .color(zone.tier.colorOnDark.opacity(lit ? 1 : 0.3)), lineWidth: lineWidth)
             }
-            let needle = angle(needleShare).radians
+            guard let overall, let verdict else { return }
+            let needle = angle(needleShare(overall, verdict)).radians
             let length = radius - lineWidth
             var line = Path()
             line.move(to: centre)
@@ -105,7 +106,8 @@ struct ScoreGauge: View {
 
     /// The needle's place along the sweep: the zone from the verdict, the place in it from the score.
     /// Locked in is always 100%, so it sits in the middle of its zone; below 50% it rests at the left end.
-    private var needleShare: Double {
+    private func needleShare(_ overall: Double, _ verdict: Verdict) -> Double {
+        let onTrackFrom = scoring.rules.onTrackFrom
         func place(from low: Double, to high: Double, inZone zone: Double) -> Double {
             let share = min(max((overall - low) / (high - low), 0), 1)
             return zone / 3 + 0.04 + share * (1 / 3 - 0.08)
