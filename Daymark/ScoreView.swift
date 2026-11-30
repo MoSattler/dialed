@@ -76,7 +76,7 @@ struct ScoreView: View {
     private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int) -> some View {
         let verdict = scoring.verdict(dialingIn.soFar)
         return VStack(alignment: .leading, spacing: 12) {
-            headline(score: dialingIn.score, verdict: verdict, word: "\(verdict.title) so far", note: nil)
+            headline(score: dialingIn.score, verdict: verdict, word: verdict.soFarTitle, note: nil)
             Text("Each habit counts a full 4 weeks, so the score grows until \(Day.longDate(start)). Until then, it says how you're doing so far.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.mutedOnDark)
@@ -171,7 +171,7 @@ struct ScoreView: View {
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
         guard let ratio = summary.ratio else { return "\(habit.shortTargetText). No answers yet." }
         if let building = summary.building, let tier = summary.tier {
-            return "\(habit.shortTargetText). Dialing in, week \(building.week) of 4: \(tier.title.lowercased()) so far. Joins the overall score on \(Day.dayAndMonth(building.joinsOverall)). \(summary.chainText)."
+            return "\(habit.shortTargetText). Dialing in, week \(building.week) of 4: \(tier.soFarTitle.lowercased()). Joins the overall score on \(Day.dayAndMonth(building.joinsOverall)). \(summary.chainText)."
         }
         let status: String
         if Scoring.percent(ratio) > 100 {

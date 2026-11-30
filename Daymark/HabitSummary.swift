@@ -78,7 +78,7 @@ struct HabitSummary {
     /// when it joins the overall score.
     var buildingNote: String? {
         guard let building, let tier else { return nil }
-        return "\(tier.title) so far. The percentage counts a full 4 weeks, which are complete on \(Day.longDate(building.joinsOverall)). Then the habit joins your overall score."
+        return "\(tier.soFarTitle). The percentage counts a full 4 weeks, which are complete on \(Day.longDate(building.joinsOverall)). Then the habit joins your overall score."
     }
 
     /// One decimal at most, without a trailing ".0".

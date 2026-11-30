@@ -187,7 +187,7 @@ struct TodayView: View {
     /// While dialing in, the verdict and the gauge go by how the habits are doing so far.
     private func scoreLink(caption: String, score: Double, verdictOn value: Double, soFar: Bool = false) -> some View {
         let verdict = scoring.verdict(value)
-        let word = soFar ? "\(verdict.title) so far" : verdict.title
+        let word = soFar ? verdict.soFarTitle : verdict.title
         return NavigationLink(value: Route.score) {
             HStack(spacing: 14) {
                 ScoreGauge(overall: value)
@@ -200,7 +200,7 @@ struct TodayView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(Scoring.percent(score))%")
                             .font(Theme.title(36))
-                        // "100% Locked in so far" is too wide for a narrow phone.
+                        // Stays on one line on a narrow phone.
                         Text(word)
                             .font(.system(size: 15, weight: .semibold))
                             .lineLimit(1)

@@ -52,6 +52,16 @@ extension Tier {
         }
     }
 
+    /// What it is called in the first 4 weeks, judged on the days so far: how the start is going, in
+    /// words someone new understands.
+    var soFarTitle: String {
+        switch self {
+        case .onPace: return "Great start"
+        case .okay: return "Good start"
+        case .below: return "Slow start"
+        }
+    }
+
     /// Fill colour on a white card.
     var fill: Color {
         switch self {
@@ -97,5 +107,6 @@ extension Verdict {
     }
 
     var title: String { tier.title }
+    var soFarTitle: String { tier.soFarTitle }
     var colorOnDark: Color { tier.colorOnDark }
 }
