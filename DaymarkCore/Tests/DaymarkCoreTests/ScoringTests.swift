@@ -36,7 +36,7 @@ final class ScoringTests: XCTestCase {
 
     /// A habit past its first 4 weeks, for the overall score.
     func established(_ ratio: Double) -> Standing {
-        Standing(ratio: ratio, tier: scoring.tier(ratio), isBuilding: false)
+        Standing(ratio: ratio, ratioSoFar: ratio, tier: scoring.tier(ratio), isBuilding: false)
     }
 
     /// `count` done days spread over the last `span` days before today.
@@ -247,9 +247,27 @@ final class ScoringTests: XCTestCase {
     }
 
     func testOverallLeavesOutHabitsInTheirFirstFourWeeks() {
-        let building = Standing(ratio: 0.3, tier: .onPace, isBuilding: true)
+        let building = Standing(ratio: 0.3, ratioSoFar: 1, tier: .onPace, isBuilding: true)
         XCTAssertEqual(scoring.overall([established(0.8), building])!, 0.8, accuracy: 1e-9)
         XCTAssertNil(scoring.overall([building]))
+    }
+
+    func testWhileDialingInTheScoreAveragesTheHabitsDialingIn() {
+        let behind = Standing(ratio: 0.1, ratioSoFar: 0.5, tier: .below, isBuilding: true)
+        let ahead = Standing(ratio: 1.2, ratioSoFar: 3, tier: .onPace, isBuilding: true)
+        let dialingIn = scoring.dialingIn([behind, ahead, established(0.8)])!
+        XCTAssertEqual(dialingIn.score, 0.55, accuracy: 1e-9)
+        XCTAssertEqual(dialingIn.soFar, 0.75, accuracy: 1e-9)
+        XCTAssertNil(scoring.dialingIn([established(0.8)]))
+    }
+
+    func testWhileBuildingTheRatioSoFarCountsTheWholeTimesOwed() {
+        // 3 a week from 5 days ago owes 2 whole times by yesterday, and 1 is done.
+        let habit = HabitHistory(count: 3, per: .week, doneDays: [today - 4], answeredDays: [today - 5])
+        XCTAssertEqual(scoring.currentStanding(habit, today: today)!.ratioSoFar, 0.5, accuracy: 1e-9)
+        // Nothing owed yet is fully on pace.
+        let fromYesterday = HabitHistory(count: 3, per: .week, answeredDays: [today - 1])
+        XCTAssertEqual(scoring.currentStanding(fromYesterday, today: today)!.ratioSoFar, 1)
     }
 
     func testTheOverallScoreStartsWhenTheFirstHabitHasFourWeeks() {

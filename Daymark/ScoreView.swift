@@ -12,7 +12,8 @@ struct ScoreView: View {
 
     var body: some View {
         let summaries = habits.map { ($0, HabitSummary(habit: $0, today: today, scoring: scoring)) }
-        // Habits without answers or in their first 4 weeks are left out of the score.
+        let histories = summaries.map(\.1.history)
+        // Habits without answers are left out of the score.
         let standings = summaries.compactMap(\.1.standing)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -22,9 +23,11 @@ struct ScoreView: View {
                     .padding(.horizontal, 4)
 
                 if let overall = scoring.overall(standings) {
-                    hero(overall: overall, histories: summaries.map(\.1.history))
+                    hero(overall: overall, histories: histories)
+                } else if let dialingIn = scoring.dialingIn(standings), let start = scoring.overallStartDay(histories) {
+                    dialingInHero(dialingIn, until: start)
                 } else {
-                    Text(startText(summaries.map(\.1.history)))
+                    Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts with your first answer.")
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.muted)
                         .card()
@@ -52,28 +55,9 @@ struct ScoreView: View {
         let trend = scoring.overallTrend(histories, today: today)
         // "Twelve weeks ago" only means something if a habit is at least that old.
         let hasTwelveWeeks = histories.contains { ($0.startDay ?? today) <= today - 77 }
+        let twelveWeeksAgo: Double? = hasTwelveWeeks ? trend.first ?? nil : nil
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .bottom) {
-                Text("\(Scoring.percent(overall))%")
-                    .font(Theme.title(56))
-                    .foregroundStyle(verdict.colorOnDark)
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Circle().fill(verdict.colorOnDark).frame(width: 8, height: 8)
-                        Text(verdict.title)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(verdict.colorOnDark)
-                    }
-                    if hasTwelveWeeks, let first = trend.first ?? nil {
-                        Text(change(from: first, to: overall))
-                            .font(.system(size: 13))
-                            .foregroundStyle(Theme.mutedOnDark)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
-                .padding(.bottom, 6)
-            }
+            headline(score: overall, verdict: verdict, word: verdict.title, note: twelveWeeksAgo.map { change(from: $0, to: overall) })
             TrendChart(values: trend, line: .white, target: Theme.mutedOnDark, dot: verdict.colorOnDark, dotBorder: Theme.ink)
             HStack {
                 Text("12 weeks ago")
@@ -87,11 +71,44 @@ struct ScoreView: View {
         .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
     }
 
-    /// Until a habit has finished its first 4 weeks there is no score: when it starts.
-    private func startText(_ histories: [HabitHistory]) -> String {
-        if habits.isEmpty { return "Add a habit to see your score." }
-        guard let start = scoring.overallStartDay(histories) else { return "Your score starts once a habit has 4 weeks of answers." }
-        return "Your score starts on \(Day.longDate(start)), once a habit has 4 weeks of answers."
+    /// Until a habit has finished its first 4 weeks: the habits dialing in, how they are doing so far,
+    /// and until when.
+    private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int) -> some View {
+        let verdict = scoring.verdict(dialingIn.soFar)
+        return VStack(alignment: .leading, spacing: 12) {
+            headline(score: dialingIn.score, verdict: verdict, word: "\(verdict.title) so far", note: nil)
+            Text("Each habit counts a full 4 weeks, so the score grows until \(Day.longDate(start)). Until then, it says how you're doing so far.")
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.mutedOnDark)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(20)
+        .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    /// The big percentage, and on the right its verdict in words, with a note under it.
+    private func headline(score: Double, verdict: Verdict, word: String, note: String?) -> some View {
+        HStack(alignment: .bottom) {
+            Text("\(Scoring.percent(score))%")
+                .font(Theme.title(56))
+                .foregroundStyle(verdict.colorOnDark)
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                HStack(spacing: 6) {
+                    Circle().fill(verdict.colorOnDark).frame(width: 8, height: 8)
+                    Text(word)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(verdict.colorOnDark)
+                }
+                if let note {
+                    Text(note)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.mutedOnDark)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+            .padding(.bottom, 6)
+        }
     }
 
     private func change(from first: Double, to now: Double) -> String {

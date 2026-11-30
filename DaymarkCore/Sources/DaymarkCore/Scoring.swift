@@ -95,6 +95,9 @@ public enum Verdict: Sendable, Equatable {
 public struct Standing: Sendable, Equatable {
     /// Times done divided by what the target asks for over the whole window.
     public var ratio: Double
+    /// Times done divided by what the target asks for on the days that count so far, which gives the
+    /// tier. The same as `ratio` once the first 4 weeks are complete.
+    public var ratioSoFar: Double
     public var tier: Tier
     /// The window still reaches back before the first answer.
     public var isBuilding: Bool
@@ -125,13 +128,14 @@ public struct Scoring: Sendable {
         let done = (max(firstDay, startDay)...lastDay).filter { history.doneDays.contains($0) }.count
         let ratio = Double(done) / (history.ratePerDay * Double(length))
         guard startDay > firstDay else {
-            return Standing(ratio: ratio, tier: tier(ratio), isBuilding: false)
+            return Standing(ratio: ratio, ratioSoFar: ratio, tier: tier(ratio), isBuilding: false)
         }
         // Building: on pace means done at least as many whole times as the target asks for since the
         // first answer. Three a week owes its first time on the third day, so a rest before that is
         // no setback.
         let owed = (history.ratePerDay * Double(lastDay - startDay + 1) + epsilon).rounded(.down)
-        return Standing(ratio: ratio, tier: owed > 0 ? tier(Double(done) / owed) : .onPace, isBuilding: true)
+        let ratioSoFar = owed > 0 ? Double(done) / owed : 1
+        return Standing(ratio: ratio, ratioSoFar: ratioSoFar, tier: tier(ratioSoFar), isBuilding: true)
     }
 
     /// Where the habit stands at the end of `day`. An unanswered day counts as not done.
@@ -220,7 +224,21 @@ public struct Scoring: Sendable {
     /// The average of the habits past their first 4 weeks, each counting for at most 100%. Nil when
     /// there are none. A habit still building is left out, as its percentage is still growing.
     public func overall(_ standings: [Standing]) -> Double? {
-        let ratios = standings.filter { !$0.isBuilding }.map(\.ratio)
+        average(standings.filter { !$0.isBuilding }.map(\.ratio))
+    }
+
+    /// Until a habit has finished its first 4 weeks, the overall score is dialing in: the average of
+    /// the habits still in them, each counting for at most 100%. The score counts their full 4 weeks,
+    /// so it grows as theirs do. `soFar` counts the days since each first answer and gives the verdict
+    /// so far. Nil when there are none.
+    public func dialingIn(_ standings: [Standing]) -> (score: Double, soFar: Double)? {
+        let building = standings.filter(\.isBuilding)
+        guard let score = average(building.map(\.ratio)), let soFar = average(building.map(\.ratioSoFar)) else { return nil }
+        return (score, soFar)
+    }
+
+    /// Each counts for at most 100%, so a strong habit can't hide a weak one.
+    private func average(_ ratios: [Double]) -> Double? {
         guard !ratios.isEmpty else { return nil }
         return ratios.reduce(0) { $0 + min($1, 1) } / Double(ratios.count)
     }

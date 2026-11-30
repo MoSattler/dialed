@@ -170,42 +170,43 @@ struct TodayView: View {
         .card()
     }
 
-    /// The overall score, from the first answer on. Until a habit has finished dialing in there is no
-    /// score yet, so the card says when it starts.
+    /// The overall score, from the first answer on. Until a habit has finished dialing in, the card
+    /// shows the habits dialing in, how they are doing so far, and until when.
     @ViewBuilder
     private var scoreCard: some View {
-        // Habits without answers or in their first 4 weeks are left out of the score.
+        // Habits without answers are left out of the score.
         let standings = habits.compactMap { scoring.currentStanding($0.history, today: today) }
         if let overall = scoring.overall(standings) {
-            let verdict = scoring.verdict(overall)
-            scoreLink(overall: overall, caption: "All habits, last 4 weeks", label: "Overall score \(Scoring.percent(overall)) percent, \(verdict.title)") {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(Scoring.percent(overall))%")
-                        .font(Theme.title(36))
-                    Text(verdict.title)
-                        .font(.system(size: 15, weight: .semibold))
-                }
-                .foregroundStyle(verdict.colorOnDark)
-            }
-        } else if let start = scoring.overallStartDay(habits.map(\.history)) {
-            scoreLink(overall: nil, caption: "Score starts \(Day.dayAndMonth(start))", label: "Overall score dialing in, starts \(Day.longDate(start))") {
-                Text("Dialing in")
-                    .font(Theme.title(36))
-                    .foregroundStyle(.white)
-            }
+            scoreLink(caption: "All habits, last 4 weeks", score: overall, verdictOn: overall)
+        } else if let dialingIn = scoring.dialingIn(standings), let start = scoring.overallStartDay(habits.map(\.history)) {
+            scoreLink(caption: "Dialing in until \(Day.dayAndMonth(start))", score: dialingIn.score, verdictOn: dialingIn.soFar, soFar: true)
         }
     }
 
-    /// The dark card that opens the Score screen: the gauge, a caption and one big line.
-    private func scoreLink(overall: Double?, caption: String, label: String, @ViewBuilder line: () -> some View) -> some View {
-        NavigationLink(value: Route.score) {
+    /// The dark card that opens the Score screen: the gauge, a caption, the percentage and its verdict.
+    /// While dialing in, the verdict and the gauge go by how the habits are doing so far.
+    private func scoreLink(caption: String, score: Double, verdictOn value: Double, soFar: Bool = false) -> some View {
+        let verdict = scoring.verdict(value)
+        let word = soFar ? "\(verdict.title) so far" : verdict.title
+        return NavigationLink(value: Route.score) {
             HStack(spacing: 14) {
-                ScoreGauge(overall: overall)
+                ScoreGauge(overall: value)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(caption)
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Theme.mutedOnDark)
-                    line()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("\(Scoring.percent(score))%")
+                            .font(Theme.title(36))
+                        // "100% Locked in so far" is too wide for a narrow phone.
+                        Text(word)
+                            .font(.system(size: 15, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(verdict.colorOnDark)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
@@ -217,7 +218,7 @@ struct TodayView: View {
             .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel("Overall score \(Scoring.percent(score)) percent, \(word). \(caption)")
     }
 
     private var weekHeader: some View {
