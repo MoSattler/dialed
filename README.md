@@ -12,7 +12,7 @@ Dialed looks at your last 4 weeks, so a day off while you're on pace costs you n
 [![Latest release](https://img.shields.io/github/v/release/MoSattler/dialed?color=1f4fd1&labelColor=0e1a2b)](https://github.com/MoSattler/dialed/releases/latest)
 ![iOS 18 or newer](https://img.shields.io/badge/iOS-18%2B-1f4fd1?labelColor=0e1a2b)
 
-[Install](#install) · [Features](#features) · [Contributing](CONTRIBUTING.md)
+[Website](https://mosattler.github.io/dialed/) · [Install](#install) · [Features](#features) · [Contributing](CONTRIBUTING.md)
 
 <img src="docs/screenshots/today.webp" width="31%" alt="Today: the overall score at 90%, Dialed in, then five habits, each with its last seven days coloured locked in, dialed in or drifting">
 <img src="docs/screenshots/habit.webp" width="31%" alt="Running: 104%, a 150-day chain, what doing it today or leaving it would mean, and the last 4 weeks">

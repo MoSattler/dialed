@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Dialed: a habit tracker that judges your pace, not your streak</title>
+		<meta name="description" content="An iPhone app for the habits you want to keep up, a few times a week or every day. Dialed looks at your last 4 weeks, so a day off while you're on pace costs you nothing." />
+		<meta name="color-scheme" content="light" />
+		<meta name="theme-color" content="#f2f4f7" />
+		<meta property="og:title" content="Dialed" />
+		<meta property="og:description" content="A habit tracker for iPhone that judges your pace over the last 4 weeks, not your streak." />
+		<meta property="og:image" content="https://mosattler.github.io/dialed/og.jpg" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" href="icon.png" sizes="192x192" />
+		<link rel="icon" href="icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="icon.png" />
+		<style>
+			/* The app's look: colours from Daymark/Theme.swift and the system font, semibold for titles. */
+			:root {
+				color-scheme: light;
+				--ground: #f2f4f7;
+				--card: #ffffff;
+				--ink: #0e1a2b;
+				--body: #3b475c;
+				--muted: #56627a;
+				--line: #d9dee7;
+				--track: #e4e8ef;
+				--blue: #1f4fd1;
+				--green: #1a9c8c;
+				--orange: #e0701a;
+				--sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				background: var(--ground);
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				html {
+					scroll-behavior: smooth;
+				}
+			}
+			body {
+				margin: 0;
+				color: var(--body);
+				font: 400 1rem/1.6 var(--sans);
+				-webkit-font-smoothing: antialiased;
+			}
+			h1,
+			h2,
+			h3,
+			p,
+			ol,
+			ul {
+				margin: 0;
+			}
+			h1,
+			h2 {
+				color: var(--ink);
+				font-weight: 650;
+				line-height: 1.05;
+				letter-spacing: -0.025em;
+				text-wrap: balance;
+			}
+			h3 {
+				color: var(--ink);
+				font-size: 1.0625rem;
+				font-weight: 650;
+				line-height: 1.3;
+			}
+			img,
+			svg {
+				display: block;
+			}
+			img {
+				max-width: 100%;
+				height: auto;
+			}
+			a {
+				color: var(--ink);
+				text-decoration-color: var(--line);
+				text-underline-offset: 0.2em;
+			}
+			a:hover {
+				text-decoration-color: var(--blue);
+			}
+			:focus-visible {
+				outline: 2px solid var(--blue);
+				outline-offset: 3px;
+				border-radius: 4px;
+			}
+			.wrap {
+				width: min(1120px, 100% - 48px);
+				margin-inline: auto;
+			}
+
+			.top {
+				position: sticky;
+				top: 0;
+				z-index: 2;
+				border-bottom: 1px solid var(--line);
+				background: rgb(242 244 247 / 0.82);
+				-webkit-backdrop-filter: blur(14px);
+				backdrop-filter: blur(14px);
+			}
+			.top .wrap {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 24px;
+				height: 60px;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				color: var(--ink);
+				text-decoration: none;
+				font-size: 1.25rem;
+				font-weight: 650;
+				letter-spacing: -0.01em;
+			}
+			.top nav {
+				display: flex;
+				gap: 28px;
+			}
+			.top nav a {
+				color: var(--muted);
+				text-decoration: none;
+				font-size: 0.9375rem;
+				font-weight: 500;
+			}
+			.top nav a:hover {
+				color: var(--ink);
+			}
+			@media (max-width: 640px) {
+				.top nav a:not(:last-child) {
+					display: none;
+				}
+			}
+
+			.hero {
+				position: relative;
+				overflow: hidden;
+				padding-top: clamp(56px, 10vw, 112px);
+				text-align: center;
+			}
+			/* Locked in's blue, glowing behind the phones. */
+			.hero::before {
+				content: "";
+				position: absolute;
+				left: 50%;
+				bottom: -20%;
+				width: 120%;
+				height: 80%;
+				transform: translateX(-50%);
+				background: radial-gradient(closest-side, rgb(31 79 209 / 0.14), transparent);
+				pointer-events: none;
+			}
+			.hero h1 {
+				max-width: 11em;
+				margin-inline: auto;
+				font-size: clamp(2.5rem, 6.4vw, 5rem);
+			}
+			.lede {
+				max-width: 36em;
+				margin-top: 20px;
+				color: var(--body);
+				font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+				text-wrap: pretty;
+			}
+			.hero .lede {
+				margin-inline: auto;
+			}
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 12px;
+				margin-top: 36px;
+			}
+			.button {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 10px;
+				min-height: 50px;
+				padding: 0 24px;
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				background: var(--card);
+				color: var(--ink);
+				text-decoration: none;
+				font-size: 1rem;
+				font-weight: 650;
+			}
+			.button:hover {
+				border-color: var(--muted);
+			}
+			/* The App Store button before Dialed has an App Store page: the accent, but not a link yet. */
+			.button.soon,
+			.button.soon:hover {
+				border: 1px dashed var(--blue);
+				background: rgb(31 79 209 / 0.06);
+				color: var(--blue);
+				cursor: default;
+			}
+			.button.soon small {
+				color: var(--muted);
+				font-size: 0.8125rem;
+				font-weight: 500;
+			}
+			.tags {
+				margin-top: 20px;
+				color: var(--muted);
+				font-size: 0.8125rem;
+				font-weight: 500;
+				letter-spacing: 0.04em;
+			}
+
+			/* A screenshot drawn as a phone: the screen's rounded corners and a thin bezel. */
+			.phone {
+				border-radius: 13.6% / 6.3%;
+				background: #fff;
+				box-shadow:
+					0 0 0 1px #2e3138,
+					0 0 0 7px #121317,
+					0 0 0 8px #34373e,
+					0 30px 60px -10px rgb(14 26 43 / 0.35);
+			}
+			.phones {
+				position: relative;
+				display: flex;
+				justify-content: center;
+				align-items: flex-start;
+				gap: clamp(16px, 4vw, 56px);
+				margin-top: clamp(48px, 7vw, 80px);
+				padding: 8px 0 0;
+				/* Only the top of the phones shows, as if they stood behind the next section. */
+				height: clamp(420px, 62vw, 640px);
+				overflow: hidden;
+				-webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+				mask-image: linear-gradient(to bottom, #000 72%, transparent);
+			}
+			.phones .phone {
+				width: clamp(200px, 26vw, 300px);
+				flex: none;
+			}
+			.phones .side {
+				margin-top: clamp(32px, 5vw, 64px);
+				opacity: 0.9;
+			}
+			@media (max-width: 720px) {
+				.phones .side {
+					display: none;
+				}
+				.phones .phone {
+					width: min(300px, 78vw);
+				}
+			}
+
+			.section {
+				padding-top: clamp(80px, 11vw, 136px);
+			}
+			.section h2 {
+				font-size: clamp(2rem, 4vw, 3rem);
+			}
+			.grid {
+				display: grid;
+				gap: 16px;
+				margin-top: 40px;
+			}
+			.card {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				padding: 24px;
+				border-radius: 16px;
+				background: var(--card);
+				font-size: 0.9375rem;
+			}
+
+			.steps {
+				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+				padding: 0;
+				list-style: none;
+				counter-reset: step;
+			}
+			.step {
+				gap: 12px;
+			}
+			/* The welcome screen's numbered steps. */
+			.step::before {
+				counter-increment: step;
+				content: counter(step);
+				display: grid;
+				place-items: center;
+				width: 44px;
+				height: 44px;
+				margin-bottom: 8px;
+				border-radius: 50%;
+				background: var(--track);
+				color: var(--ink);
+				font-size: 1.125rem;
+				font-weight: 650;
+			}
+			.step h3 {
+				font-size: 1.375rem;
+			}
+
+			/* The three tiers, on the dark card the Today and Score screens use. */
+			.tiers {
+				grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+				margin-top: 16px;
+				padding: 0;
+				list-style: none;
+			}
+			.tier {
+				background: var(--ink);
+				color: #aab6cc;
+			}
+			.tier h3 {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 12px;
+				color: #fff;
+				font-size: 1.375rem;
+			}
+			.tier h3 span {
+				color: var(--tint);
+				font-size: 1rem;
+				font-variant-numeric: tabular-nums;
+			}
+			.tier .bar {
+				display: flex;
+				gap: 6px;
+				margin-bottom: 6px;
+			}
+			.tier .bar i {
+				flex: 1;
+				height: 20px;
+				border-radius: 5px;
+				background: var(--tint);
+			}
+			.tier .bar i.off {
+				background: rgb(255 255 255 / 0.12);
+			}
+
+			.features {
+				grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			}
+
+			.screens {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: clamp(16px, 4vw, 64px);
+				max-width: 920px;
+				margin: 64px auto 0;
+			}
+			.screens figure {
+				margin: 0;
+			}
+			.screens figcaption {
+				margin-top: 24px;
+				color: var(--muted);
+				font-size: 0.9375rem;
+				text-align: center;
+			}
+			@media (max-width: 720px) {
+				.screens {
+					grid-template-columns: none;
+					grid-auto-flow: column;
+					grid-auto-columns: 72%;
+					overflow-x: auto;
+					scroll-snap-type: x mandatory;
+					padding: 8px 24px 16px;
+					margin-inline: -24px;
+				}
+				.screens figure {
+					scroll-snap-align: center;
+				}
+			}
+
+			footer {
+				margin-top: clamp(96px, 12vw, 160px);
+				border-top: 1px solid var(--line);
+			}
+			footer .wrap {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px 32px;
+				padding: 32px 0 48px;
+				font-size: 0.875rem;
+			}
+			footer nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px 24px;
+			}
+			footer nav a {
+				color: var(--muted);
+				text-decoration: none;
+			}
+			footer nav a:hover {
+				color: var(--ink);
+			}
+		</style>
+	</head>
+	<body>
+		<header class="top">
+			<div class="wrap">
+				<a class="brand" href="./">
+					<img src="icon.svg" width="30" height="30" alt="" />
+					Dialed
+				</a>
+				<nav aria-label="Sections">
+					<a href="#how">How it works</a>
+					<a href="#features">Features</a>
+					<a href="https://github.com/MoSattler/dialed">GitHub</a>
+				</nav>
+			</div>
+		</header>
+
+		<main>
+			<section class="hero">
+				<div class="wrap">
+					<h1>Judge your pace, not your streak.</h1>
+					<p class="lede">An iPhone app for the habits you want to keep up, a few times a week or every day. Dialed looks at your last 4 weeks, so a day off while you're on pace costs you nothing.</p>
+					<div class="actions">
+						<!-- Once Dialed is on the App Store (or up for pre-order), this becomes Apple's official black badge,
+						     unmodified, from toolbox.marketingtools.apple.com, linking to Dialed's App Store page. -->
+						<span class="button soon">App Store <small>coming soon</small></span>
+						<a class="button" href="https://github.com/MoSattler/dialed">View on GitHub</a>
+					</div>
+					<p class="tags">iPhone · iOS 18 or newer · Early days</p>
+				</div>
+				<div class="phones">
+					<img class="phone side" src="screenshots/score.webp" width="603" height="1311" alt="The Score: 90% over the last 4 weeks, its trend over 12 weeks, and each habit against the 90% floor and its target" />
+					<img class="phone" src="screenshots/today.webp" width="603" height="1311" fetchpriority="high" alt="Today: the overall score at 90%, Dialed in, then five habits, each with its last seven days coloured locked in, dialed in or drifting" />
+					<img class="phone side" src="screenshots/habit.webp" width="603" height="1311" alt="Running: 104%, a 150-day chain, what doing it today or leaving it would mean, and the last 4 weeks" />
+				</div>
+			</section>
+
+			<section id="how" class="section">
+				<div class="wrap">
+					<h2>How it works</h2>
+					<p class="lede">A streak breaks the day you miss. Dialed asks something else: are you keeping the pace you set?</p>
+					<ol class="grid steps">
+						<li class="card step">
+							<h3>Set a pace</h3>
+							<p>Say how often, like running 5 times a week or reading 8 times a month. Which days you do it doesn't matter.</p>
+						</li>
+						<li class="card step">
+							<h3>Check in each day</h3>
+							<p>Did you do it? Yes or No, one tap. Forgot a day? Pick it in the week strip and fill it in.</p>
+						</li>
+						<li class="card step">
+							<h3>Keep your chain going</h3>
+							<p>Dialed looks at your last 28 days, not single days. While you're on pace, your chain holds even on the days you rest.</p>
+						</li>
+					</ol>
+					<ul class="grid tiers">
+						<li class="card tier" style="--tint: #7fa2ff">
+							<div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div>
+							<h3>Locked in <span>100%+</span></h3>
+							<p>You kept all of your pace over the last 4 weeks, or more.</p>
+						</li>
+						<li class="card tier" style="--tint: #7adcc0">
+							<div class="bar" aria-hidden="true"><i></i><i></i><i class="off"></i><i></i><i></i><i></i><i class="off"></i></div>
+							<h3>Dialed in <span>90%+</span></h3>
+							<p>Close enough. A day off here and there, and you're still on track.</p>
+						</li>
+						<li class="card tier" style="--tint: #f5a25d">
+							<div class="bar" aria-hidden="true"><i></i><i class="off"></i><i class="off"></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+							<h3>Drifting <span>below 90%</span></h3>
+							<p>You've slipped under your pace. A habit's page shows what today would change.</p>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section id="features" class="section">
+				<div class="wrap">
+					<h2>Features</h2>
+					<div class="grid features">
+						<article class="card">
+							<h3>Know what today is worth</h3>
+							<p>A habit's page shows where you'd stand if you do it today and if you leave it, the last 4 weeks, and how the number has moved over 12 weeks.</p>
+						</article>
+						<article class="card">
+							<h3>One score for everything</h3>
+							<p>The gauge on Today averages all your habits. The Score page breaks it down by habit. Each counts for at most 100%, so a strong habit can't hide a weak one.</p>
+						</article>
+						<article class="card">
+							<h3>A chain that survives rest days</h3>
+							<p>The chain holds on any day you did it, or stayed at 90% or more without it. Rest while you're on pace, and it keeps growing.</p>
+						</article>
+						<article class="card">
+							<h3>A fair start</h3>
+							<p>A new habit spends its first 4 weeks dialing in. Until then it says Great start, Good start or Slow start, instead of judging you on a month you haven't had yet.</p>
+						</article>
+						<article class="card">
+							<h3>One reminder</h3>
+							<p>If you want it, one notification at 21:00 reminds you to check in. One for all your habits, not one each.</p>
+						</article>
+						<article class="card">
+							<h3>Only on your iPhone</h3>
+							<p>No account, no ads, no tracking. Your habits are stored on your iPhone and go nowhere else.</p>
+						</article>
+					</div>
+					<div class="screens">
+						<figure>
+							<img class="phone" src="screenshots/checkin.webp" width="603" height="1311" loading="lazy" decoding="async" alt="Running opened on Today, with Erase, Yes and No for today" />
+							<figcaption>One tap a day</figcaption>
+						</figure>
+						<figure>
+							<img class="phone" src="screenshots/new-habit.webp" width="603" height="1311" loading="lazy" decoding="async" alt="New habit: Meditate, 5 times per week, which is 20 in any 4 weeks, with an optional daily check-in reminder" />
+							<figcaption>A pace, not a schedule</figcaption>
+						</figure>
+						<figure>
+							<img class="phone" src="screenshots/welcome.webp" width="603" height="1311" loading="lazy" decoding="async" alt="The welcome screen: get your habits dialed in, and how it works in three steps" />
+							<figcaption>Start with one habit</figcaption>
+						</figure>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<a class="brand" href="./">
+					<img src="icon.svg" width="28" height="28" alt="" />
+					Dialed
+				</a>
+				<nav aria-label="Links">
+					<a href="https://github.com/MoSattler/dialed">GitHub</a>
+					<a href="https://github.com/MoSattler/dialed/issues">Issues</a>
+					<a href="support/">Support</a>
+					<a href="privacy/">Privacy</a>
+				</nav>
+			</div>
+		</footer>
+	</body>
+</html>
