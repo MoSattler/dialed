@@ -426,8 +426,15 @@ struct HabitCard: View {
 
                 NavigationLink(value: Route.habit(habit.persistentModelID)) {
                     HStack(spacing: 2) {
-                        Text(summary.percentText)
-                            .font(Theme.title(20))
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text(summary.percentText)
+                                .font(Theme.title(20))
+                            if let projected = summary.projectedText {
+                                Text(projected)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.muted)
+                            }
+                        }
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .semibold))
                     }
@@ -436,7 +443,7 @@ struct HabitCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(habit.name), \(summary.percentText), open the 4-week view")
+                .accessibilityLabel("\(habit.name), \([summary.percentText, summary.projectedText].compactMap { $0 }.joined(separator: ", ")), open the 4-week view")
             }
 
             HStack(spacing: 3) {

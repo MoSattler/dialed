@@ -124,6 +124,8 @@ struct ScoreGauge: View {
 /// the first answer have no score and stay empty.
 struct TrendChart: View {
     let values: [Double?]
+    /// What one value stands for, for VoiceOver.
+    var unit = "weeks"
     var line: Color = Theme.ink
     var target: Color = Theme.ink
     var dot: Color = Theme.blue
@@ -165,7 +167,7 @@ struct TrendChart: View {
     private var accessibilityText: String {
         let known = values.compactMap { $0 }
         guard let first = known.first, let last = known.last else { return "No history yet" }
-        return "Score over the last \(known.count) weeks, from \(Scoring.percent(first)) percent to \(Scoring.percent(last)) percent"
+        return "Score over the last \(known.count) \(unit), from \(Scoring.percent(first)) percent to \(Scoring.percent(last)) percent"
     }
 }
 

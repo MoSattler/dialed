@@ -51,6 +51,17 @@ struct HabitSummary {
     /// "96%", or "New" before the first answer.
     var percentText: String { ratio.map { "\(Scoring.percent($0))%" } ?? "New" }
 
+    /// "projected 93%" in the first 4 weeks: where the percentage lands if the pace so far holds.
+    /// The same number that gives the tier, so it agrees with the colour. Nil otherwise.
+    var projectedText: String? {
+        guard let standing, standing.isBuilding else { return nil }
+        return HabitSummary.projectedText(standing.ratioSoFar)
+    }
+
+    static func projectedText(_ ratioSoFar: Double) -> String {
+        "projected \(Scoring.percent(ratioSoFar))%"
+    }
+
     /// The tier's colour, muted before the first answer.
     var percentColor: Color { tier?.text ?? Theme.muted }
 
