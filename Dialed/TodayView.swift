@@ -160,9 +160,6 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("No habits yet")
                 .font(.system(size: 17, weight: .semibold))
-            Text("Add something you want to do regularly, and how often.")
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.muted)
             Button("Add a habit") { showingNewHabit = true }
                 .buttonStyle(PrimaryButtonStyle())
         }

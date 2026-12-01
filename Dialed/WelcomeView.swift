@@ -23,7 +23,7 @@ struct WelcomeView: View {
                             .font(Theme.title(32))
                             .foregroundStyle(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("Dialed in is a pace, not a streak. Keep the pace and a day off costs you nothing.")
+                        Text("A pace, not a streak. Keep the pace and days off are free.")
                             .font(.system(size: 16))
                             .foregroundStyle(Theme.body)
                             .fixedSize(horizontal: false, vertical: true)
@@ -35,9 +35,9 @@ struct WelcomeView: View {
                         Text("How it works")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.muted)
-                        step(1, "Set a pace", "Say how often, like running 5 times a week.")
-                        step(2, "Check in each day", "Did you do it? Yes or no, one tap.")
-                        step(3, "Keep your chain going", "Dialed looks at your recent weeks, not single days. While you're dialed in, your chain holds even when you rest.")
+                        step(1, "Set a pace", "Like running 5 times a week.")
+                        step(2, "Check in daily", "Yes or no, one tap.")
+                        step(3, "Keep the chain", "It holds on rest days while you're dialed in.")
                     }
                 }
                 .padding(.horizontal, 24)

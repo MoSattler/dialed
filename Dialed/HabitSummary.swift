@@ -78,18 +78,17 @@ struct HabitSummary {
         return "\(done) done, pace \(HabitSummary.tidy(pace))"
     }
 
-    /// "24-day chain · 20 done, pace 19.3", "10-day chain · dialing in, week 2 of 4", or "No answers yet".
+    /// "24-day chain · 20 done, pace 19.3", "10-day chain · week 2 of 4", or "No answers yet".
     var statLine: String {
         if isNew { return progressText }
-        if let building { return "\(chainText) · dialing in, week \(building.week) of 4" }
+        if let building { return "\(chainText) · week \(building.week) of 4" }
         return "\(chainText) · \(progressText)"
     }
 
-    /// For a habit in its first 4 weeks: how it is doing so far, why its percentage is still low and
-    /// when it joins the overall score.
+    /// For a habit in its first 4 weeks: "Great start. Joins your score on 18 December."
     var buildingNote: String? {
         guard let building, let tier else { return nil }
-        return "\(tier.soFarTitle). The percentage counts a full 4 weeks, which are complete on \(Day.longDate(building.joinsOverall)). Then the habit joins your overall score."
+        return "\(tier.soFarTitle). Joins your score on \(Day.dayAndMonth(building.joinsOverall))."
     }
 
     /// One decimal at most, without a trailing ".0".

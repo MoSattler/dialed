@@ -16,7 +16,7 @@ struct HabitDetailView: View {
         let summary = HabitSummary(habit: habit, today: today, scoring: scoring)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("\(habit.targetText), so \(habit.fourWeekText)")
+                Text("\(habit.targetText) · \(habit.fourWeekText)")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
@@ -136,7 +136,7 @@ struct HabitDetailView: View {
 
             Legend(doneLabel: "border = done")
 
-            Text("The chain holds on any day you did it, or stayed at \(summary.floorPercent)% or more without it.")
+            Text("The chain holds on done days and at \(summary.floorPercent)% or more.")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -173,7 +173,7 @@ struct HabitDetailView: View {
 
     private func trendCard(_ summary: HabitSummary) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("How the 4-week number has moved")
+            Text("Last 12 weeks")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.ink)
             TrendChart(values: scoring.trend(summary.history, today: today), dot: summary.tier?.fill ?? Theme.neutralSwatch)
