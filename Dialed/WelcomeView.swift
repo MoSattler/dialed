@@ -1,5 +1,5 @@
 import SwiftUI
-import DaymarkCore
+import DialedCore
 
 /// First launch: the promise, then how it works in three steps.
 struct WelcomeView: View {

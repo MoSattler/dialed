@@ -7,50 +7,50 @@
 
 * release 0.6.1 ([83757ca](https://github.com/MoSattler/dialed/commit/83757cad76eccdeca7f47f863e2fe2c70882a7bf))
 
-## [0.6.0](https://github.com/MoSattler/daymark/compare/v0.5.0...v0.6.0) (2026-11-30)
+## [0.6.0](https://github.com/MoSattler/dialed/compare/v0.5.0...v0.6.0) (2026-11-30)
 
 
 ### Features
 
-* A new app icon: the Today card's gauge, all blue, its needle on Locked in ([7984aec](https://github.com/MoSattler/daymark/commit/7984aec6d619e118d534d43af134bb449faf9ee9))
-* While you're dialing in, Dialed says Great start, Good start or Slow start ([1185d1b](https://github.com/MoSattler/daymark/commit/1185d1b4a42268ab05dbe84be30b9246dfb026b4))
+* A new app icon: the Today card's gauge, all blue, its needle on Locked in ([7984aec](https://github.com/MoSattler/dialed/commit/7984aec6d619e118d534d43af134bb449faf9ee9))
+* While you're dialing in, Dialed says Great start, Good start or Slow start ([1185d1b](https://github.com/MoSattler/dialed/commit/1185d1b4a42268ab05dbe84be30b9246dfb026b4))
 
-## [0.5.0](https://github.com/MoSattler/daymark/compare/v0.4.0...v0.5.0) (2026-11-30)
-
-
-### Features
-
-* While your habits are dialing in, your score already shows a percent and how you're doing so far ([e199857](https://github.com/MoSattler/daymark/commit/e19985753d834573c1795615b15df02811a493e1))
-
-## [0.4.0](https://github.com/MoSattler/daymark/compare/v0.3.0...v0.4.0) (2026-11-30)
+## [0.5.0](https://github.com/MoSattler/dialed/compare/v0.4.0...v0.5.0) (2026-11-30)
 
 
 ### Features
 
-* From your first answer, Today's score card says Dialing in and when your score starts ([8022d79](https://github.com/MoSattler/daymark/commit/8022d79c52c0530594cb7754c6ea347e842bffa7))
-* While your habits are dialing in, the Score screen shows each one and the day your score starts ([182b442](https://github.com/MoSattler/daymark/commit/182b44288cbe382aa7befa1d09184017fa1d0524))
+* While your habits are dialing in, your score already shows a percent and how you're doing so far ([e199857](https://github.com/MoSattler/dialed/commit/e19985753d834573c1795615b15df02811a493e1))
 
-## [0.3.0](https://github.com/MoSattler/daymark/compare/v0.2.0...v0.3.0) (2026-11-29)
-
-
-### Features
-
-* A new app icon: a dial turned to the top mark of its scale ([63113e5](https://github.com/MoSattler/daymark/commit/63113e50ac9f12b45c37af8697e69331295a9e08))
-* Answering Yes clicks, like a dial settling into place ([27ab3e6](https://github.com/MoSattler/daymark/commit/27ab3e6fb795e2ed523cefa23e173a91da734c32))
-* Daymark is now Dialed, and every score is Locked in, Dialed in or Drifting, with a new habit Dialing in ([52db723](https://github.com/MoSattler/daymark/commit/52db723dde4adf81f879a0a098c3689a53d8985a))
-* The score on Today has a gauge, its needle in the Drifting, Dialed in or Locked in zone ([be6dd98](https://github.com/MoSattler/daymark/commit/be6dd98e7cb2752ec240ee3c67948f79fdd8f863))
-
-## [0.2.0](https://github.com/MoSattler/daymark/compare/v0.1.0...v0.2.0) (2026-11-29)
+## [0.4.0](https://github.com/MoSattler/dialed/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
 ### Features
 
-* A new app icon: a check made of seven day cells, one week ([d3e8218](https://github.com/MoSattler/daymark/commit/d3e8218e3e57714b5f655126e45cd4901508a106))
-* A new habit's percentage fills up over its first 4 weeks, blue while you're on pace, and only then counts in the overall score ([0885474](https://github.com/MoSattler/daymark/commit/088547408f8b261a8229b64430bfb6e9d12dc46b))
+* From your first answer, Today's score card says Dialing in and when your score starts ([8022d79](https://github.com/MoSattler/dialed/commit/8022d79c52c0530594cb7754c6ea347e842bffa7))
+* While your habits are dialing in, the Score screen shows each one and the day your score starts ([182b442](https://github.com/MoSattler/dialed/commit/182b44288cbe382aa7befa1d09184017fa1d0524))
+
+## [0.3.0](https://github.com/MoSattler/dialed/compare/v0.2.0...v0.3.0) (2026-11-29)
+
+
+### Features
+
+* A new app icon: a dial turned to the top mark of its scale ([63113e5](https://github.com/MoSattler/dialed/commit/63113e50ac9f12b45c37af8697e69331295a9e08))
+* Answering Yes clicks, like a dial settling into place ([27ab3e6](https://github.com/MoSattler/dialed/commit/27ab3e6fb795e2ed523cefa23e173a91da734c32))
+* Daymark is now Dialed, and every score is Locked in, Dialed in or Drifting, with a new habit Dialing in ([52db723](https://github.com/MoSattler/dialed/commit/52db723dde4adf81f879a0a098c3689a53d8985a))
+* The score on Today has a gauge, its needle in the Drifting, Dialed in or Locked in zone ([be6dd98](https://github.com/MoSattler/dialed/commit/be6dd98e7cb2752ec240ee3c67948f79fdd8f863))
+
+## [0.2.0](https://github.com/MoSattler/dialed/compare/v0.1.0...v0.2.0) (2026-11-29)
+
+
+### Features
+
+* A new app icon: a check made of seven day cells, one week ([d3e8218](https://github.com/MoSattler/dialed/commit/d3e8218e3e57714b5f655126e45cd4901508a106))
+* A new habit's percentage fills up over its first 4 weeks, blue while you're on pace, and only then counts in the overall score ([0885474](https://github.com/MoSattler/dialed/commit/088547408f8b261a8229b64430bfb6e9d12dc46b))
 
 
 ### Bug Fixes
 
-* A habit counts from its first answer, so a new one shows "New" instead of 100% and a No lowers it ([119dabb](https://github.com/MoSattler/daymark/commit/119dabb416f418e8208a296e67bc67e86fe8cfcc))
-* The − and + buttons in the habit form respond anywhere on the button, not only on the symbol ([9561030](https://github.com/MoSattler/daymark/commit/95610301ca18d15002f4b45a7b49975e9414dab3))
-* The ring around the selected day is drawn in full, no longer cut on its right edge by the next day ([21b85cd](https://github.com/MoSattler/daymark/commit/21b85cdf38062a07a010239e746f05790119e5f3))
+* A habit counts from its first answer, so a new one shows "New" instead of 100% and a No lowers it ([119dabb](https://github.com/MoSattler/dialed/commit/119dabb416f418e8208a296e67bc67e86fe8cfcc))
+* The − and + buttons in the habit form respond anywhere on the button, not only on the symbol ([9561030](https://github.com/MoSattler/dialed/commit/95610301ca18d15002f4b45a7b49975e9414dab3))
+* The ring around the selected day is drawn in full, no longer cut on its right edge by the next day ([21b85cd](https://github.com/MoSattler/dialed/commit/21b85cdf38062a07a010239e746f05790119e5f3))

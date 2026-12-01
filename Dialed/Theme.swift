@@ -1,5 +1,5 @@
 import SwiftUI
-import DaymarkCore
+import DialedCore
 
 extension Color {
     init(hex: UInt32) {

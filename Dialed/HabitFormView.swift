@@ -1,6 +1,6 @@
 import SwiftUI
 import SwiftData
-import DaymarkCore
+import DialedCore
 
 /// Adds a habit, or edits one when `habit` is given.
 ///

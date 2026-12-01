@@ -7,18 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D0000000000000000000000A /* DaymarkCore in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000000B /* DaymarkCore */; };
+		D0000000000000000000000A /* DialedCore in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000000B /* DialedCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		D00000000000000000000001 /* Daymark.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Daymark.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D00000000000000000000001 /* Dialed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dialed.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D00000000000000000000014 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = Config/Version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		D00000000000000000000002 /* Daymark */ = {
+		D00000000000000000000002 /* Dialed */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Daymark;
+			path = Dialed;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -28,7 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D0000000000000000000000A /* DaymarkCore in Frameworks */,
+				D0000000000000000000000A /* DialedCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -38,7 +38,7 @@
 		D00000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
-				D00000000000000000000002 /* Daymark */,
+				D00000000000000000000002 /* Dialed */,
 				D00000000000000000000014 /* Version.xcconfig */,
 				D00000000000000000000005 /* Products */,
 			);
@@ -47,7 +47,7 @@
 		D00000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				D00000000000000000000001 /* Daymark.app */,
+				D00000000000000000000001 /* Dialed.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,9 +55,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D00000000000000000000006 /* Daymark */ = {
+		D00000000000000000000006 /* Dialed */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D0000000000000000000000F /* Build configuration list for PBXNativeTarget "Daymark" */;
+			buildConfigurationList = D0000000000000000000000F /* Build configuration list for PBXNativeTarget "Dialed" */;
 			buildPhases = (
 				D00000000000000000000007 /* Sources */,
 				D00000000000000000000003 /* Frameworks */,
@@ -68,14 +68,14 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				D00000000000000000000002 /* Daymark */,
+				D00000000000000000000002 /* Dialed */,
 			);
-			name = Daymark;
+			name = Dialed;
 			packageProductDependencies = (
-				D0000000000000000000000B /* DaymarkCore */,
+				D0000000000000000000000B /* DialedCore */,
 			);
-			productName = Daymark;
-			productReference = D00000000000000000000001 /* Daymark.app */;
+			productName = Dialed;
+			productReference = D00000000000000000000001 /* Dialed.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -93,7 +93,7 @@
 					};
 				};
 			};
-			buildConfigurationList = D0000000000000000000000E /* Build configuration list for PBXProject "Daymark" */;
+			buildConfigurationList = D0000000000000000000000E /* Build configuration list for PBXProject "Dialed" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -103,14 +103,14 @@
 			mainGroup = D00000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				D0000000000000000000000C /* XCLocalSwiftPackageReference "DaymarkCore" */,
+				D0000000000000000000000C /* XCLocalSwiftPackageReference "DialedCore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D00000000000000000000005 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D00000000000000000000006 /* Daymark */,
+				D00000000000000000000006 /* Dialed */,
 			);
 		};
 /* End PBXProject section */
@@ -231,7 +231,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		D0000000000000000000000E /* Build configuration list for PBXProject "Daymark" */ = {
+		D0000000000000000000000E /* Build configuration list for PBXProject "Dialed" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D00000000000000000000010 /* Debug */,
@@ -240,7 +240,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D0000000000000000000000F /* Build configuration list for PBXNativeTarget "Daymark" */ = {
+		D0000000000000000000000F /* Build configuration list for PBXNativeTarget "Dialed" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D00000000000000000000012 /* Debug */,
@@ -252,16 +252,16 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		D0000000000000000000000C /* XCLocalSwiftPackageReference "DaymarkCore" */ = {
+		D0000000000000000000000C /* XCLocalSwiftPackageReference "DialedCore" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = DaymarkCore;
+			relativePath = DialedCore;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D0000000000000000000000B /* DaymarkCore */ = {
+		D0000000000000000000000B /* DialedCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = DaymarkCore;
+			productName = DialedCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

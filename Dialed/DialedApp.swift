@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct DaymarkApp: App {
+struct DialedApp: App {
     private let container: ModelContainer
 
     init() {

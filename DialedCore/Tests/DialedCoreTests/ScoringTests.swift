@@ -1,5 +1,5 @@
 import XCTest
-@testable import DaymarkCore
+@testable import DialedCore
 
 /// The examples come from the design canvas (design/Main.dc.html), where today is day 100
 /// and the habits have a long history.

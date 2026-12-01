@@ -1,6 +1,6 @@
 // Draws the app icon as a 1024×1024 PNG: the Today card's gauge doing really well, every zone in Locked in's
 // blue and the needle on Locked in.
-//   swift scripts/make-icon.swift Daymark/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+//   swift scripts/make-icon.swift Dialed/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 import AppKit
 
 let side: CGFloat = 1024

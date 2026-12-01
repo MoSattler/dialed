@@ -1,6 +1,6 @@
 import SwiftUI
 import SwiftData
-import DaymarkCore
+import DialedCore
 
 /// The overall score: every habit averaged, each counting for at most 100%.
 struct ScoreView: View {

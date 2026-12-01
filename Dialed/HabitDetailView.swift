@@ -1,6 +1,6 @@
 import SwiftUI
 import SwiftData
-import DaymarkCore
+import DialedCore
 
 /// One habit in full: its percentage and chain, what today changes, the last four weeks
 /// day by day, and how the percentage has moved over twelve weeks.

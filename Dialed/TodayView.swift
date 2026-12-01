@@ -1,6 +1,6 @@
 import SwiftUI
 import SwiftData
-import DaymarkCore
+import DialedCore
 
 /// Where the user can go from Today.
 enum Route: Hashable {

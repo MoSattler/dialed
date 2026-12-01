@@ -1,6 +1,6 @@
 import SwiftUI
 import Charts
-import DaymarkCore
+import DialedCore
 
 /// One day in a week strip. The fill says where the 4-week average stood that day;
 /// a thin inner line says the habit was done.
