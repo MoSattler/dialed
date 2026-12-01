@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/MoSattler/dialed/compare/v0.7.0...v0.7.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Shorter words across the app, so the numbers and colours do the talking ([c39e91d](https://github.com/MoSattler/dialed/commit/c39e91da27335df1849144c165c8ac259b487614))
+
 ## [0.7.0](https://github.com/MoSattler/dialed/compare/v0.6.1...v0.7.0) (2026-12-01)
 
 
