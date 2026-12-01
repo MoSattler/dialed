@@ -1,13 +1,13 @@
 # Contributing to Dialed
 
-The code keeps the app's first name, Daymark: the Xcode project and scheme, the `DaymarkCore` package and the bundle ID `com.mosattler.Daymark`.
+The bundle ID is still `com.mosattler.Daymark`, from the app's first name. Changing it would make a new app on the App Store, and data on installed copies wouldn't carry over.
 
 ## Run it
 
-Open `Daymark.xcodeproj` in Xcode and run the `Daymark` scheme, or from the command line:
+Open `Dialed.xcodeproj` in Xcode and run the `Dialed` scheme, or from the command line:
 
 ```bash
-xcodebuild -project Daymark.xcodeproj -scheme Daymark -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build build
+xcodebuild -project Dialed.xcodeproj -scheme Dialed -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build build
 ```
 
 To see every colour and chain state without weeks of answers, launch with the `-sampleData` argument. It loads five example habits into a store that is not saved to disk:
@@ -19,15 +19,15 @@ xcrun simctl launch booted com.mosattler.Daymark -sampleData
 ## Test the scoring rules
 
 ```bash
-swift test --package-path DaymarkCore
+swift test --package-path DialedCore
 ```
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `DaymarkCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, chain, overall score, trend. Unit-tested. |
-| `Daymark/` | The SwiftUI app. Data is stored with SwiftData. |
+| `DialedCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, chain, overall score, trend. Unit-tested. |
+| `Dialed/` | The SwiftUI app. Data is stored with SwiftData. |
 | `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
 | `scripts/` | `make-icon.swift`, which draws the app icon. |
 | `design/` | The design canvas source and the rules the design assumes. |
@@ -45,7 +45,7 @@ xcrun simctl status_bar booted override --time 09:41 --dataNetwork wifi --wifiMo
 
 ## Rules decided while building
 
-These were open in the design and are now fixed in `DaymarkCore`:
+These were open in the design and are now fixed in `DialedCore`:
 
 - **A habit counts from its first answer, then spends 4 weeks dialing in.** Before the first answer it shows "New". In its first 4 weeks the percentage already counts all 4, so it grows as they pass, while the colour and the chain judge it on the days so far: on pace means done at least as many whole times as the target asks for in them, so three a week owes its first time on the third day. It joins the overall score once its first 4 weeks are complete. Until the first habit does, the overall score is the average of the habits dialing in, so it grows too, and says until which day it is dialing in. Its verdict comes from how they are doing on the days so far, averaged the same way, and is put in words someone new understands: Great start, Good start or Slow start. A habit dialing in is described the same way.
 - **Unanswered past days count as not done.** They stay grey in the week strip so they are easy to spot and fill in.

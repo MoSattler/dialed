@@ -1,7 +1,7 @@
 #if DEBUG
 import Foundation
 import SwiftData
-import DaymarkCore
+import DialedCore
 
 /// The four example habits from the design canvas, and one still in its first 4 weeks, in a store
 /// that is not saved to disk. Launch with `-sampleData` to see every colour and chain state without

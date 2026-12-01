@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 import SwiftData
-import DaymarkCore
+import DialedCore
 
 @Model
 final class Habit {

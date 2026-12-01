@@ -1,5 +1,5 @@
 import SwiftUI
-import DaymarkCore
+import DialedCore
 
 /// Everything the screens show about one habit today, worked out once from its answers.
 struct HabitSummary {

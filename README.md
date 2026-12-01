@@ -55,10 +55,10 @@ Dialed isn't on the App Store yet. Until it is, build it with Xcode 16 or newer 
 git clone https://github.com/MoSattler/dialed.git
 ```
 
-Open `Daymark.xcodeproj` (the code still uses the app's first name). Under Signing & Capabilities, pick your team and a bundle identifier of your own. Then run the **Daymark** scheme on your iPhone.
+Open `Dialed.xcodeproj`. Under Signing & Capabilities, pick your team and a bundle identifier of your own. Then run the **Dialed** scheme on your iPhone.
 
 ## Contributing
 
-Dialed is built with SwiftUI and SwiftData. The scoring rules live in the `DaymarkCore` Swift package, which has no UI, so their tests run without a simulator. Launch the app with `-sampleData` to see every colour and chain state without weeks of answers.
+Dialed is built with SwiftUI and SwiftData. The scoring rules live in the `DialedCore` Swift package, which has no UI, so their tests run without a simulator. Launch the app with `-sampleData` to see every colour and chain state without weeks of answers.
 
 How to build, test, take the screenshots and release: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -65,7 +65,7 @@
     "heading": {
       "kind": "title1",
       "maxW": 2270,
-      "text": "Daymark: aim for a pace, not a streak",
+      "text": "Dialed: aim for a pace, not a streak",
       "w": 240,
       "x": 0,
       "y": -300
@@ -80,5 +80,5 @@
     "Verdicts.dc.html"
   ],
   "pages": [],
-  "title": "Daymark app design"
+  "title": "Dialed app design"
 }
