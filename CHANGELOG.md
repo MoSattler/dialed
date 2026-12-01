@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/MoSattler/dialed/compare/v0.6.0...v0.6.1) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* release 0.6.1 ([83757ca](https://github.com/MoSattler/dialed/commit/83757cad76eccdeca7f47f863e2fe2c70882a7bf))
+
 ## [0.6.0](https://github.com/MoSattler/daymark/compare/v0.5.0...v0.6.0) (2026-11-30)
 
 
