@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/MoSattler/dialed/compare/v0.6.1...v0.7.0) (2026-12-01)
+
+
+### Features
+
+* In a habit's first 4 weeks, Today shows where its percentage is heading, and the Score page graphs the score day by day ([d48dac5](https://github.com/MoSattler/dialed/commit/d48dac58406b20191c5b3ad056c20dc1091d2c16))
+
 ## [0.6.1](https://github.com/MoSattler/dialed/compare/v0.6.0...v0.6.1) (2026-12-01)
 
 
