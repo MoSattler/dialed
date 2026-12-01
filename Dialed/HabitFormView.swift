@@ -76,7 +76,7 @@ struct HabitFormView: View {
             .alert("Notifications are off for Dialed", isPresented: $reminderDenied) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Allow notifications for Dialed in Settings to get the daily reminder.")
+                Text("Turn them on in Settings to get the reminder.")
             }
         }
         .tint(Theme.blue)
@@ -130,7 +130,7 @@ struct HabitFormView: View {
             .pickerStyle(.segmented)
             .onChange(of: period) { _, _ in count = min(count, maxCount) }
 
-            Text("That is \(Habit.fourWeekText(count: count, period: period)). Dialed checks your last 28 days, not calendar weeks.")
+            Text("That's \(Habit.fourWeekText(count: count, period: period)).")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
@@ -160,7 +160,7 @@ struct HabitFormView: View {
                 Text("Daily check-in reminder")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(reminderOn ? "Every day at \(Reminder.timeText), for all habits" : "Off")
+                Text(reminderOn ? "\(Reminder.timeText), all habits" : "Off")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }

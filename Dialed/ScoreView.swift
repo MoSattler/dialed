@@ -15,19 +15,21 @@ struct ScoreView: View {
         let histories = summaries.map(\.1.history)
         // Habits without answers are left out of the score.
         let standings = summaries.compactMap(\.1.standing)
+        let overall = scoring.overall(standings)
+        let dialingInUntil = overall == nil ? scoring.overallStartDay(histories) : nil
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("All habits, last 4 weeks")
+                Text(dialingInUntil.map { "Dialing in until \(Day.dayAndMonth($0))" } ?? "All habits, last 4 weeks")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
 
-                if let overall = scoring.overall(standings) {
+                if let overall {
                     hero(overall: overall, histories: histories)
-                } else if let dialingIn = scoring.dialingIn(standings), let start = scoring.overallStartDay(histories) {
+                } else if let dialingIn = scoring.dialingIn(standings), let start = dialingInUntil {
                     dialingInHero(dialingIn, until: start, histories: histories)
                 } else {
-                    Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts with your first answer.")
+                    Text(habits.isEmpty ? "No habits yet." : "No answers yet.")
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.muted)
                         .card()
@@ -35,11 +37,6 @@ struct ScoreView: View {
                 // From the first answer on, also while every habit is still dialing in.
                 if !standings.isEmpty {
                     breakdown(summaries)
-                    Text("Each habit counts up to 100%, so a strong one can't hide a weak one. A chain holds at \(Scoring.percent(scoring.rules.floor))% or more.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
                 }
             }
             .padding(.horizontal, 20)
@@ -86,10 +83,6 @@ struct ScoreView: View {
             }
             .font(.system(size: 11))
             .foregroundStyle(Theme.mutedOnDark)
-            Text("Each habit counts a full 4 weeks, so the score grows until \(Day.longDate(start)). Until then, it says how you're doing so far.")
-                .font(.system(size: 13))
-                .foregroundStyle(Theme.mutedOnDark)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
         .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
@@ -123,9 +116,9 @@ struct ScoreView: View {
     private func change(from first: Double, to now: Double) -> String {
         let before = Scoring.percent(first)
         let after = Scoring.percent(now)
-        if after > before { return "Up from \(before)%\ntwelve weeks ago" }
-        if after < before { return "Down from \(before)%\ntwelve weeks ago" }
-        return "Same as\ntwelve weeks ago"
+        if after > before { return "Up from \(before)%" }
+        if after < before { return "Down from \(before)%" }
+        return "No change"
     }
 
     private func breakdown(_ summaries: [(Habit, HabitSummary)]) -> some View {
@@ -176,21 +169,19 @@ struct ScoreView: View {
         }
     }
 
-    /// "5 a week. Over target, counts as 100%. 24-day chain."
+    /// "5 a week · counts as 100% · 24-day chain"
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
-        guard let ratio = summary.ratio else { return "\(habit.shortTargetText). No answers yet." }
-        if let building = summary.building, let tier = summary.tier {
-            return "\(habit.shortTargetText). Dialing in, week \(building.week) of 4: \(tier.soFarTitle.lowercased()). Joins the overall score on \(Day.dayAndMonth(building.joinsOverall)). \(summary.chainText)."
-        }
+        guard let ratio = summary.ratio else { return "\(habit.shortTargetText) · no answers yet" }
         let status: String
-        if Scoring.percent(ratio) > 100 {
-            status = "Over target, counts as 100%."
+        if let building = summary.building, let tier = summary.tier {
+            status = "\(tier.soFarTitle.lowercased()) · joins \(Day.dayAndMonth(building.joinsOverall))"
+        } else if Scoring.percent(ratio) > 100 {
+            status = "counts as 100%"
         } else if summary.tier == .onPace {
-            status = "On target."
+            status = "on target"
         } else {
-            let short = HabitSummary.tidy(max(summary.pace - Double(summary.done), 0))
-            status = "\(summary.done) done, \(short) short\(summary.tier == .okay ? ", still dialed in" : "")."
+            status = "\(HabitSummary.tidy(max(summary.pace - Double(summary.done), 0))) short"
         }
-        return "\(habit.shortTargetText). \(status) \(summary.chainText)."
+        return "\(habit.shortTargetText) · \(status) · \(summary.chainText.lowercased())"
     }
 }
