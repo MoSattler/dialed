@@ -276,6 +276,18 @@ public struct Scoring: Sendable {
         }
     }
 
+    /// While dialing in: the dialing-in score at the end of each day from the first answer to the day
+    /// the overall score starts, so 4 weeks in all. Today's value is the current one; later days are
+    /// nil. Empty before any answer.
+    public func dialingInTrend(_ histories: [HabitHistory], today: Int) -> [Double?] {
+        guard let first = histories.compactMap(\.startDay).min(), let start = overallStartDay(histories) else { return [] }
+        return (first...start).map { day in
+            guard day <= today else { return nil }
+            let standings = histories.compactMap { day == today ? currentStanding($0, today: today) : standing($0, endOf: day) }
+            return dialingIn(standings)?.score
+        }
+    }
+
     public static func percent(_ ratio: Double) -> Int {
         Int((ratio * 100).rounded())
     }

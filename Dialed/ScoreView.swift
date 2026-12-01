@@ -25,7 +25,7 @@ struct ScoreView: View {
                 if let overall = scoring.overall(standings) {
                     hero(overall: overall, histories: histories)
                 } else if let dialingIn = scoring.dialingIn(standings), let start = scoring.overallStartDay(histories) {
-                    dialingInHero(dialingIn, until: start)
+                    dialingInHero(dialingIn, until: start, histories: histories)
                 } else {
                     Text(habits.isEmpty ? "Add a habit to see your score." : "Your score starts with your first answer.")
                         .font(.system(size: 15))
@@ -73,10 +73,19 @@ struct ScoreView: View {
 
     /// Until a habit has finished its first 4 weeks: the habits dialing in, how they are doing so far,
     /// and until when.
-    private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int) -> some View {
+    private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int, histories: [HabitHistory]) -> some View {
         let verdict = scoring.verdict(dialingIn.soFar)
         return VStack(alignment: .leading, spacing: 12) {
             headline(score: dialingIn.score, verdict: verdict, word: verdict.soFarTitle, note: nil)
+            // Day by day across the 4 weeks, so the line fills in as they pass.
+            TrendChart(values: scoring.dialingInTrend(histories, today: today), unit: "days", line: .white, target: Theme.mutedOnDark, dot: verdict.colorOnDark, dotBorder: Theme.ink)
+            HStack {
+                Text(Day.dayAndMonth(start - scoring.rules.windowDays + 1))
+                Spacer()
+                Text(Day.dayAndMonth(start))
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(Theme.mutedOnDark)
             Text("Each habit counts a full 4 weeks, so the score grows until \(Day.longDate(start)). Until then, it says how you're doing so far.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.mutedOnDark)

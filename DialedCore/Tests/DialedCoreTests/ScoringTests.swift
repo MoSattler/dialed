@@ -306,4 +306,17 @@ final class ScoringTests: XCTestCase {
         XCTAssertNil(trend[10])
         XCTAssertNil(trend.first ?? nil)
     }
+
+    func testDialingInTrendRunsDailyFromTheFirstAnswerOverFourWeeks() throws {
+        // Started 5 days ago, done every day, today not answered yet.
+        let fresh = history(perWeek: 7, doneBackFromYesterday: Array(repeating: true, count: 5))
+        let trend = scoring.dialingInTrend([fresh], today: today)
+        XCTAssertEqual(trend.count, 28)
+        XCTAssertEqual(try XCTUnwrap(trend[0]), 1.0 / 28, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(trend[4]), 5.0 / 28, accuracy: 1e-9)
+        // Today, unanswered, matches the score shown.
+        XCTAssertEqual(try XCTUnwrap(trend[5]), scoring.dialingIn([scoring.currentStanding(fresh, today: today)!])!.score, accuracy: 1e-9)
+        XCTAssertNil(trend[6])
+        XCTAssertEqual(scoring.dialingInTrend([HabitHistory(count: 3, per: .week)], today: today), [])
+    }
 }
