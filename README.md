@@ -37,7 +37,7 @@ A streak breaks the day you miss. Dialed asks something else: are you keeping th
 - **One score for everything.** The gauge on Today averages all your habits. The Score page breaks it down by habit.
 - **A fair start.** A new habit spends its first 4 weeks dialing in. Until then it says Great start, Good start or Slow start, instead of judging you on a month you haven't had yet.
 - **One reminder.** If you want it, one notification at 21:00 reminds you to check in.
-- **Only on your iPhone.** No account, no ads, no tracking. Your habits are stored on your iPhone and go nowhere else.
+- **Yours alone.** No account, no ads, no tracking. Your habits are stored on your iPhone and, if you use iCloud, sync through your own iCloud account to your other devices.
 
 <p align="center">
 <img src="docs/screenshots/checkin.webp" width="31%" alt="Running opened on Today, with Erase, Yes and No for today">
@@ -55,7 +55,7 @@ Dialed isn't on the App Store yet. Until it is, build it with Xcode 16 or newer 
 git clone https://github.com/MoSattler/dialed.git
 ```
 
-Open `Dialed.xcodeproj`. Under Signing & Capabilities, pick your team and a bundle identifier of your own. Then run the **Dialed** scheme on your iPhone.
+Open `Dialed.xcodeproj`. Under Signing & Capabilities, pick your team, a bundle identifier of your own and, under iCloud, a container of your own. Then run the **Dialed** scheme on your iPhone.
 
 ## Contributing
 

@@ -13,7 +13,12 @@ struct DialedApp: App {
                 return
             }
             #endif
-            container = try ModelContainer(for: Habit.self, Entry.self)
+            // The same store as before sync, so answers already on the phone are kept and uploaded.
+            // Without an iCloud account it stays on the phone until one is signed in.
+            container = try ModelContainer(
+                for: Habit.self, Entry.self,
+                configurations: ModelConfiguration(cloudKitDatabase: .private("iCloud.com.mosattler.Daymark"))
+            )
         } catch {
             fatalError("Could not open the habit store: \(error)")
         }
