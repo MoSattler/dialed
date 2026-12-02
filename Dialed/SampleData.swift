@@ -10,7 +10,8 @@ enum SampleData {
     static func container() throws -> ModelContainer {
         let container = try ModelContainer(
             for: Habit.self, Entry.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            // Never synced, so the examples don't reach the user's iCloud.
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
         let today = Day.today

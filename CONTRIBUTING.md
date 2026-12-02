@@ -52,6 +52,7 @@ These were open in the design and are now fixed in `DialedCore`:
 - **The week strip is the last seven days**, today on the right, not Monday to Sunday.
 - **Monthly targets** are converted with an average month of 30.44 days.
 - **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
+- **Habits and answers sync through iCloud**, in the user's private CloudKit database. CloudKit can't keep one answer per habit and day unique, so if two devices answer the same day before syncing, the answer given last counts, and the next answer for that day removes the other. The reminder and the welcome screen stay per device.
 
 ## Release
 
@@ -69,7 +70,7 @@ To switch it on, once. The distribution certificate and the App Store Connect ke
 
 1. In App Store Connect › Apps, add an iOS app named `Dialed: Lasting Change` with the bundle ID `com.mosattler.Daymark`. Plain Dialed is taken on the App Store; the home screen still shows Dialed.
 2. Use the Apple Distribution certificate from Cabs, or in Xcode › Settings › Accounts › Manage Certificates add one, then Control-click it and export it as `Distribution.p12` with a password.
-3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/profiles/list), add an App Store Connect profile for `com.mosattler.Daymark` with that certificate, name it `Daymark App Store` and download it.
+3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list), turn on iCloud (with CloudKit, and the container `iCloud.com.mosattler.Daymark`) and Push Notifications for the identifier `com.mosattler.Daymark`. Then add an App Store Connect profile for it with that certificate, name it `Daymark App Store` and download it. The Release configuration signs with this profile while archiving, so the app keeps its iCloud entitlements. A profile made before iCloud was turned on has to be made again.
 4. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.
 5. In TestFlight, make Me an internal group with automatic distribution on.
 6. In the repository's Settings › Environments, create an environment named `app-store`, and limit its deployment branches to `main`. Then add its secrets from the folder with the downloaded files:
@@ -105,3 +106,12 @@ To switch it on, once. The distribution certificate and the App Store Connect ke
    ```bash
    gh variable set TESTFLIGHT --body true --repo MoSattler/dialed
    ```
+
+### iCloud schema
+
+Builds run from Xcode sync with CloudKit's development environment, and TestFlight and App Store builds with production. Production only gets the record types a development build created, after they are deployed. Otherwise sync quietly does nothing in TestFlight. So after any change to `Habit` or `Entry`, and once before the first release with sync:
+
+1. Run a Debug build on an iPhone signed in to iCloud and answer a habit, so the development schema has every field.
+2. In the [CloudKit Console](https://icloud.developer.apple.com), open `iCloud.com.mosattler.Daymark` › Schema and choose Deploy Schema Changes to production.
+
+Production only accepts additions, so never rename or remove a stored property of `Habit` or `Entry`. Add a new one instead.
