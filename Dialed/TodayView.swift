@@ -2,10 +2,38 @@ import SwiftUI
 import SwiftData
 import DialedCore
 
-/// Where the user can go from Today.
+/// Where the user can go from Today and Score.
 enum Route: Hashable {
-    case score
     case habit(PersistentIdentifier)
+}
+
+extension View {
+    /// Opens a habit's screen from a `Route.habit` link.
+    func habitDestination(today: Int) -> some View {
+        navigationDestination(for: Route.self) { route in
+            switch route {
+            case .habit(let id):
+                HabitDestination(id: id, today: today)
+            }
+        }
+    }
+}
+
+/// A habit's screen, which goes back by itself once the habit is deleted instead of staying empty.
+private struct HabitDestination: View {
+    let id: PersistentIdentifier
+    let today: Int
+
+    @Query private var habits: [Habit]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        if let habit = habits.first(where: { $0.persistentModelID == id }) {
+            HabitDetailView(habit: habit, today: today)
+        } else {
+            Color.clear.onAppear { dismiss() }
+        }
+    }
 }
 
 /// The home screen: overall score, then one card per habit with the last seven days.
@@ -15,17 +43,18 @@ enum Route: Hashable {
 /// day was picked first. A day opened from the week header moves through its empty habits.
 struct TodayView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
 
+    /// The current day, moved on by the tab bar when the date changes.
+    let today: Int
     /// Set by the welcome screen to open the new-habit form straight away.
     @Binding var startWithNewHabit: Bool
+    /// Switches to the Score tab.
+    let openScore: () -> Void
 
-    @State private var today = Day.today
     /// The open habit and the day being answered. Nil when nothing is open.
     @State private var selection: Selection?
     @State private var showingNewHabit = false
-    @State private var path: [Route] = []
     /// Whether the list is scrolled to its top. A downward swipe only closes the open habit there,
     /// so scrolling back up a long list does not close it by accident.
     @State private var isAtTop = true
@@ -62,7 +91,7 @@ struct TodayView: View {
     private var days: [Int] { Array((today - 6)...today) }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
                     header
@@ -78,7 +107,6 @@ struct TodayView: View {
                                 }
                             }
                         }
-                        Legend().padding(.top, 4)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -98,31 +126,22 @@ struct TodayView: View {
                 withAnimation { toast = nil }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                case .score:
-                    ScoreView(today: today)
-                case .habit(let id):
-                    if let habit = habits.first(where: { $0.persistentModelID == id }) {
-                        HabitDetailView(habit: habit, today: today)
-                    }
-                }
-            }
+            .habitDestination(today: today)
         }
-        .tint(Theme.blue)
         .sensoryFeedback(.selection, trigger: yesCount)
         .sheet(isPresented: $showingNewHabit) {
             HabitFormView(habit: nil)
         }
         .onAppear {
-            refreshToday()
             if startWithNewHabit {
                 startWithNewHabit = false
                 showingNewHabit = true
             }
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { refreshToday() }
+        // On a new day the week moves on and the open habit closes. Nothing opens by itself, on
+        // launch or on a new day, as in Way of Life.
+        .onChange(of: today) { _, _ in
+            selection = nil
         }
         .onChange(of: habits.count) { _, _ in
             leaveDeletedHabits()
@@ -180,12 +199,12 @@ struct TodayView: View {
         }
     }
 
-    /// The dark card that opens the Score screen: the gauge, a caption, the percentage and its verdict.
+    /// The dark card that opens the Score tab: the gauge, a caption, the percentage and its verdict.
     /// While dialing in, the verdict and the gauge go by how the habits are doing so far.
     private func scoreLink(caption: String, score: Double, verdictOn value: Double, soFar: Bool = false) -> some View {
         let verdict = scoring.verdict(value)
         let word = soFar ? verdict.soFarTitle : verdict.title
-        return NavigationLink(value: Route.score) {
+        return Button(action: openScore) {
             HStack(spacing: 14) {
                 ScoreGauge(overall: value)
                 VStack(alignment: .leading, spacing: 0) {
@@ -369,26 +388,11 @@ struct TodayView: View {
         withAnimation(.snappy) { selection = new }
     }
 
-    /// After a habit is deleted from its own screen, go back instead of showing an empty page,
-    /// and drop a selection that pointed at it.
+    /// After a habit is deleted, drop a selection that pointed at it.
     private func leaveDeletedHabits() {
-        let ids = Set(habits.map(\.persistentModelID))
-        path.removeAll { route in
-            if case .habit(let id) = route { return !ids.contains(id) }
-            return false
-        }
-        if let current = selection, !ids.contains(current.habitID) {
+        if let current = selection, !habits.contains(where: { $0.persistentModelID == current.habitID }) {
             selection = nil
         }
-    }
-
-    /// When the date has changed since the app was last looked at, move the week on and close the
-    /// open habit. Nothing opens by itself, on launch or on a new day, as in Way of Life.
-    private func refreshToday() {
-        let now = Day.today
-        guard now != today else { return }
-        today = now
-        selection = nil
     }
 }
 

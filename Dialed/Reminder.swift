@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import UserNotifications
 
 /// One daily notification that asks for the check-in. It covers all habits, not one each.
@@ -44,5 +44,45 @@ enum Reminder {
         }
         UserDefaults.standard.set(true, forKey: defaultsKey)
         return true
+    }
+}
+
+/// The on/off switch for the daily reminder, as a card. Asks for permission when switched on,
+/// and says how to allow notifications if they are off.
+struct ReminderToggle: View {
+    @State private var isOn = Reminder.isOn
+    @State private var denied = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Daily check-in reminder")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Text(isOn ? "\(Reminder.timeText), all habits" : "Off")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+        .tint(Theme.blue)
+        .card(padding: 14)
+        .onChange(of: isOn) { _, on in
+            Task {
+                let granted = await Reminder.set(on)
+                if on && !granted {
+                    isOn = false
+                    denied = true
+                }
+            }
+        }
+        .alert("Notifications are off for Dialed", isPresented: $denied) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("Allow them in the Settings app to get the reminder.")
+        }
     }
 }
