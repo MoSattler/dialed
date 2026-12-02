@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/MoSattler/dialed/compare/v0.8.0...v0.9.0) (2026-12-02)
+
+
+### Features
+
+* your habits sync through iCloud to your other iPhones ([#19](https://github.com/MoSattler/dialed/issues/19)) ([0f94f75](https://github.com/MoSattler/dialed/commit/0f94f75da651989391e6d75014f4bf9587375b37))
+
 ## [0.8.0](https://github.com/MoSattler/dialed/compare/v0.7.1...v0.8.0) (2026-12-02)
 
 
