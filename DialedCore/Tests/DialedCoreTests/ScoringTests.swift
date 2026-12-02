@@ -270,6 +270,15 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(scoring.currentStanding(fromYesterday, today: today)!.ratioSoFar, 1)
     }
 
+    func testWhileBuildingALeadIsMeasuredAgainstTheExactShareOwed() {
+        // 5 a week, done both days since the first answer: 1 whole time owed, but 2 done against
+        // 10/7 is a pace of 140%, not 200%.
+        let habit = HabitHistory(count: 5, per: .week, doneDays: [today - 2, today - 1])
+        let standing = scoring.currentStanding(habit, today: today)!
+        XCTAssertEqual(standing.ratioSoFar, 1.4, accuracy: 1e-9)
+        XCTAssertEqual(standing.tier, .onPace)
+    }
+
     func testTheOverallScoreStartsWhenTheFirstHabitHasFourWeeks() {
         let early = HabitHistory(count: 3, per: .week, answeredDays: [95])
         let late = HabitHistory(count: 3, per: .week, answeredDays: [98])

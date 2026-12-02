@@ -132,9 +132,11 @@ public struct Scoring: Sendable {
         }
         // Building: on pace means done at least as many whole times as the target asks for since the
         // first answer. Three a week owes its first time on the third day, so a rest before that is
-        // no setback.
-        let owed = (history.ratePerDay * Double(lastDay - startDay + 1) + epsilon).rounded(.down)
-        let ratioSoFar = owed > 0 ? Double(done) / owed : 1
+        // no setback. Ahead of that, the exact share owed is the fair measure: rounding down only
+        // forgives a time not yet due, it never inflates a lead.
+        let exactOwed = history.ratePerDay * Double(lastDay - startDay + 1)
+        let owed = (exactOwed + epsilon).rounded(.down)
+        let ratioSoFar = Double(done) > owed ? Double(done) / exactOwed : owed > 0 ? Double(done) / owed : 1
         return Standing(ratio: ratio, ratioSoFar: ratioSoFar, tier: tier(ratioSoFar), isBuilding: true)
     }
 
