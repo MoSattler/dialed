@@ -100,7 +100,7 @@ private struct SyncToggle: View {
     }
 
     private var detail: String {
-        guard sync else { return "Off. Your habits stay on this iPhone." }
-        return hasAccount ? "Your habits, on every iPhone with your Apple Account" : "Sign in to iCloud on this iPhone to sync"
+        guard sync else { return "Off" }
+        return hasAccount ? "On" : "Not signed in to iCloud"
     }
 }
