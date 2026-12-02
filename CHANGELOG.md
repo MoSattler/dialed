@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/MoSattler/dialed/compare/v0.9.0...v0.10.0) (2026-12-02)
+
+
+### Features
+
+* iCloud sync is off until you turn it on in Settings ([#21](https://github.com/MoSattler/dialed/issues/21)) ([a8d2028](https://github.com/MoSattler/dialed/commit/a8d2028db3face4fe8a043240f7ba2948e8789ab))
+
+
+### Bug Fixes
+
+* a habit ahead of pace no longer shows an inflated projection ([#22](https://github.com/MoSattler/dialed/issues/22)) ([d784ddc](https://github.com/MoSattler/dialed/commit/d784ddcd40b7408271ac35949f05a11884f27dcc))
+
 ## [0.9.0](https://github.com/MoSattler/dialed/compare/v0.8.0...v0.9.0) (2026-12-02)
 
 
