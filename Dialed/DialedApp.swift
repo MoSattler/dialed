@@ -1,24 +1,28 @@
 import SwiftUI
 import SwiftData
+import OSLog
 
 @main
 struct DialedApp: App {
-    private let container: ModelContainer
+    @AppStorage(Store.syncKey) private var sync = false
+    @State private var container: ModelContainer
+    /// Launched with `-sampleData`: the examples, which the sync switch leaves alone.
+    private let showsSampleData: Bool
 
     init() {
+        #if DEBUG
+        showsSampleData = ProcessInfo.processInfo.arguments.contains("-sampleData")
+        #else
+        showsSampleData = false
+        #endif
         do {
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-sampleData") {
-                container = try SampleData.container()
+            if showsSampleData {
+                _container = State(initialValue: try SampleData.container())
                 return
             }
             #endif
-            // The same store as before sync, so answers already on the phone are kept and uploaded.
-            // Without an iCloud account it stays on the phone until one is signed in.
-            container = try ModelContainer(
-                for: Habit.self, Entry.self,
-                configurations: ModelConfiguration(cloudKitDatabase: .private("iCloud.com.mosattler.Daymark"))
-            )
+            _container = State(initialValue: try Store.container(sync: UserDefaults.standard.bool(forKey: Store.syncKey)))
         } catch {
             fatalError("Could not open the habit store: \(error)")
         }
@@ -27,10 +31,25 @@ struct DialedApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // Built again on the new container when sync is switched, so no screen keeps habits
+                // from the old one.
+                .id(ObjectIdentifier(container))
+                .modelContainer(container)
                 // The design has no dark variant yet.
                 .preferredColorScheme(.light)
+                .onChange(of: sync) { _, on in switchSync(on) }
         }
-        .modelContainer(container)
+    }
+
+    /// Reopens the store with or without iCloud. If that fails, the switch goes back.
+    private func switchSync(_ on: Bool) {
+        guard !showsSampleData else { return }
+        do {
+            container = try Store.container(sync: on)
+        } catch {
+            Logger(subsystem: "com.mosattler.Daymark", category: "store").error("Could not switch iCloud sync: \(error)")
+            sync = !on
+        }
     }
 }
 
@@ -61,9 +80,10 @@ struct MainView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var today = Day.today
-    @State private var tab = AppTab.today
+    /// Kept for the scene, so the tab stays when the screens are built again after switching sync.
+    @SceneStorage("tab") private var tab = AppTab.today
 
-    enum AppTab: Hashable {
+    enum AppTab: String {
         case today, score, settings
     }
 
