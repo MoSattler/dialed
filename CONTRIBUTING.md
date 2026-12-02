@@ -32,6 +32,7 @@ swift test --package-path DialedCore
 | `scripts/` | `make-icon.swift`, which draws the app icon. |
 | `design/` | The design canvas source and the rules the design assumes. |
 | `docs/` | The README's icon and screenshots. |
+| `fastlane/metadata/` | The App Store text, URLs and App Review notes, as App Store Connect shows them. The notes answer App Review's six questions up front, which held Cabs' first version until they were answered. |
 
 ## README screenshots
 

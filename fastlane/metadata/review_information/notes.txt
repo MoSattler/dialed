@@ -1,0 +1,17 @@
+1. Screen recording
+Attached. Recorded on an iPhone running the latest iOS, starting with launching the app from the Home Screen. It shows the welcome screen, adding a habit with its pace, answering Yes and No on Today, filling in an earlier day from the week strip, a habit's own page, the Score tab, and Settings with the daily reminder and iCloud sync. Dialed has no account registration, account deletion, user-generated content shared with others, or paid content, so none of these appear.
+
+2. Purpose and audience
+Dialed is a habit tracker for people who want to keep up habits a few times a week or every day, such as running, reading or strength training. Instead of a streak that breaks on the first missed day, each habit has a pace, like 5 times a week, and Dialed checks the last 4 weeks against it. Each habit and an overall score show as locked in, dialed in or drifting.
+
+3. Setup
+No sign-in or account is needed. On the welcome screen, tap Start with one habit, enter a name and how often (for example 5 times per week), and save. On Today, tap the habit and answer Yes or No for today. Tap an earlier date in the week strip to answer past days. A new habit is "dialing in" for its first 4 weeks, so the score card says Great start, Good start or Slow start until then. The Score tab shows the overall score, and Settings has the daily reminder, iCloud sync and links to the website, support and privacy policy.
+
+4. External services
+None of our own. Dialed has no server, analytics, ads, payments, AI services or third-party code. If the user turns on iCloud sync in Settings (off by default), habits and answers are stored in the user's private iCloud database through Apple's CloudKit. The daily reminder is a local notification scheduled on the device.
+
+5. Regions
+Dialed works the same in every region. It has no content of its own beyond the habits the user enters.
+
+6. Regulated industries and third-party material
+Not applicable. Dialed is not a medical or health app and gives no health advice; habits are whatever the user names. It contains no third-party content.
