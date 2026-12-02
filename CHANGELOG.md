@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/MoSattler/dialed/compare/v0.10.0...v1.0.0) (2026-12-02)
+
+
+### Documentation
+
+* App Store text and App Review notes for Dialed 1.0 ([#24](https://github.com/MoSattler/dialed/issues/24)) ([c6a8bc2](https://github.com/MoSattler/dialed/commit/c6a8bc2a1dbd55d83e766a275fd13eedc807dd4c))
+
 ## [0.10.0](https://github.com/MoSattler/dialed/compare/v0.9.0...v0.10.0) (2026-12-02)
 
 
