@@ -16,8 +16,6 @@ struct HabitFormView: View {
     @State private var name: String
     @State private var count: Int
     @State private var period: TargetPeriod
-    @State private var reminderOn = Reminder.isOn
-    @State private var reminderDenied = false
     @State private var confirmingDelete = false
     @FocusState private var nameFocused: Bool
 
@@ -37,7 +35,7 @@ struct HabitFormView: View {
                 VStack(spacing: 14) {
                     nameCard
                     frequencyCard
-                    reminderCard
+                    ReminderToggle()
                     if habit != nil {
                         Button("Delete habit", role: .destructive) { confirmingDelete = true }
                             .font(.system(size: 16, weight: .semibold))
@@ -72,11 +70,6 @@ struct HabitFormView: View {
                 Button("Delete habit", role: .destructive, action: delete)
             } message: {
                 Text("This cannot be undone.")
-            }
-            .alert("Notifications are off for Dialed", isPresented: $reminderDenied) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Turn them on in Settings to get the reminder.")
             }
         }
         .tint(Theme.blue)
@@ -152,30 +145,6 @@ struct HabitFormView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-    }
-
-    private var reminderCard: some View {
-        Toggle(isOn: $reminderOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Daily check-in reminder")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                Text(reminderOn ? "\(Reminder.timeText), all habits" : "Off")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.muted)
-            }
-        }
-        .tint(Theme.blue)
-        .card(padding: 14)
-        .onChange(of: reminderOn) { _, isOn in
-            Task {
-                let granted = await Reminder.set(isOn)
-                if isOn && !granted {
-                    reminderOn = false
-                    reminderDenied = true
-                }
-            }
-        }
     }
 
     private func save() {
