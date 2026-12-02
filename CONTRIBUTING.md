@@ -52,7 +52,7 @@ These were open in the design and are now fixed in `DialedCore`:
 - **The week strip is the last seven days**, today on the right, not Monday to Sunday.
 - **Monthly targets** are converted with an average month of 30.44 days.
 - **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
-- **Habits and answers sync through iCloud**, in the user's private CloudKit database. CloudKit can't keep one answer per habit and day unique, so if two devices answer the same day before syncing, the answer given last counts, and the next answer for that day removes the other. The reminder and the welcome screen stay per device.
+- **Habits and answers can sync through iCloud**, in the user's private CloudKit database. Sync is off until turned on in Settings, per device. Switching opens the same store with or without CloudKit, so nothing on the phone is lost, and turning it off leaves the copy in iCloud. CloudKit can't keep one answer per habit and day unique, so if two devices answer the same day before syncing, the answer given last counts, and the next answer for that day removes the other. The reminder and the welcome screen stay per device.
 
 ## Release
 
@@ -111,7 +111,7 @@ To switch it on, once. The distribution certificate and the App Store Connect ke
 
 Builds run from Xcode sync with CloudKit's development environment, and TestFlight and App Store builds with production. Production only gets the record types a development build created, after they are deployed. Otherwise sync quietly does nothing in TestFlight. So after any change to `Habit` or `Entry`, and once before the first release with sync:
 
-1. Run a Debug build on an iPhone signed in to iCloud and answer a habit, so the development schema has every field.
+1. Run a Debug build on an iPhone signed in to iCloud, turn on iCloud sync in Settings and answer a habit, so the development schema has every field.
 2. In the [CloudKit Console](https://icloud.developer.apple.com), open `iCloud.com.mosattler.Daymark` › Schema and choose Deploy Schema Changes to production.
 
 Production only accepts additions, so never rename or remove a stored property of `Habit` or `Entry`. Add a new one instead.
