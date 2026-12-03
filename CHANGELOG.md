@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/MoSattler/dialed/compare/v1.0.0...v1.1.0) (2026-12-03)
+
+
+### Features
+
+* answering Yes plays a short chime and gives a firmer tap ([#27](https://github.com/MoSattler/dialed/issues/27)) ([3d99c00](https://github.com/MoSattler/dialed/commit/3d99c00d0736cb6cf465554caec0626ca9344c06))
+
 ## [1.0.0](https://github.com/MoSattler/dialed/compare/v0.10.0...v1.0.0) (2026-12-02)
 
 
