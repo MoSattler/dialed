@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/MoSattler/dialed/compare/v1.1.0...v1.1.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* answering Yes plays two warm marimba notes instead of a shrill chime ([490b550](https://github.com/MoSattler/dialed/commit/490b550f470173c181a604f0c200f49a27fc946b))
+
 ## [1.1.0](https://github.com/MoSattler/dialed/compare/v1.0.0...v1.1.0) (2026-12-03)
 
 
