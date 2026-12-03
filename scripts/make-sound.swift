@@ -1,5 +1,5 @@
-// Writes the sound a Yes answer makes: a soft tick, like a dial settling into place, then two bell notes a fifth
-// apart, quiet and short. 44.1 kHz, 16-bit mono WAV.
+// Writes the sound a Yes answer makes: two warm marimba notes a major third apart (C5, then E5), quick and round.
+// 44.1 kHz, 16-bit mono WAV.
 //   swift scripts/make-sound.swift Dialed/Yes.wav
 import Foundation
 
@@ -7,35 +7,28 @@ let rate = 44_100.0
 let length = 0.42
 var samples = [Double](repeating: 0, count: Int(rate * length))
 
-/// Adds a bell-like note: a sine with a quieter octave, a 4 ms attack and an exponential decay.
-func note(_ frequency: Double, at start: Double, decay: Double, gain: Double) {
+/// Adds a marimba-like note: the fundamental with a quick-fading 4th and 10th partial, as a struck wooden bar
+/// has, and a 3 ms attack so it doesn't click.
+func note(_ frequency: Double, at start: Double) {
+    let partials: [(ratio: Double, gain: Double, decay: Double)] = [(1, 1, 0.16), (4, 0.12, 0.03), (10, 0.03, 0.01)]
     let first = Int(start * rate)
     for i in first..<samples.count {
         let t = Double(i - first) / rate
-        let envelope = min(1, t / 0.004) * exp(-t / decay)
-        let tone = sin(2 * .pi * frequency * t) + 0.25 * sin(2 * .pi * 2 * frequency * t)
-        samples[i] += gain * envelope * tone
+        let attack = min(1, t / 0.003)
+        for partial in partials {
+            samples[i] += attack * partial.gain * exp(-t / partial.decay) * sin(2 * .pi * frequency * partial.ratio * t)
+        }
     }
 }
 
-/// Adds the tick: a 3 ms burst of a high sine, gone before the notes ring.
-func tick(at start: Double) {
-    let first = Int(start * rate)
-    for i in first..<min(samples.count, first + Int(0.003 * rate)) {
-        let t = Double(i - first) / rate
-        samples[i] += 0.35 * exp(-t / 0.0008) * sin(2 * .pi * 4_000 * t)
-    }
-}
+note(523.25, at: 0)      // C5
+note(659.25, at: 0.085)  // E5
 
-tick(at: 0)
-note(1_318.51, at: 0.004, decay: 0.07, gain: 0.30)  // E6
-note(1_975.53, at: 0.070, decay: 0.11, gain: 0.26)  // B6
-
-// Fade the last 20 ms so the file ends in silence, then write 16-bit PCM.
-let fade = Int(0.02 * rate)
+// Fade the last 15 ms so the file ends in silence, then write 16-bit PCM.
+let fade = Int(0.015 * rate)
 for i in 0..<fade { samples[samples.count - 1 - i] *= Double(i) / Double(fade) }
 let peak = samples.map(abs).max() ?? 1
-let pcm = samples.map { Int16(($0 / peak * 0.7 * Double(Int16.max)).rounded()) }
+let pcm = samples.map { Int16(($0 / peak * 0.6 * Double(Int16.max)).rounded()) }
 
 var data = Data()
 func append<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
