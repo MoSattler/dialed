@@ -199,18 +199,13 @@
 			.button:hover {
 				border-color: var(--muted);
 			}
-			/* The App Store button before Dialed has an App Store page: the accent, but not a link yet. */
-			.button.soon,
-			.button.soon:hover {
-				border: 1px dashed var(--blue);
-				background: rgb(31 79 209 / 0.06);
-				color: var(--blue);
-				cursor: default;
+			/* Apple's App Store badge, unmodified, as tall as the buttons beside it. */
+			.badge {
+				display: inline-flex;
 			}
-			.button.soon small {
-				color: var(--muted);
-				font-size: 0.8125rem;
-				font-weight: 500;
+			.badge img {
+				height: 50px;
+				width: auto;
 			}
 			.tags {
 				margin-top: 20px;
@@ -432,9 +427,9 @@
 					<h1>Judge your pace, not your streak.</h1>
 					<p class="lede">An iPhone app for the habits you want to keep up, a few times a week or every day. Dialed looks at your last 4 weeks, so a day off while you're on pace costs you nothing.</p>
 					<div class="actions">
-						<!-- Once Dialed is on the App Store (or up for pre-order), this becomes Apple's official black badge,
-						     unmodified, from toolbox.marketingtools.apple.com, linking to Dialed's App Store page. -->
-						<span class="button soon">App Store <small>coming soon</small></span>
+						<!-- Apple's official black badge, unmodified, from toolbox.marketingtools.apple.com. The link has no
+						     country, so the App Store opens Dialed in each visitor's own store. -->
+						<a class="badge" href="https://apps.apple.com/app/id6841075006"><img src="app-store-badge.svg" width="150" height="50" alt="Download on the App Store" /></a>
 						<a class="button" href="https://github.com/MoSattler/dialed">View on GitHub</a>
 					</div>
 					<p class="tags">iPhone · iOS 18 or newer · Early days</p>
