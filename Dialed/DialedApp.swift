@@ -10,6 +10,7 @@ struct DialedApp: App {
     private let showsSampleData: Bool
 
     init() {
+        YesSound.prepare()
         #if DEBUG
         showsSampleData = ProcessInfo.processInfo.arguments.contains("-sampleData")
         #else
