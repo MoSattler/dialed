@@ -108,6 +108,27 @@ To switch it on, once. The distribution certificate and the App Store Connect ke
    gh variable set TESTFLIGHT --body true --repo MoSattler/dialed
    ```
 
+### App Store
+
+Releases go to TestFlight on their own, but not to the App Store: each one would wait days in App Review, and a version a day is noise for people who use Dialed. When a TestFlight build should go out, start Actions › [Submit to App Store](.github/workflows/submit.yml) › Run workflow on `main`. Leave the version empty to send the newest one on TestFlight, or give one like `1.2.0`.
+
+[`scripts/submit-for-review.swift`](scripts/submit-for-review.swift) then makes that version the App Store version with its newest processed build, sets What's New to the Features and Bug Fixes lines of every release since the version on the App Store, and submits it, to be released as soon as Apple approves it. It refuses a version that isn't newer than the one on the App Store. To see the What's New it would write, run `swift scripts/submit-for-review.swift --whats-new 1.0.0 1.2.0`. The store text and screenshots stay as they are; change them in App Store Connect, and keep `fastlane/metadata` in step.
+
+Submitting takes a key with the App Manager role, more than the release key's Developer role. It can also change the listing and prices, so it only lives in the `app-store` environment, which only `main` can use. Setup, once:
+
+1. In App Store Connect › Users and Access › Integrations › App Store Connect API, generate a team key named `Dialed submit` with the App Manager role and download it.
+2. Add it to the environment, then delete the downloaded file:
+
+   ```bash
+   gh secret set ASC_SUBMIT_KEY --env app-store --repo MoSattler/dialed < AuthKey_KEYID.p8
+   ```
+
+   ```bash
+   gh secret set ASC_SUBMIT_KEY_ID --env app-store --repo MoSattler/dialed
+   ```
+
+   The issuer ID is the same as the release key's, already in `ASC_ISSUER_ID`.
+
 ### iCloud schema
 
 Builds run from Xcode sync with CloudKit's development environment, and TestFlight and App Store builds with production. Production only gets the record types a development build created, after they are deployed. Otherwise sync quietly does nothing in TestFlight. So after any change to `Habit` or `Entry`, and once before the first release with sync:

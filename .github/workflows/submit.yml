@@ -1,0 +1,43 @@
+# Submits a TestFlight build of Dialed for App Review (CONTRIBUTING.md › App Store). Every release goes to
+# TestFlight on its own; this runs only when started by hand in Actions › Submit to App Store, so you decide
+# which release goes to the App Store and when. scripts/submit-for-review.swift does the work.
+name: Submit to App Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to submit, like 1.2.0. Leave empty for the newest one on TestFlight."
+        required: false
+        type: string
+
+permissions: {}
+
+# Two runs at once would race for the same App Store version and review submission.
+concurrency:
+  group: submit-to-app-store
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: xcode-27
+    # The App Manager key lives in this environment, which only main can use.
+    environment: app-store
+    permissions:
+      contents: read
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The version comes in through the environment, never pasted into the script, so input can't run as code.
+      - name: Submit for review
+        env:
+          ASC_SUBMIT_KEY: ${{ secrets.ASC_SUBMIT_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_SUBMIT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          (umask 077 && printf '%s\n' "$ASC_SUBMIT_KEY" > "$RUNNER_TEMP/AuthKey.p8")
+          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" swift scripts/submit-for-review.swift
