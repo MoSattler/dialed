@@ -170,42 +170,43 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(yes.ratio, 1.0 / 20, accuracy: 1e-9)
         XCTAssertEqual(yes.tier, .onPace)
         XCTAssertEqual(scoring.chain(habit, today: today, ifDone: true), 1)
-        // Five a week owes nothing on its first day, so a rest keeps it on pace.
+        // A No on the first day is a week on pace and one day behind: 7 of 8, just below the floor,
+        // whatever the target.
         let no = scoring.standing(habit, today: today, ifDone: false)
         XCTAssertEqual(no.ratio, 0)
-        XCTAssertEqual(no.tier, .onPace)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 1)
+        XCTAssertEqual(no.ratioSoFar, 7.0 / 8, accuracy: 1e-9)
+        XCTAssertEqual(no.tier, .below)
+        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 0)
     }
 
     func testWhileBuildingThePercentageCountsAllFourWeeks() {
-        // 3 a week since 10 days ago, done 4 times, today still open: on pace, but 4 of the 11.6 that
-        // the last 27 days ask for.
+        // 3 a week since 10 days ago, done 4 times, today still open: dialed in at 7 of 7.3 with the
+        // week's cushion, but 4 of the 11.6 that the last 27 days ask for.
         let habit = HabitHistory(count: 3, per: .week, doneDays: [90, 92, 95, 97], answeredDays: Set(90..<100))
         let standing = scoring.currentStanding(habit, today: today)!
         XCTAssertTrue(standing.isBuilding)
         XCTAssertEqual(standing.ratio, 4 / (3.0 / 7 * 27), accuracy: 1e-9)
-        XCTAssertEqual(standing.tier, .onPace)
+        XCTAssertEqual(standing.tier, .okay)
         XCTAssertEqual(scoring.chain(habit, today: today), 10)
     }
 
-    func testWhileBuildingOnPaceMeansTheWholeTimesOwedSoFar() {
-        // 3 a week owes its first time on the third day: a No yesterday as the first answer is still
-        // on pace, a No three days ago with nothing done since is behind.
+    func testWhileBuildingEveryDayOwesItsExactShare() {
+        // Nothing is rounded: even 3 a week owes 3/7 of a time each day, so a rest from the first day
+        // already falls below the floor, cushioned by the week counted on pace before it.
         let fromYesterday = HabitHistory(count: 3, per: .week, answeredDays: [today - 1])
-        XCTAssertEqual(scoring.currentStanding(fromYesterday, today: today)?.tier, .onPace)
+        XCTAssertEqual(scoring.currentStanding(fromYesterday, today: today)?.tier, .below)
         let fromThreeDaysAgo = HabitHistory(count: 3, per: .week, answeredDays: [today - 3])
-        XCTAssertEqual(scoring.currentStanding(fromThreeDaysAgo, today: today)?.tier, .below)
+        XCTAssertEqual(scoring.currentStanding(fromThreeDaysAgo, today: today)!.ratioSoFar, 3 / (3 + 9.0 / 7), accuracy: 1e-9)
         XCTAssertEqual(current(fromThreeDaysAgo), 0)
-        // Its first day was still on pace, so that day is drawn as such.
-        XCTAssertEqual(scoring.dayState(fromThreeDaysAgo, day: today - 3).tier, .onPace)
-        // Every day owes one on the first day.
-        let daily = HabitHistory(count: 7, per: .week, answeredDays: [today - 1])
-        XCTAssertEqual(scoring.currentStanding(daily, today: today)?.tier, .below)
+        XCTAssertEqual(scoring.dayState(fromThreeDaysAgo, day: today - 3).tier, .below)
+        // Done on the first day is ahead of pace.
+        let doneFirst = HabitHistory(count: 3, per: .week, doneDays: [today - 1])
+        XCTAssertEqual(scoring.currentStanding(doneFirst, today: today)?.tier, .onPace)
     }
 
     func testAThreeTimesAWeekRhythmKeepsItsChainFromTheStart() {
-        // Done on days 1, 4 and 6 of each week. Judged on the exact share instead of whole times, the
-        // two rests after day 1 would already fall behind and break the chain.
+        // Done on days 1, 4 and 6 of each week. With the week's cushion, the two rests after day 1
+        // stay above the floor (4 of 4.3 on day 3), so the chain holds.
         let done = Set((0..<21).filter { [0, 3, 5].contains($0 % 7) }.map { 79 + $0 })
         let habit = HabitHistory(count: 3, per: .week, doneDays: done, answeredDays: Set(79..<100))
         XCTAssertEqual(scoring.chain(habit, today: today), 21)
@@ -261,21 +262,21 @@ final class ScoringTests: XCTestCase {
         XCTAssertNil(scoring.dialingIn([established(0.8)]))
     }
 
-    func testWhileBuildingTheRatioSoFarCountsTheWholeTimesOwed() {
-        // 3 a week from 5 days ago owes 2 whole times by yesterday, and 1 is done.
+    func testWhileBuildingOneAnswerDoesNotHalveTheRatioSoFar() {
+        // 3 a week from 5 days ago owes 15/7 by yesterday, and 1 is done. With the week's 3 before it,
+        // that is 4 of 5.1 (78%); without the cushion it would have been 1 of 2.
         let habit = HabitHistory(count: 3, per: .week, doneDays: [today - 4], answeredDays: [today - 5])
-        XCTAssertEqual(scoring.currentStanding(habit, today: today)!.ratioSoFar, 0.5, accuracy: 1e-9)
-        // Nothing owed yet is fully on pace.
-        let fromYesterday = HabitHistory(count: 3, per: .week, answeredDays: [today - 1])
-        XCTAssertEqual(scoring.currentStanding(fromYesterday, today: today)!.ratioSoFar, 1)
+        XCTAssertEqual(scoring.currentStanding(habit, today: today)!.ratioSoFar, 4 / (3 + 15.0 / 7), accuracy: 1e-9)
+        // Done twice, the same 5 days are 97%.
+        let twice = HabitHistory(count: 3, per: .week, doneDays: [today - 4, today - 1], answeredDays: [today - 5])
+        XCTAssertEqual(scoring.currentStanding(twice, today: today)!.ratioSoFar, 5 / (3 + 15.0 / 7), accuracy: 1e-9)
     }
 
-    func testWhileBuildingALeadIsMeasuredAgainstTheExactShareOwed() {
-        // 5 a week, done both days since the first answer: 1 whole time owed, but 2 done against
-        // 10/7 is a pace of 140%, not 200%.
+    func testWhileBuildingALeadIsCushionedToo() {
+        // 5 a week, done both days since the first answer: 7 of 6.4, a pace of 109%, not 140%.
         let habit = HabitHistory(count: 5, per: .week, doneDays: [today - 2, today - 1])
         let standing = scoring.currentStanding(habit, today: today)!
-        XCTAssertEqual(standing.ratioSoFar, 1.4, accuracy: 1e-9)
+        XCTAssertEqual(standing.ratioSoFar, 7 / (5 + 10.0 / 7), accuracy: 1e-9)
         XCTAssertEqual(standing.tier, .onPace)
     }
 
