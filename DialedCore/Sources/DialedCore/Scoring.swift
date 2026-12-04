@@ -8,11 +8,15 @@ public struct ScoringRules: Sendable, Equatable {
     public var floor: Double
     /// At or above this overall score the verdict is "on track".
     public var onTrackFrom: Double
+    /// While a habit dials in, it is judged as if it had kept its pace for this many days before its
+    /// first answer, so one answer in the first days moves it a little, not from on pace to half.
+    public var cushionDays: Double
 
-    public init(windowDays: Int = 28, floor: Double = 0.9, onTrackFrom: Double = 0.85) {
+    public init(windowDays: Int = 28, floor: Double = 0.9, onTrackFrom: Double = 0.85, cushionDays: Double = 7) {
         self.windowDays = windowDays
         self.floor = floor
         self.onTrackFrom = onTrackFrom
+        self.cushionDays = cushionDays
     }
 
     public static let standard = ScoringRules()
@@ -130,13 +134,12 @@ public struct Scoring: Sendable {
         guard startDay > firstDay else {
             return Standing(ratio: ratio, ratioSoFar: ratio, tier: tier(ratio), isBuilding: false)
         }
-        // Building: on pace means done at least as many whole times as the target asks for since the
-        // first answer. Three a week owes its first time on the third day, so a rest before that is
-        // no setback. Ahead of that, the exact share owed is the fair measure: rounding down only
-        // forgives a time not yet due, it never inflates a lead.
-        let exactOwed = history.ratePerDay * Double(lastDay - startDay + 1)
-        let owed = (exactOwed + epsilon).rounded(.down)
-        let ratioSoFar = Double(done) > owed ? Double(done) / exactOwed : owed > 0 ? Double(done) / owed : 1
+        // Building: the times done since the first answer against the exact share the target asks for
+        // in those days, with `cushionDays` already kept on pace before them. Three a week, done once
+        // in its first 5 days, is 4 of 5.1 (78%), not 1 of 2 (50%).
+        let cushion = history.ratePerDay * rules.cushionDays
+        let owed = history.ratePerDay * Double(lastDay - startDay + 1)
+        let ratioSoFar = (Double(done) + cushion) / (owed + cushion)
         return Standing(ratio: ratio, ratioSoFar: ratioSoFar, tier: tier(ratioSoFar), isBuilding: true)
     }
 
