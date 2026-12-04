@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/MoSattler/dialed/compare/v1.1.1...v1.1.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* a habit's first weeks no longer swing from on pace to half on one answer ([2e21ebf](https://github.com/MoSattler/dialed/commit/2e21ebfc0931c489d599824a89baeeb477f1f8ba))
+
 ## [1.1.1](https://github.com/MoSattler/dialed/compare/v1.1.0...v1.1.1) (2026-12-03)
 
 
