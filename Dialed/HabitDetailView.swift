@@ -171,20 +171,24 @@ struct HabitDetailView: View {
         return "\(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())"
     }
 
+    /// The last 12 weeks, or while the habit is dialing in, its first 4 weeks day by day, so the line
+    /// fills in as they pass.
     private func trendCard(_ summary: HabitSummary) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Last 12 weeks")
+        let joins = summary.trend.isDaily ? summary.building?.joinsOverall : nil
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(joins == nil ? "Last 12 weeks" : "First 4 weeks")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.ink)
             TrendChart(
-                values: scoring.trend(summary.history, today: today),
-                stretches: scoring.trendStretches(summary.history, today: today),
+                values: summary.trend.values,
+                stretches: summary.trend.stretches,
+                unit: joins == nil ? "weeks" : "days",
                 dot: summary.tier?.fill ?? Theme.neutralSwatch
             )
             HStack {
-                Text("12 weeks ago")
+                Text(joins.map { Day.dayAndMonth($0 - scoring.rules.windowDays + 1) } ?? "12 weeks ago")
                 Spacer()
-                Text("today")
+                Text(joins.map(Day.dayAndMonth) ?? "today")
             }
             .font(.system(size: 11))
             .foregroundStyle(Theme.muted)
