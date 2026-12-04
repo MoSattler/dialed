@@ -307,6 +307,44 @@ final class ScoringTests: XCTestCase {
         XCTAssertNil(trend.first ?? nil)
     }
 
+    func testTrendStretchesChangeTierWhereTheLineCrossesAThreshold() throws {
+        // Every day: 4 of 7 done for 7 weeks (57%), then every day for the last 5. The 4-week ratio
+        // climbs from 57% through the floor to 100%, and stays there for the last week.
+        let days = (0..<84).map { $0 < 35 || $0 % 7 < 4 }
+        let reading = history(perWeek: 7, doneBackFromYesterday: days, answeredToday: true)
+        let stretches = scoring.trendStretches(reading, today: today)
+        let trend = scoring.trend(reading, today: today)
+
+        // The stretches join up into the trend line, with no gaps.
+        XCTAssertEqual(stretches.first?.fromWeek, 0)
+        XCTAssertEqual(try XCTUnwrap(stretches.first).fromRatio, try XCTUnwrap(trend[0]), accuracy: 1e-9)
+        XCTAssertEqual(stretches.last?.toWeek, 11)
+        XCTAssertEqual(try XCTUnwrap(stretches.last).toRatio, try XCTUnwrap(trend[11]), accuracy: 1e-9)
+        for (stretch, next) in zip(stretches, stretches.dropFirst()) {
+            XCTAssertEqual(stretch.toWeek, next.fromWeek, accuracy: 1e-9)
+            XCTAssertEqual(stretch.toRatio, next.fromRatio, accuracy: 1e-9)
+        }
+
+        // Below, then dialed in from the floor on, then locked in once it is flat at 100%.
+        XCTAssertEqual(stretches.map(\.tier).reduce(into: [Tier]()) { if $0.last != $1 { $0.append($1) } }, [.below, .okay, .onPace])
+        let firstOkay = try XCTUnwrap(stretches.first { $0.tier == .okay })
+        XCTAssertEqual(firstOkay.fromRatio, scoring.rules.floor, accuracy: 1e-9)
+    }
+
+    func testTrendStretchesJudgeTheFirstWeeksOnTheDaysSoFar() {
+        // Done every day since the first answer 5 weeks ago: the percentage grew from one day's
+        // worth to 100%, on pace all along.
+        let fresh = history(perWeek: 7, doneBackFromYesterday: Array(repeating: true, count: 35), answeredToday: true)
+        let stretches = scoring.trendStretches(fresh, today: today)
+        XCTAssertEqual(stretches.count, 5)
+        XCTAssertEqual(stretches.first?.fromRatio ?? 1, 1.0 / 28, accuracy: 1e-9)
+        XCTAssertTrue(stretches.allSatisfy { $0.tier == .onPace })
+
+        // One week of answers is a single point, with nothing to join.
+        let oneWeek = history(perWeek: 7, doneBackFromYesterday: Array(repeating: true, count: 5))
+        XCTAssertEqual(scoring.trendStretches(oneWeek, today: today), [])
+    }
+
     func testOverallTrendLeavesOutHabitsNotAnsweredYet() throws {
         let running = history(perWeek: 5, doneBackFromYesterday: spread(20))
         let fresh = HabitHistory(count: 3, per: .week)

@@ -272,6 +272,8 @@ struct TodayView: View {
             summary: summary,
             days: days,
             states: days.map { scoring.dayState(summary.history, day: $0) },
+            trend: scoring.trend(summary.history, today: today),
+            trendStretches: scoring.trendStretches(summary.history, today: today),
             selectedDay: selectedDay,
             onTapName: { tapHabit(habit) },
             onTapDay: { tapCell(habit, day: $0) },
@@ -399,12 +401,16 @@ struct TodayView: View {
     }
 }
 
-/// One habit on Today: name and numbers, the week strip, and the answer buttons when open.
+/// One habit on Today: name and numbers, the week strip, its trend over 12 weeks, and the answer
+/// buttons when open.
 struct HabitCard: View {
     let habit: Habit
     let summary: HabitSummary
     let days: [Int]
     let states: [DayState]
+    /// The 4-week percentage at the end of each of the last 12 weeks, and the same line cut by tier.
+    let trend: [Double?]
+    let trendStretches: [TrendStretch]
     /// The day being answered, or nil when this habit is not open.
     let selectedDay: Int?
     let onTapName: () -> Void
@@ -468,13 +474,27 @@ struct HabitCard: View {
                 }
             }
 
+            // A line needs two weeks to join, so the trend appears a week after the first answer.
+            // The buttons open below it, so nothing in the card moves.
+            if !trendStretches.isEmpty {
+                HStack(spacing: 6) {
+                    Text("12 wk")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.muted)
+                        .frame(width: 34, alignment: .leading)
+                        .accessibilityHidden(true)
+                    TrendChart(values: trend, stretches: trendStretches, compact: true, target: Theme.tick, dot: summary.tier?.fill ?? Theme.neutralSwatch)
+                }
+                .padding(.bottom, 2)
+            }
+
             if selectedDay != nil {
                 HStack(spacing: 8) {
                     answerButton("Erase", systemImage: "delete.left", tint: Theme.muted) { onAnswer(nil) }
                     answerButton("Yes", systemImage: "checkmark", tint: Theme.blue) { onAnswer(true) }
                     answerButton("No", systemImage: "xmark", tint: Theme.muted) { onAnswer(false) }
                 }
-                .padding(.top, 2)
+                .padding(.top, trendStretches.isEmpty ? 2 : 8)
                 .padding(.bottom, 8)
             }
         }
