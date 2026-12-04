@@ -19,6 +19,8 @@ struct HabitSummary {
     let floorPercent: Int
     /// In its first 4 weeks: which of them today falls in, and the day it joins the overall score.
     let building: (week: Int, joinsOverall: Int)?
+    /// How the percentage has moved: over the last 12 weeks, or day by day in its first 4.
+    let trend: HabitTrend
 
     init(habit: Habit, today: Int, scoring: Scoring) {
         let history = habit.history
@@ -34,6 +36,7 @@ struct HabitSummary {
         chainIfYes = scoring.chain(history, today: today, ifDone: true)
         chainIfNo = scoring.chain(history, today: today, ifDone: false)
         floorPercent = Scoring.percent(scoring.rules.floor)
+        trend = scoring.habitTrend(history, today: today)
         if standing?.isBuilding == true, let startDay = history.startDay, let joinsOverall = scoring.firstDayInOverall(history) {
             building = (week: (today - startDay) / 7 + 1, joinsOverall: joinsOverall)
         } else {

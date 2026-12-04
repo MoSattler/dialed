@@ -115,14 +115,25 @@ public struct DayState: Sendable, Equatable {
     public var tier: Tier?
 }
 
-/// A straight stretch of a habit's trend line that stays in one tier. Weeks count from the oldest
-/// one shown, so they match the positions in `Scoring.trend`.
+/// A straight stretch of a habit's trend line that stays in one tier. Positions count from the
+/// oldest value shown, so they match the indices of `HabitTrend.values`.
 public struct TrendStretch: Sendable, Equatable {
-    public var fromWeek: Double
+    public var fromPosition: Double
     public var fromRatio: Double
-    public var toWeek: Double
+    public var toPosition: Double
     public var toRatio: Double
     public var tier: Tier
+}
+
+/// How a habit's percentage has moved, for drawing it as a line.
+public struct HabitTrend: Sendable, Equatable {
+    /// The ratio at each step, oldest first. Nil before the first answer and after today.
+    public var values: [Double?]
+    /// The same line cut into stretches that each stay in one tier, for drawing it in their colours.
+    public var stretches: [TrendStretch]
+    /// In the habit's first 4 weeks the steps are their days, so the line fills in as they pass.
+    /// After that they are weeks.
+    public var isDaily: Bool
 }
 
 public struct Scoring: Sendable {
@@ -282,18 +293,35 @@ public struct Scoring: Sendable {
         weeklyStandings(history, today: today, weeks: weeks).map { $0?.ratio }
     }
 
-    /// The trend line cut into stretches that each stay in one tier, oldest first, for drawing it in
-    /// the tiers' colours. Between two weeks the line is straight, and it changes tier where the
-    /// ratio that gives the tier crosses the floor or the target. In a habit's first 4 weeks that is
-    /// the ratio on the days so far, so a start on pace is not drawn as below while its percentage
-    /// still grows. Empty with fewer than two weeks to join.
-    public func trendStretches(_ history: HabitHistory, today: Int, weeks: Int = 12) -> [TrendStretch] {
-        let standings = weeklyStandings(history, today: today, weeks: weeks)
+    /// Where the habit stood at the end of each day of its first 4 weeks, from its first answer to
+    /// the day it joins the overall score. Today's is the current one; later days are nil. Empty
+    /// before the first answer.
+    func dialingInStandings(_ history: HabitHistory, today: Int) -> [Standing?] {
+        guard let first = history.startDay, let last = firstDayInOverall(history) else { return [] }
+        return (first...last).map { day in
+            guard day <= today else { return nil }
+            return day == today ? currentStanding(history, today: today) : standing(history, endOf: day)
+        }
+    }
+
+    /// A habit's trend line: day by day across its first 4 weeks while it is dialing in, so there is
+    /// a line from the second day on, then week by week over the last `weeks` weeks.
+    public func habitTrend(_ history: HabitHistory, today: Int, weeks: Int = 12) -> HabitTrend {
+        let isDaily = currentStanding(history, today: today)?.isBuilding == true
+        let standings = isDaily ? dialingInStandings(history, today: today) : weeklyStandings(history, today: today, weeks: weeks)
+        return HabitTrend(values: standings.map { $0?.ratio }, stretches: stretches(standings), isDaily: isDaily)
+    }
+
+    /// The line through `standings` cut into stretches that each stay in one tier, oldest first.
+    /// Between two steps the line is straight, and it changes tier where the ratio that gives the
+    /// tier crosses the floor or the target. In a habit's first 4 weeks that is the ratio on the days
+    /// so far, so a start on pace is not drawn as below while its percentage still grows.
+    private func stretches(_ standings: [Standing?]) -> [TrendStretch] {
         var stretches: [TrendStretch] = []
         for index in standings.indices.dropFirst() {
             guard let from = standings[index - 1], let to = standings[index] else { continue }
             let change = to.ratioSoFar - from.ratioSoFar
-            // How far along this week each threshold is crossed, in order.
+            // How far along this step each threshold is crossed, in order.
             let crossings = [rules.floor, 1.0]
                 .map { ($0 - from.ratioSoFar) / change }
                 .filter { $0.isFinite && $0 > epsilon && $0 < 1 - epsilon }
@@ -302,9 +330,9 @@ public struct Scoring: Sendable {
             for (start, end) in zip(cuts, cuts.dropFirst()) {
                 let middle = (start + end) / 2
                 stretches.append(TrendStretch(
-                    fromWeek: Double(index - 1) + start,
+                    fromPosition: Double(index - 1) + start,
                     fromRatio: from.ratio + (to.ratio - from.ratio) * start,
-                    toWeek: Double(index - 1) + end,
+                    toPosition: Double(index - 1) + end,
                     toRatio: from.ratio + (to.ratio - from.ratio) * end,
                     tier: tier(from.ratioSoFar + change * middle)
                 ))

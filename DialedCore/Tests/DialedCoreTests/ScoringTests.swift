@@ -312,16 +312,19 @@ final class ScoringTests: XCTestCase {
         // climbs from 57% through the floor to 100%, and stays there for the last week.
         let days = (0..<84).map { $0 < 35 || $0 % 7 < 4 }
         let reading = history(perWeek: 7, doneBackFromYesterday: days, answeredToday: true)
-        let stretches = scoring.trendStretches(reading, today: today)
-        let trend = scoring.trend(reading, today: today)
+        let habitTrend = scoring.habitTrend(reading, today: today)
+        let stretches = habitTrend.stretches
+        let trend = habitTrend.values
+        XCTAssertFalse(habitTrend.isDaily)
+        XCTAssertEqual(trend, scoring.trend(reading, today: today))
 
         // The stretches join up into the trend line, with no gaps.
-        XCTAssertEqual(stretches.first?.fromWeek, 0)
+        XCTAssertEqual(stretches.first?.fromPosition, 0)
         XCTAssertEqual(try XCTUnwrap(stretches.first).fromRatio, try XCTUnwrap(trend[0]), accuracy: 1e-9)
-        XCTAssertEqual(stretches.last?.toWeek, 11)
+        XCTAssertEqual(stretches.last?.toPosition, 11)
         XCTAssertEqual(try XCTUnwrap(stretches.last).toRatio, try XCTUnwrap(trend[11]), accuracy: 1e-9)
         for (stretch, next) in zip(stretches, stretches.dropFirst()) {
-            XCTAssertEqual(stretch.toWeek, next.fromWeek, accuracy: 1e-9)
+            XCTAssertEqual(stretch.toPosition, next.fromPosition, accuracy: 1e-9)
             XCTAssertEqual(stretch.toRatio, next.fromRatio, accuracy: 1e-9)
         }
 
@@ -335,14 +338,35 @@ final class ScoringTests: XCTestCase {
         // Done every day since the first answer 5 weeks ago: the percentage grew from one day's
         // worth to 100%, on pace all along.
         let fresh = history(perWeek: 7, doneBackFromYesterday: Array(repeating: true, count: 35), answeredToday: true)
-        let stretches = scoring.trendStretches(fresh, today: today)
+        let stretches = scoring.habitTrend(fresh, today: today).stretches
         XCTAssertEqual(stretches.count, 5)
         XCTAssertEqual(stretches.first?.fromRatio ?? 1, 1.0 / 28, accuracy: 1e-9)
         XCTAssertTrue(stretches.allSatisfy { $0.tier == .onPace })
+    }
 
-        // One week of answers is a single point, with nothing to join.
-        let oneWeek = history(perWeek: 7, doneBackFromYesterday: Array(repeating: true, count: 5))
-        XCTAssertEqual(scoring.trendStretches(oneWeek, today: today), [])
+    func testWhileDialingInTheTrendRunsDailyOverTheFirstFourWeeks() throws {
+        // Every day, first answered 3 days ago and done each day since. Today is still open.
+        let fresh = history(perWeek: 7, doneBackFromYesterday: [true, true, true])
+        let trend = scoring.habitTrend(fresh, today: today)
+        XCTAssertTrue(trend.isDaily)
+        // One value per day of the 4 weeks: three answered days, today's so far, then days to come.
+        XCTAssertEqual(trend.values.count, 28)
+        XCTAssertEqual(try XCTUnwrap(trend.values[0]), 1.0 / 28, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(trend.values[2]), 3.0 / 28, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(trend.values[3]), current(fresh), accuracy: 1e-9)
+        XCTAssertNil(trend.values[4])
+        // There is a line from the second day on, on pace so far though the percentage is low.
+        XCTAssertEqual(trend.stretches.count, 3)
+        XCTAssertEqual(trend.stretches.last?.toPosition, 3)
+        XCTAssertTrue(trend.stretches.allSatisfy { $0.tier == .onPace })
+
+        // On the first day there is one point and nothing to join yet.
+        let firstDay = history(perWeek: 7, doneBackFromYesterday: [], answeredToday: true)
+        XCTAssertEqual(scoring.habitTrend(firstDay, today: today).values.compactMap { $0 }, [1.0 / 28])
+        XCTAssertEqual(scoring.habitTrend(firstDay, today: today).stretches, [])
+
+        // Before the first answer there is nothing to draw.
+        XCTAssertEqual(scoring.habitTrend(HabitHistory(count: 3, per: .week), today: today).values.compactMap { $0 }, [])
     }
 
     func testOverallTrendLeavesOutHabitsNotAnsweredYet() throws {

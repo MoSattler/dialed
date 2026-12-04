@@ -47,7 +47,7 @@ A done day can therefore be orange: the habit was done, but the average was stil
 
 The behaviour is copied from Way of Life, not its look.
 
-- **Two states.** Collapsed, every habit shows its name, numbers, week strip and 12-week trend. Open, one habit also shows the Erase / Yes / No buttons, below the trend, so nothing in the card moves.
+- **Two states.** Collapsed, every habit shows its name, numbers, week strip and trend. Open, one habit also shows the Erase / Yes / No buttons, below the trend, so nothing in the card moves.
 - **Launch.** Collapsed. Nothing opens by itself, also not when the date changes.
 - **Opening.** Tapping a collapsed habit opens it on today, whichever cell was tapped.
 - **One at a time.** Tapping another habit opens that one instead. It keeps the selected day and what an answer does next.
@@ -67,5 +67,5 @@ Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance swit
 
 - The canvas predates the name Dialed. It still shows the old words (Spectacular, On track and Needs to improve for the overall score; on pace, okay and below for a habit), the old icon, the Today score card without its gauge, and longer explanations than the app has. The app keeps its words short and leaves the meaning to the numbers and colours.
 - A habit's first 4 weeks are not on the canvas. The app shows them as Dialing in: the percentage counts all 4 weeks and grows as they pass, and the colour says whether the habit is on pace for the days so far, so a low percentage can be blue. It joins the overall score once the 4 weeks are complete; see the root README. Until the first habit does, the Today score card and the Score page show the average of the habits dialing in and say Dialing in until the day the first one is done. Its colour and gauge say how they are doing so far, and its words say it plainly: Great start, Good start or Slow start.
-- The trend under each habit on Today is not on the canvas: the 4-week percentage at the end of each of the last 12 weeks, as on Habit detail, with a dashed line at the target. On both screens the line takes the colours above, changing where it crosses the floor or the target. In a habit's first 4 weeks it is coloured by the days so far, like the day cells. On Today it appears once there are two weeks to join.
+- The trend under each habit on Today is not on the canvas: the 4-week percentage at the end of each of the last 12 weeks, as on Habit detail, with a dashed line at the target. On both screens the line takes the colours above, changing where it crosses the floor or the target. In a habit's first 4 weeks both screens show those 4 weeks day by day instead, so there is a line from the second day, filling in as the days pass and coloured by the days so far, like the day cells.
 - The per-habit floor (90%) and the overall score's Dialed in threshold (85%) differ, so Dialed in means slightly different numbers in the two places.

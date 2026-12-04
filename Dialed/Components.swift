@@ -124,7 +124,7 @@ struct ScoreGauge: View {
 /// the first answer have no score and stay empty.
 struct TrendChart: View {
     let values: [Double?]
-    /// A habit's line cut by tier (`Scoring.trendStretches`), drawn in the tiers' colours instead of
+    /// A habit's line cut by tier (`HabitTrend.stretches`), drawn in the tiers' colours instead of
     /// `line`.
     var stretches: [TrendStretch]?
     /// The small chart on a Today card: lower, with a smaller dot.
@@ -148,10 +148,10 @@ struct TrendChart: View {
             if let stretches {
                 // Each stretch is a line of its own, so it can have its own colour.
                 ForEach(Array(stretches.enumerated()), id: \.offset) { index, stretch in
-                    LineMark(x: .value("Week", stretch.fromWeek), y: .value("Score", stretch.fromRatio), series: .value("Stretch", index))
+                    LineMark(x: .value("Week", stretch.fromPosition), y: .value("Score", stretch.fromRatio), series: .value("Stretch", index))
                         .lineStyle(lineStyle)
                         .foregroundStyle(stretch.tier.fill)
-                    LineMark(x: .value("Week", stretch.toWeek), y: .value("Score", stretch.toRatio), series: .value("Stretch", index))
+                    LineMark(x: .value("Week", stretch.toPosition), y: .value("Score", stretch.toRatio), series: .value("Stretch", index))
                         .lineStyle(lineStyle)
                         .foregroundStyle(stretch.tier.fill)
                 }
