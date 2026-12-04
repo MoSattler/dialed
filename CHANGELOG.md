@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/MoSattler/dialed/compare/v1.2.0...v1.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* a new habit shows its trend from the first day ([7c43726](https://github.com/MoSattler/dialed/commit/7c43726b289b96af2615cfbc3186d227da152bf9))
+
 ## [1.2.0](https://github.com/MoSattler/dialed/compare/v1.1.2...v1.2.0) (2026-12-04)
 
 
