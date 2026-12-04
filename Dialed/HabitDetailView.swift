@@ -176,7 +176,11 @@ struct HabitDetailView: View {
             Text("Last 12 weeks")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-            TrendChart(values: scoring.trend(summary.history, today: today), dot: summary.tier?.fill ?? Theme.neutralSwatch)
+            TrendChart(
+                values: scoring.trend(summary.history, today: today),
+                stretches: scoring.trendStretches(summary.history, today: today),
+                dot: summary.tier?.fill ?? Theme.neutralSwatch
+            )
             HStack {
                 Text("12 weeks ago")
                 Spacer()

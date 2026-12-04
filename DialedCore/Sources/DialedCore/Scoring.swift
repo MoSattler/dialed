@@ -115,6 +115,16 @@ public struct DayState: Sendable, Equatable {
     public var tier: Tier?
 }
 
+/// A straight stretch of a habit's trend line that stays in one tier. Weeks count from the oldest
+/// one shown, so they match the positions in `Scoring.trend`.
+public struct TrendStretch: Sendable, Equatable {
+    public var fromWeek: Double
+    public var fromRatio: Double
+    public var toWeek: Double
+    public var toRatio: Double
+    public var tier: Tier
+}
+
 public struct Scoring: Sendable {
     public let rules: ScoringRules
 
@@ -270,6 +280,37 @@ public struct Scoring: Sendable {
     /// answer. The last value is today's.
     public func trend(_ history: HabitHistory, today: Int, weeks: Int = 12) -> [Double?] {
         weeklyStandings(history, today: today, weeks: weeks).map { $0?.ratio }
+    }
+
+    /// The trend line cut into stretches that each stay in one tier, oldest first, for drawing it in
+    /// the tiers' colours. Between two weeks the line is straight, and it changes tier where the
+    /// ratio that gives the tier crosses the floor or the target. In a habit's first 4 weeks that is
+    /// the ratio on the days so far, so a start on pace is not drawn as below while its percentage
+    /// still grows. Empty with fewer than two weeks to join.
+    public func trendStretches(_ history: HabitHistory, today: Int, weeks: Int = 12) -> [TrendStretch] {
+        let standings = weeklyStandings(history, today: today, weeks: weeks)
+        var stretches: [TrendStretch] = []
+        for index in standings.indices.dropFirst() {
+            guard let from = standings[index - 1], let to = standings[index] else { continue }
+            let change = to.ratioSoFar - from.ratioSoFar
+            // How far along this week each threshold is crossed, in order.
+            let crossings = [rules.floor, 1.0]
+                .map { ($0 - from.ratioSoFar) / change }
+                .filter { $0.isFinite && $0 > epsilon && $0 < 1 - epsilon }
+                .sorted()
+            let cuts = [0] + crossings + [1]
+            for (start, end) in zip(cuts, cuts.dropFirst()) {
+                let middle = (start + end) / 2
+                stretches.append(TrendStretch(
+                    fromWeek: Double(index - 1) + start,
+                    fromRatio: from.ratio + (to.ratio - from.ratio) * start,
+                    toWeek: Double(index - 1) + end,
+                    toRatio: from.ratio + (to.ratio - from.ratio) * end,
+                    tier: tier(from.ratioSoFar + change * middle)
+                ))
+            }
+        }
+        return stretches
     }
 
     /// The overall score at the end of each of the last `weeks` weeks, oldest first, over the

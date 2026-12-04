@@ -124,6 +124,11 @@ struct ScoreGauge: View {
 /// the first answer have no score and stay empty.
 struct TrendChart: View {
     let values: [Double?]
+    /// A habit's line cut by tier (`Scoring.trendStretches`), drawn in the tiers' colours instead of
+    /// `line`.
+    var stretches: [TrendStretch]?
+    /// The small chart on a Today card: lower, with a smaller dot.
+    var compact = false
     /// What one value stands for, for VoiceOver.
     var unit = "weeks"
     var line: Color = Theme.ink
@@ -133,25 +138,38 @@ struct TrendChart: View {
 
     var body: some View {
         let known = values.compactMap { $0 }
-        let low = min(known.min() ?? 1, 0.7) - 0.05
-        let high = max(known.max() ?? 1, 1.0) + 0.1
+        // The small chart keeps the target in the middle while the score is near it, level with its label.
+        let low = min(known.min() ?? 1, compact ? 0.85 : 0.7) - 0.05
+        let high = max(known.max() ?? 1, compact ? 1.1 : 1.0) + 0.1
         Chart {
             RuleMark(y: .value("Target", 1.0))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                 .foregroundStyle(target)
-            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                if let value {
-                    LineMark(x: .value("Week", index), y: .value("Score", value))
-                        .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                        .foregroundStyle(line)
+            if let stretches {
+                // Each stretch is a line of its own, so it can have its own colour.
+                ForEach(Array(stretches.enumerated()), id: \.offset) { index, stretch in
+                    LineMark(x: .value("Week", stretch.fromWeek), y: .value("Score", stretch.fromRatio), series: .value("Stretch", index))
+                        .lineStyle(lineStyle)
+                        .foregroundStyle(stretch.tier.fill)
+                    LineMark(x: .value("Week", stretch.toWeek), y: .value("Score", stretch.toRatio), series: .value("Stretch", index))
+                        .lineStyle(lineStyle)
+                        .foregroundStyle(stretch.tier.fill)
+                }
+            } else {
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    if let value {
+                        LineMark(x: .value("Week", Double(index)), y: .value("Score", value))
+                            .lineStyle(lineStyle)
+                            .foregroundStyle(line)
+                    }
                 }
             }
             if let index = values.lastIndex(where: { $0 != nil }), let last = values[index] {
-                PointMark(x: .value("Week", index), y: .value("Score", last))
-                    .symbolSize(110)
+                PointMark(x: .value("Week", Double(index)), y: .value("Score", last))
+                    .symbolSize(compact ? 64 : 110)
                     .foregroundStyle(dotBorder)
-                PointMark(x: .value("Week", index), y: .value("Score", last))
-                    .symbolSize(50)
+                PointMark(x: .value("Week", Double(index)), y: .value("Score", last))
+                    .symbolSize(compact ? 28 : 50)
                     .foregroundStyle(dot)
             }
         }
@@ -159,9 +177,13 @@ struct TrendChart: View {
         .chartYAxis(.hidden)
         .chartYScale(domain: low...high)
         .chartXScale(domain: -0.3...(Double(max(values.count, 2)) - 0.7))
-        .frame(height: 72)
+        .frame(height: compact ? 30 : 72)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
+    }
+
+    private var lineStyle: StrokeStyle {
+        StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
     }
 
     private var accessibilityText: String {
