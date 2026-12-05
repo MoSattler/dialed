@@ -127,8 +127,6 @@ struct TrendChart: View {
     /// A habit's line cut by tier (`HabitTrend.stretches`), drawn in the tiers' colours instead of
     /// `line`.
     var stretches: [TrendStretch]?
-    /// The small chart on a Today card: lower, with a smaller dot.
-    var compact = false
     /// What one value stands for, for VoiceOver.
     var unit = "weeks"
     var line: Color = Theme.ink
@@ -138,9 +136,8 @@ struct TrendChart: View {
 
     var body: some View {
         let known = values.compactMap { $0 }
-        // The small chart keeps the target in the middle while the score is near it, level with its label.
-        let low = min(known.min() ?? 1, compact ? 0.85 : 0.7) - 0.05
-        let high = max(known.max() ?? 1, compact ? 1.1 : 1.0) + 0.1
+        let low = min(known.min() ?? 1, 0.7) - 0.05
+        let high = max(known.max() ?? 1, 1.0) + 0.1
         Chart {
             RuleMark(y: .value("Target", 1.0))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
@@ -166,10 +163,10 @@ struct TrendChart: View {
             }
             if let index = values.lastIndex(where: { $0 != nil }), let last = values[index] {
                 PointMark(x: .value("Week", Double(index)), y: .value("Score", last))
-                    .symbolSize(compact ? 64 : 110)
+                    .symbolSize(110)
                     .foregroundStyle(dotBorder)
                 PointMark(x: .value("Week", Double(index)), y: .value("Score", last))
-                    .symbolSize(compact ? 28 : 50)
+                    .symbolSize(50)
                     .foregroundStyle(dot)
             }
         }
@@ -177,7 +174,7 @@ struct TrendChart: View {
         .chartYAxis(.hidden)
         .chartYScale(domain: low...high)
         .chartXScale(domain: -0.3...(Double(max(values.count, 2)) - 0.7))
-        .frame(height: compact ? 30 : 72)
+        .frame(height: 72)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
     }
