@@ -210,8 +210,9 @@ final class ScoringTests: XCTestCase {
         let done = Set((0..<21).filter { [0, 3, 5].contains($0 % 7) }.map { 79 + $0 })
         let habit = HabitHistory(count: 3, per: .week, doneDays: done, answeredDays: Set(79..<100))
         XCTAssertEqual(scoring.dayState(habit, day: 81).tier, .below)
-        XCTAssertEqual(scoring.dayState(habit, day: 81).pace ?? 0, 7.0 / 9, accuracy: 1e-9)
-        XCTAssertNil(scoring.dayState(habit, day: 100).pace)
+        // Its colour is the 4-week percentage that day: 1 of the 12 that 4 weeks ask for.
+        XCTAssertEqual(scoring.dayState(habit, day: 81).ratio ?? 0, 1.0 / 12, accuracy: 1e-9)
+        XCTAssertNil(scoring.dayState(habit, day: 100).ratio)
         XCTAssertEqual(scoring.dayState(habit, day: 80).tier, .onPace)
         XCTAssertEqual(scoring.chain(habit, today: today), 18)
         XCTAssertEqual(scoring.currentStanding(habit, today: today)?.tier, .onPace)
