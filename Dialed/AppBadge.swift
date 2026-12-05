@@ -62,6 +62,8 @@ struct BadgeToggle: View {
     @Query private var habits: [Habit]
     @State private var isOn = AppBadge.isOn
     @State private var denied = false
+    /// Badges were switched off for Dialed in iOS Settings after this switch was turned on.
+    @State private var blockedByIOS = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -70,13 +72,19 @@ struct BadgeToggle: View {
                 Text("Number on app icon")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(isOn ? "Habits left to answer today" : "Off")
+                Text(!isOn ? "Off" : blockedByIOS ? "Badges are off for Dialed in iOS Settings" : "Habits left to answer today")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }
         }
         .tint(Theme.blue)
         .card(padding: 14)
+        // Checked each time Settings is shown, since badges can be switched off in iOS Settings at
+        // any time. A Focus that hides badges can't be seen from here.
+        .task(id: isOn) {
+            let setting = await UNUserNotificationCenter.current().notificationSettings().badgeSetting
+            blockedByIOS = isOn && setting != .enabled
+        }
         .onChange(of: isOn) { _, on in
             let today = Day.today
             let open = habits.filter { $0.entry(on: today) == nil }.count
