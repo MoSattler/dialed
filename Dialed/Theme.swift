@@ -42,13 +42,14 @@ enum Theme {
     }
 }
 
-/// The colour of a percentage, from 0% to 100%: red, orange, yellow, green, then blue at 100% and above.
-/// Blended in Oklab, so the steps between colours look even. Every screen colours a number with it, so a
-/// slightly better number looks slightly different. The tier words stay with their thresholds.
+/// The colour of a percentage, from 0% to 100%: ten colours spaced evenly, red, vermilion, orange, amber,
+/// yellow, lime, green, teal, sky and blue at 100% and above. Blended in Oklab, so the steps between them
+/// look even. Every screen colours a number with it, so a slightly better number looks slightly different.
+/// The tier words stay with their thresholds.
 enum PaceScale {
     private static let stops: [(at: Double, hex: UInt32)] = [
-        (0, 0xC0392B), (0.55, 0xE0701A), (0.75, 0xE8B21A), (0.9, 0x1A9C8C), (1, 0x1F4FD1),
-    ]
+        0xB4311A, 0xD6501E, 0xE0701A, 0xE8A317, 0xE8C51A, 0x9BB52E, 0x3FA34D, 0x1A9C8C, 0x2B8BD6, 0x1F4FD1,
+    ].enumerated().map { (Double($0.offset) / 9, $0.element) }
 
     /// Fill colour, for day cells, bars and lines.
     static func fill(_ ratio: Double) -> Color { color(oklab(ratio)) }

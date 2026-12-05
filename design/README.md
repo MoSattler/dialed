@@ -27,7 +27,7 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 
 ## Colour coding, the same on every screen
 
-Colour follows the number, on one scale from 0% to 100%: red, orange at 55%, yellow at 75%, green at 90%, blue at 100% and above, blended in between (`PaceScale` in `Theme.swift`). So 91% and 97% look different. The words keep their thresholds:
+Colour follows the number, on one scale from 0% to 100%: ten colours spaced evenly, red, vermilion, orange, amber, yellow, lime, green, teal, sky and blue at 100% and above, blended in between (`PaceScale` in `Theme.swift`). So 91% and 97% look different. The words keep their thresholds:
 
 | Word | Per habit | Overall score |
 |---|---|---|
