@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/MoSattler/dialed/compare/v1.4.5...v1.5.0) (2026-12-05)
+
+
+### Features
+
+* colours follow the number, from red at 0% to blue at 100% ([3c041f2](https://github.com/MoSattler/dialed/commit/3c041f2705b6d5c8835793a17c233353cb4527ba))
+
 ## [1.4.5](https://github.com/MoSattler/dialed/compare/v1.4.4...v1.4.5) (2026-12-05)
 
 
