@@ -6,6 +6,8 @@ enum Reminder {
     private static let identifier = "daily-check-in"
     private static let defaultsKey = "reminderOn"
     private static let hour = 21
+    /// Asked for by the reminder and the number on the app icon alike, so one prompt covers both.
+    static let authorizationOptions: UNAuthorizationOptions = [.alert, .sound, .badge]
 
     static var isOn: Bool { UserDefaults.standard.bool(forKey: defaultsKey) }
 
@@ -25,7 +27,7 @@ enum Reminder {
             return true
         }
 
-        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        let granted = (try? await center.requestAuthorization(options: authorizationOptions)) ?? false
         guard granted else {
             UserDefaults.standard.set(false, forKey: defaultsKey)
             return false

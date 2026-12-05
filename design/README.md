@@ -58,6 +58,9 @@ The behaviour is copied from Way of Life, not its look.
   - Opened with a tap, then another day picked with a cell or the week header: it stays open on that habit and day, so several days can be filled in a row.
   - Opened from the week header while collapsed: Yes or No opens the next habit unanswered for that day and closes after the last one; Erase stays put. Picking another day keeps this going for that day.
 - **Closing.** Swiping down closes the open habit.
+- **Done for today.** Habits still unanswered today come first. Once today is answered, Yes or No, a habit moves below a "Done for today" heading ("All done for today" once none is left), and back up if today's answer is erased. Answers for earlier days don't move it. Moving on to the next unanswered habit follows the order on screen.
+- **Reordering.** Holding a habit and dragging it moves it to another place within its part of the list, open or collapsed, as in Cabs' Queue. The Score page lists the habits in the same order.
+- **Icon number.** Switched on in Settings, the app icon shows how many habits are still unanswered today. A silent notification at midnight sets it to all habits for the new day, since the app isn't running then.
 
 In Way of Life the difference comes from its auto-advance switch: a tap on a habit turns it off, a tap on a header date turns it on.
 
