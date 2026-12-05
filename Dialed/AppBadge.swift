@@ -66,13 +66,22 @@ struct BadgeToggle: View {
     @State private var blockedByIOS = false
     @Environment(\.openURL) private var openURL
 
+    /// What the icon shows now, so a number hidden by a Focus can be told apart from one that isn't set.
+    private var detail: String {
+        guard isOn else { return "Off" }
+        if blockedByIOS { return "Badges are off for Dialed in iOS Settings" }
+        let today = Day.today
+        let open = habits.filter { $0.entry(on: today) == nil }.count
+        return open == 0 ? "Showing nothing: all answered today" : "Showing \(open): habits left to answer today"
+    }
+
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Number on app icon")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(!isOn ? "Off" : blockedByIOS ? "Badges are off for Dialed in iOS Settings" : "Habits left to answer today")
+                Text(detail)
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }
