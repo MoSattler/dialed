@@ -80,6 +80,7 @@ struct MainView: View {
     @Binding var startWithNewHabit: Bool
 
     @Environment(\.scenePhase) private var scenePhase
+    @Query private var habits: [Habit]
     @State private var today = Day.today
     /// Kept for the scene, so the tab stays when the screens are built again after switching sync.
     @SceneStorage("tab") private var tab = AppTab.today
@@ -106,6 +107,7 @@ struct MainView: View {
             }
         }
         .tint(Theme.blue)
+        .appBadge(habits: habits, today: today)
         .onAppear(perform: refreshToday)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshToday() }

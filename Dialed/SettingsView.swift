@@ -17,12 +17,13 @@ enum About {
     }
 }
 
-/// The Settings tab: the daily reminder and iCloud sync, then the version and links about Dialed.
+/// The Settings tab: the daily reminder, the number on the app icon and iCloud sync, then the version and links about Dialed.
 struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ReminderToggle()
+                BadgeToggle()
                 SyncToggle()
 
                 VStack(spacing: 0) {
