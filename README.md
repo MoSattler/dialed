@@ -30,13 +30,13 @@ Dialed looks at your last 4 weeks, so a day off while you're on pace costs you n
 A streak breaks the day you miss. Dialed asks something else: are you keeping the pace you set?
 
 - **Set a pace, not a schedule.** Say how often, like running 5 times a week or 8 times a month. Dialed checks your last 28 days, not calendar weeks, so it doesn't matter which days you do it.
-- **One tap a day.** Open a habit on Today and answer Yes or No. Forgot a day? Pick it in the week strip and fill it in. Unanswered days stay grey, so they're easy to spot.
+- **One tap a day.** Open a habit on Today and answer Yes or No, and it moves down to the habits done for today. Forgot a day? Pick it in the week strip and fill it in. Unanswered days stay grey, so they're easy to spot. Hold a habit and drag it to change the order.
 - **Locked in, dialed in or drifting.** Each habit shows how much of its pace you kept over the last 4 weeks. At 100% or more it's locked in, from 90% it's dialed in, and below that it's drifting.
 - **A chain that survives rest days.** The chain holds on any day you did it, or stayed at 90% or more without it. Rest while you're on pace, and it keeps growing.
 - **Know what today is worth.** A habit's page shows where you'd stand if you do it today and if you leave it, the last 4 weeks, and how the number has moved over 12 weeks.
 - **One score for everything.** The gauge on Today averages all your habits. The Score page breaks it down by habit.
 - **A fair start.** A new habit spends its first 4 weeks dialing in. Until then it says Great start, Good start or Slow start, instead of judging you on a month you haven't had yet.
-- **One reminder.** If you want it, one notification at 21:00 reminds you to check in.
+- **One reminder.** If you want it, one notification at 21:00 reminds you to check in, and the app icon shows how many habits are left to answer today.
 - **Yours alone.** No account, no ads, no tracking. Your habits are stored on your iPhone. If you turn on iCloud sync, they sync through your own iCloud account to your other iPhones.
 
 <p align="center">

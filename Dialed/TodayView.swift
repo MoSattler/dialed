@@ -36,8 +36,9 @@ private struct HabitDestination: View {
     }
 }
 
-/// The home screen: overall score, then one card per habit with the last seven days. Holding a
-/// card and dragging it changes the order.
+/// The home screen: overall score, then one card per habit with the last seven days: first the
+/// habits still to answer today, then the ones done for today. Holding a card and dragging it
+/// changes the order within its part.
 ///
 /// The check-in behaves like Way of Life's (see design/README.md):
 /// one habit is open at a time. A habit opened with a tap closes after the answer, unless another
@@ -104,10 +105,20 @@ struct TodayView: View {
                 } else {
                     scoreCard.todayRow(top: 6, bottom: 6)
                     weekHeader.todayRow(top: 6, bottom: 2)
-                    ForEach(habits) { habit in
+                    // Habits still to answer today come first. Once answered, a habit moves down
+                    // to the ones done for the day. Each part keeps the user's order.
+                    let (open, done) = sections
+                    ForEach(open) { habit in
                         card(for: habit).todayRow(top: 4, bottom: 4)
                     }
-                    .onMove(perform: move)
+                    .onMove { move(open, from: $0, to: $1) }
+                    if !done.isEmpty {
+                        doneHeader(count: done.count, all: open.isEmpty).todayRow(top: open.isEmpty ? 4 : 14, bottom: 2)
+                        ForEach(done) { habit in
+                            card(for: habit).todayRow(top: 4, bottom: 4)
+                        }
+                        .onMove { move(done, from: $0, to: $1) }
+                    }
                 }
             }
             .listStyle(.plain)
@@ -282,6 +293,26 @@ struct TodayView: View {
         )
     }
 
+    /// Above the habits answered today: "Done for today", or once every habit is answered,
+    /// "All done for today".
+    private func doneHeader(count: Int, all: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 15, weight: .semibold))
+            Text(all ? "All done for today" : "Done for today")
+                .font(.system(size: 15, weight: .semibold))
+            Spacer()
+            Text("\(count)")
+                .font(.system(size: 13, weight: .semibold))
+                .monospacedDigit()
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(Theme.muted)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
     @ViewBuilder
     private var toastView: some View {
         if let toast {
@@ -379,22 +410,34 @@ struct TodayView: View {
         }
     }
 
-    /// The next habit in list order without an answer for that day, wrapping round.
+    /// The next habit in the order on screen without an answer for that day, wrapping round.
     private func nextUnanswered(on day: Int, after id: PersistentIdentifier?) -> Habit? {
-        guard !habits.isEmpty else { return nil }
-        let start = id.flatMap { id in habits.firstIndex { $0.persistentModelID == id } } ?? -1
-        for step in 1...habits.count {
-            let habit = habits[(start + step) % habits.count]
+        let (open, done) = sections
+        let shown = open + done
+        guard !shown.isEmpty else { return nil }
+        let start = id.flatMap { id in shown.firstIndex { $0.persistentModelID == id } } ?? -1
+        for step in 1...shown.count {
+            let habit = shown[(start + step) % shown.count]
             if habit.entry(on: day) == nil { return habit }
         }
         return nil
     }
 
-    /// Dragging a habit to another place renumbers them all, so the order also holds on the Score
-    /// page and on the user's other devices.
-    private func move(from source: IndexSet, to destination: Int) {
-        var ordered = habits
-        ordered.move(fromOffsets: source, toOffset: destination)
+    /// The habits still unanswered today, then the ones answered today, each in the user's order.
+    private var sections: (open: [Habit], done: [Habit]) {
+        let open = habits.filter { $0.entry(on: today) == nil }
+        let done = habits.filter { $0.entry(on: today) != nil }
+        return (open, done)
+    }
+
+    /// Dragging a habit within its part of the list renumbers them all, so the order also holds on
+    /// the Score page and on the user's other devices. The habits of the other part keep their places.
+    private func move(_ part: [Habit], from source: IndexSet, to destination: Int) {
+        var reordered = part
+        reordered.move(fromOffsets: source, toOffset: destination)
+        let ids = Set(part.map(\.persistentModelID))
+        var next = reordered.makeIterator()
+        let ordered = habits.map { ids.contains($0.persistentModelID) ? next.next() ?? $0 : $0 }
         for (index, habit) in ordered.enumerated() where habit.sortOrder != index {
             habit.sortOrder = index
         }
