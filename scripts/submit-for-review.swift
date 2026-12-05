@@ -11,6 +11,15 @@
 //   swift scripts/submit-for-review.swift --whats-new 1.0.0 1.2.0
 //
 // prints the What's New it would use for 1.2.0 after 1.0.0, without calling App Store Connect.
+//
+// .github/workflows/release.yml also runs it after each TestFlight upload, to fill in What to Test with that
+// version's notes, under Features and Bug Fixes as in Cabs:
+//
+//   ASC_KEY_PATH=… ASC_KEY_ID=… ASC_ISSUER_ID=… swift scripts/submit-for-review.swift --what-to-test 1.4.2 1
+//
+//   swift scripts/submit-for-review.swift --what-to-test 1.4.2
+//
+// prints those notes without calling App Store Connect.
 
 import CryptoKit
 import Foundation
@@ -36,7 +45,8 @@ func isNewer(_ a: String, than b: String) -> Bool {
 
 /// What's New for `version`: the Features and Bug Fixes lines of every CHANGELOG.md release after `live` up to
 /// and including `version`, newest first, as plain text. Documentation and other sections aren't for users.
-func whatsNew(changelog: String, after live: String?, upTo version: String) -> String {
+/// With `headings`, the two kinds go under "Features" and "Bug Fixes", as TestFlight's What to Test shows them.
+func whatsNew(changelog: String, after live: String?, upTo version: String, headings: Bool = false) -> String {
     var features: [String] = [], fixes: [String] = []
     var release: String?
     var section: String?
@@ -63,8 +73,23 @@ func whatsNew(changelog: String, after live: String?, upTo version: String) -> S
             }
         }
     }
-    let notes = (features + fixes).joined(separator: "\n")
-    return notes.isEmpty ? "Small fixes and improvements." : notes
+    if features.isEmpty && fixes.isEmpty { return "Small fixes and improvements." }
+    guard headings else { return (features + fixes).joined(separator: "\n") }
+    let groups = [("Features", features), ("Bug Fixes", fixes)].filter { !$0.1.isEmpty }
+    return groups.map { ([$0.0] + $0.1).joined(separator: "\n") }.joined(separator: "\n\n")
+}
+
+/// The release CHANGELOG.md lists right before `version`, nil for the first.
+func release(before version: String, in changelog: String) -> String? {
+    changelog.matches(of: #/^## \[([0-9.]+)\]/#.anchorsMatchLineEndings())
+        .map { String($0.output.1) }
+        .filter { isNewer(version, than: $0) }
+        .max { isNewer($1, than: $0) }
+}
+
+/// What to Test for one TestFlight build: that version's notes alone.
+func whatToTest(changelog: String, version: String) -> String {
+    whatsNew(changelog: changelog, after: release(before: version, in: changelog), upTo: version, headings: true)
 }
 
 guard let changelog = try? String(contentsOfFile: "CHANGELOG.md", encoding: .utf8) else {
@@ -73,6 +98,10 @@ guard let changelog = try? String(contentsOfFile: "CHANGELOG.md", encoding: .utf
 
 if CommandLine.arguments.count == 4, CommandLine.arguments[1] == "--whats-new" {
     print(whatsNew(changelog: changelog, after: CommandLine.arguments[2], upTo: CommandLine.arguments[3]))
+    exit(0)
+}
+if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--what-to-test" {
+    print(whatToTest(changelog: changelog, version: CommandLine.arguments[2]))
     exit(0)
 }
 
@@ -137,6 +166,43 @@ let api = try AppStoreConnect(
 
 guard let appID = id(try await api.list("/v1/apps", query: ["filter[bundleId]": bundleID]).first) else {
     fail("App Store Connect has no app with the bundle ID \(bundleID)")
+}
+
+// After an upload: TestFlight's What to Test for that build. App Store Connect lists a build once it starts
+// processing it, a few minutes after the upload.
+if CommandLine.arguments.count == 4, CommandLine.arguments[1] == "--what-to-test" {
+    let version = CommandLine.arguments[2], build = CommandLine.arguments[3]
+    let notes = whatToTest(changelog: changelog, version: version)
+    print("What to Test for \(version) (\(build)):\n\(notes)\n")
+    var buildID: String?
+    for _ in 1...40 {
+        buildID = id(try await api.list("/v1/builds", query: [
+            "filter[app]": appID, "filter[preReleaseVersion.version]": version, "filter[version]": build,
+            "filter[preReleaseVersion.platform]": "IOS",
+        ]).first)
+        if buildID != nil { break }
+        print("Waiting for App Store Connect to list \(version) (\(build))…")
+        try await Task.sleep(for: .seconds(30))
+    }
+    guard let buildID else { fail("App Store Connect didn't list \(version) (\(build)) within 20 minutes") }
+    // The notes are in English: they go in each language the build already has, or in a new en-US one.
+    let localizations = try await api.list("/v1/builds/\(buildID)/betaBuildLocalizations").compactMap(id)
+    for localizationID in localizations {
+        try await api.call("PATCH", "/v1/betaBuildLocalizations/\(localizationID)", body: [
+            "data": ["type": "betaBuildLocalizations", "id": localizationID, "attributes": ["whatsNew": notes]] as JSON,
+        ])
+    }
+    if localizations.isEmpty {
+        try await api.call("POST", "/v1/betaBuildLocalizations", body: [
+            "data": [
+                "type": "betaBuildLocalizations",
+                "attributes": ["locale": "en-US", "whatsNew": notes],
+                "relationships": ["build": ["data": ["type": "builds", "id": buildID]]],
+            ] as JSON,
+        ])
+    }
+    print("TestFlight shows these notes with \(version) (\(build)).")
+    exit(0)
 }
 
 // The version on the App Store now, whose release notes users have already seen.

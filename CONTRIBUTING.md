@@ -63,7 +63,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 ### TestFlight
 
-Once switched on, [`release.yml`](.github/workflows/release.yml) also builds each released version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. If a step fails, fix the cause and re-run the failed job. It stays off until the repository variable `TESTFLIGHT` is `true`.
+Once switched on, [`release.yml`](.github/workflows/release.yml) also builds each released version, signs it and uploads it to App Store Connect, and TestFlight gives it to the Me group. [`scripts/submit-for-review.swift`](scripts/submit-for-review.swift) then fills in the build's What to Test with that version's Features and Bug Fixes from `CHANGELOG.md`, as Cabs does; `swift scripts/submit-for-review.swift --what-to-test 1.4.2` prints them. If a step fails, fix the cause and re-run the failed job. It stays off until the repository variable `TESTFLIGHT` is `true`.
 
 Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, and only on `main`. There is no approval step, so merging a release PR uploads it. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
 
