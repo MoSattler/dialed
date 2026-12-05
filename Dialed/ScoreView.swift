@@ -16,25 +16,21 @@ struct ScoreView: View {
         // Habits without answers are left out of the score.
         let standings = summaries.compactMap(\.1.standing)
         let overall = scoring.overall(standings)
-        let dialingInUntil = overall == nil ? scoring.overallStartDay(histories) : nil
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(dialingInUntil.map { "Dialing in until \(Day.dayAndMonth($0))" } ?? "All habits, last 4 weeks")
+                Text("All habits, last 4 weeks")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
 
                 if let overall {
                     hero(overall: overall, histories: histories)
-                } else if let dialingIn = scoring.dialingIn(standings), let start = dialingInUntil {
-                    dialingInHero(dialingIn, until: start, histories: histories)
                 } else {
                     Text(habits.isEmpty ? "No habits yet." : "No answers yet.")
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.muted)
                         .card()
                 }
-                // From the first answer on, also while every habit is still dialing in.
                 if !standings.isEmpty {
                     breakdown(summaries)
                 }
@@ -60,26 +56,6 @@ struct ScoreView: View {
                 Text("12 weeks ago")
                 Spacer()
                 Text("today")
-            }
-            .font(.system(size: 11))
-            .foregroundStyle(Theme.mutedOnDark)
-        }
-        .padding(20)
-        .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
-    }
-
-    /// Until a habit has finished its first 4 weeks: the habits dialing in, how they are doing so far,
-    /// and until when.
-    private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int, histories: [HabitHistory]) -> some View {
-        let verdict = scoring.verdict(dialingIn.soFar)
-        return VStack(alignment: .leading, spacing: 12) {
-            headline(score: dialingIn.score, colour: PaceScale.onDark(dialingIn.score), word: verdict.soFarTitle, note: nil)
-            // Day by day across the 4 weeks, so the line fills in as they pass.
-            TrendChart(values: scoring.dialingInTrend(histories, today: today), unit: "days", line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(dialingIn.score), dotBorder: Theme.ink)
-            HStack {
-                Text(Day.dayAndMonth(start - scoring.rules.windowDays + 1))
-                Spacer()
-                Text(Day.dayAndMonth(start))
             }
             .font(.system(size: 11))
             .foregroundStyle(Theme.mutedOnDark)
@@ -174,9 +150,7 @@ struct ScoreView: View {
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
         guard let ratio = summary.ratio else { return "\(habit.shortTargetText) · no answers yet" }
         let status: String
-        if let building = summary.building, let tier = summary.tier {
-            status = "\(tier.soFarTitle.lowercased()) · joins \(Day.dayAndMonth(building.joinsOverall))"
-        } else if Scoring.percent(ratio) > 100 {
+        if Scoring.percent(ratio) > 100 {
             status = "counts as 100%"
         } else if summary.tier == .onPace {
             status = "on target"

@@ -35,8 +35,8 @@ public enum TargetPeriod: String, Sendable, CaseIterable {
 /// One habit's answers, with days as whole numbers (any fixed day count works, as long as
 /// consecutive calendar days differ by one).
 ///
-/// A habit counts from its first answer, so a habit without answers has no score yet. Its first
-/// 4 weeks it is building; see `Standing`.
+/// A habit counts from its first answer, so a habit without answers has no score yet. From then
+/// on it is judged like any other: days before the first answer count as not done.
 public struct HabitHistory: Sendable, Equatable {
     /// Times per day the target asks for, for example 5.0 / 7 for five times a week.
     public var ratePerDay: Double
@@ -87,21 +87,12 @@ public enum Verdict: Sendable, Equatable {
     case needsToImprove
 }
 
-/// Where a habit stands at the end of a day.
-///
-/// The ratio always counts the whole window. In a habit's first 4 weeks part of the window lies
-/// before its first answer, so the ratio grows as the weeks pass. Until then the habit is building:
-/// its tier is judged on the days since the first answer, and it is left out of the overall score.
+/// Where a habit stands at the end of a day: the 4-week percentage and its tier. A new habit is
+/// judged the same way, so its percentage grows over its first 4 weeks.
 public struct Standing: Sendable, Equatable {
     /// Times done divided by what the target asks for over the whole window.
     public var ratio: Double
-    /// Times done divided by what the target asks for on the days since the first answer: the pace so
-    /// far, which is where the percentage lands if that pace holds. It gives the tier. The same as
-    /// `ratio` once the first 4 weeks are complete.
-    public var ratioSoFar: Double
     public var tier: Tier
-    /// The window still reaches back before the first answer.
-    public var isBuilding: Bool
 }
 
 /// What one day looks like in a week strip or month grid.
@@ -135,13 +126,10 @@ public struct TrendStretch: Sendable, Equatable {
 
 /// How a habit's percentage has moved, for drawing it as a line.
 public struct HabitTrend: Sendable, Equatable {
-    /// The ratio at each step, oldest first. Nil before the first answer and after today.
+    /// The ratio at the end of each week, oldest first. Nil before the first answer.
     public var values: [Double?]
-    /// The same line cut into stretches that each stay in one tier, for drawing it in their colours.
+    /// The same line cut into stretches that each stay in one tier.
     public var stretches: [TrendStretch]
-    /// In the habit's first 4 weeks the steps are their days, so the line fills in as they pass.
-    /// After that they are weeks.
-    public var isDaily: Bool
 }
 
 public struct Scoring: Sendable {
@@ -160,14 +148,7 @@ public struct Scoring: Sendable {
         let firstDay = lastDay - length + 1
         let done = (max(firstDay, startDay)...lastDay).filter { history.doneDays.contains($0) }.count
         let ratio = Double(done) / (history.ratePerDay * Double(length))
-        guard startDay > firstDay else {
-            return Standing(ratio: ratio, ratioSoFar: ratio, tier: tier(ratio), isBuilding: false)
-        }
-        // Building: the times done since the first answer against the exact share the target asks for
-        // in those days. Three a week, done once in its first 6 days, is 1 of 2.57: 39%.
-        let owed = history.ratePerDay * Double(lastDay - startDay + 1)
-        let ratioSoFar = Double(done) / owed
-        return Standing(ratio: ratio, ratioSoFar: ratioSoFar, tier: tier(ratioSoFar), isBuilding: true)
+        return Standing(ratio: ratio, tier: tier(ratio))
     }
 
     /// Where the habit stands at the end of `day`. An unanswered day counts as not done.
@@ -190,18 +171,6 @@ public struct Scoring: Sendable {
         standing(history.answering(today, done: done), endOf: today)!
     }
 
-    /// The day a habit's first 4 weeks are complete and it joins the overall score, whether or not
-    /// that day is answered yet. Nil before its first answer.
-    public func firstDayInOverall(_ history: HabitHistory) -> Int? {
-        history.startDay.map { $0 + rules.windowDays - 1 }
-    }
-
-    /// The day the overall score starts: when the first habit has finished its first 4 weeks.
-    /// Nil before any answer.
-    public func overallStartDay(_ histories: [HabitHistory]) -> Int? {
-        histories.compactMap(firstDayInOverall).min()
-    }
-
     public func tier(_ ratio: Double) -> Tier {
         if ratio >= 1 - epsilon { return .onPace }
         if ratio >= rules.floor - epsilon { return .okay }
@@ -217,7 +186,8 @@ public struct Scoring: Sendable {
         let firstDay = max(lastDay - length + 1, startDay)
         guard firstDay <= lastDay else { return (0, 0) }
         let done = (firstDay...lastDay).filter { history.doneDays.contains($0) }.count
-        return (done, history.ratePerDay * Double(lastDay - firstDay + 1))
+        // The whole window, as for the percentage, also for a habit younger than 4 weeks.
+        return (done, history.ratePerDay * Double(length))
     }
 
     public func dayState(_ history: HabitHistory, day: Int) -> DayState {
@@ -255,20 +225,9 @@ public struct Scoring: Sendable {
         chain(history.answering(today, done: done), today: today)
     }
 
-    /// The average of the habits past their first 4 weeks, each counting for at most 100%. Nil when
-    /// there are none. A habit still building is left out, as its percentage is still growing.
+    /// The average of the habits with answers, each counting for at most 100%. Nil when there are none.
     public func overall(_ standings: [Standing]) -> Double? {
-        average(standings.filter { !$0.isBuilding }.map(\.ratio))
-    }
-
-    /// Until a habit has finished its first 4 weeks, the overall score is dialing in: the average of
-    /// the habits still in them, each counting for at most 100%. The score counts their full 4 weeks,
-    /// so it grows as theirs do. `soFar` counts the days since each first answer and gives the verdict
-    /// so far. Nil when there are none.
-    public func dialingIn(_ standings: [Standing]) -> (score: Double, soFar: Double)? {
-        let building = standings.filter(\.isBuilding)
-        guard let score = average(building.map(\.ratio)), let soFar = average(building.map(\.ratioSoFar)) else { return nil }
-        return (score, soFar)
+        average(standings.map(\.ratio))
     }
 
     /// Each counts for at most 100%, so a strong habit can't hide a weak one.
@@ -301,37 +260,23 @@ public struct Scoring: Sendable {
         weeklyStandings(history, today: today, weeks: weeks).map { $0?.ratio }
     }
 
-    /// Where the habit stood at the end of each day of its first 4 weeks, from its first answer to
-    /// the day it joins the overall score. Today's is the current one; later days are nil. Empty
-    /// before the first answer.
-    func dialingInStandings(_ history: HabitHistory, today: Int) -> [Standing?] {
-        guard let first = history.startDay, let last = firstDayInOverall(history) else { return [] }
-        return (first...last).map { day in
-            guard day <= today else { return nil }
-            return day == today ? currentStanding(history, today: today) : standing(history, endOf: day)
-        }
-    }
-
-    /// A habit's trend line: day by day across its first 4 weeks while it is dialing in, so there is
-    /// a line from the second day on, then week by week over the last `weeks` weeks.
+    /// A habit's trend line over the last `weeks` weeks.
     public func habitTrend(_ history: HabitHistory, today: Int, weeks: Int = 12) -> HabitTrend {
-        let isDaily = currentStanding(history, today: today)?.isBuilding == true
-        let standings = isDaily ? dialingInStandings(history, today: today) : weeklyStandings(history, today: today, weeks: weeks)
-        return HabitTrend(values: standings.map { $0?.ratio }, stretches: stretches(standings), isDaily: isDaily)
+        let standings = weeklyStandings(history, today: today, weeks: weeks)
+        return HabitTrend(values: standings.map { $0?.ratio }, stretches: stretches(standings))
     }
 
     /// The line through `standings` cut into stretches that each stay in one tier, oldest first.
-    /// Between two steps the line is straight, and it changes tier where the ratio that gives the
-    /// tier crosses the floor or the target. In a habit's first 4 weeks that is the ratio on the days
-    /// so far, so a start on pace is not drawn as below while its percentage still grows.
+    /// Between two steps the line is straight, and it changes tier where it crosses the floor or the
+    /// target.
     private func stretches(_ standings: [Standing?]) -> [TrendStretch] {
         var stretches: [TrendStretch] = []
         for index in standings.indices.dropFirst() {
             guard let from = standings[index - 1], let to = standings[index] else { continue }
-            let change = to.ratioSoFar - from.ratioSoFar
+            let change = to.ratio - from.ratio
             // How far along this step each threshold is crossed, in order.
             let crossings = [rules.floor, 1.0]
-                .map { ($0 - from.ratioSoFar) / change }
+                .map { ($0 - from.ratio) / change }
                 .filter { $0.isFinite && $0 > epsilon && $0 < 1 - epsilon }
                 .sorted()
             let cuts = [0] + crossings + [1]
@@ -342,31 +287,19 @@ public struct Scoring: Sendable {
                     fromRatio: from.ratio + (to.ratio - from.ratio) * start,
                     toPosition: Double(index - 1) + end,
                     toRatio: from.ratio + (to.ratio - from.ratio) * end,
-                    tier: tier(from.ratioSoFar + change * middle)
+                    tier: tier(from.ratio + change * middle)
                 ))
             }
         }
         return stretches
     }
 
-    /// The overall score at the end of each of the last `weeks` weeks, oldest first, over the
-    /// habits past their first 4 weeks by then. Nil where there were none.
+    /// The overall score at the end of each of the last `weeks` weeks, oldest first, over the habits
+    /// answered by then. Nil where there were none.
     public func overallTrend(_ histories: [HabitHistory], today: Int, weeks: Int = 12) -> [Double?] {
         let standings = histories.map { weeklyStandings($0, today: today, weeks: weeks) }
         return (0..<weeks).map { index in
             overall(standings.compactMap { $0[index] })
-        }
-    }
-
-    /// While dialing in: the dialing-in score at the end of each day from the first answer to the day
-    /// the overall score starts, so 4 weeks in all. Today's value is the current one; later days are
-    /// nil. Empty before any answer.
-    public func dialingInTrend(_ histories: [HabitHistory], today: Int) -> [Double?] {
-        guard let first = histories.compactMap(\.startDay).min(), let start = overallStartDay(histories) else { return [] }
-        return (first...start).map { day in
-            guard day <= today else { return nil }
-            let standings = histories.compactMap { day == today ? currentStanding($0, today: today) : standing($0, endOf: day) }
-            return dialingIn(standings)?.score
         }
     }
 

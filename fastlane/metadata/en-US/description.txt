@@ -18,9 +18,6 @@ A habit's page shows where you'd stand if you do it today and if you leave it, t
 ONE SCORE FOR EVERYTHING
 The gauge on Today averages all your habits. The Score tab breaks it down by habit.
 
-A FAIR START
-A new habit spends its first 4 weeks dialing in. Until then it says Great start, Good start or Slow start, instead of judging you on a month you haven't had yet.
-
 ONE REMINDER
 If you want it, one notification at 21:00 reminds you to check in.
 
