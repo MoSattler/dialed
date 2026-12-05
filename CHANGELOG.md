@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/MoSattler/dialed/compare/v1.4.0...v1.4.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* opening another habit on Today no longer jumps or overlaps the cards around it ([779968c](https://github.com/MoSattler/dialed/commit/779968c1c76a4ad9e519bc901633d4633c2c7cdd))
+
 ## [1.4.0](https://github.com/MoSattler/dialed/compare/v1.3.0...v1.4.0) (2026-12-05)
 
 
