@@ -231,7 +231,7 @@ struct TodayView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
-                    .foregroundStyle(verdict.colorOnDark)
+                    .foregroundStyle(PaceScale.onDark(value))
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")

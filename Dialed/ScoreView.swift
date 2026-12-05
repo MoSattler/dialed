@@ -54,8 +54,8 @@ struct ScoreView: View {
         let hasTwelveWeeks = histories.contains { ($0.startDay ?? today) <= today - 77 }
         let twelveWeeksAgo: Double? = hasTwelveWeeks ? trend.first ?? nil : nil
         return VStack(alignment: .leading, spacing: 12) {
-            headline(score: overall, verdict: verdict, word: verdict.title, note: twelveWeeksAgo.map { change(from: $0, to: overall) })
-            TrendChart(values: trend, line: .white, target: Theme.mutedOnDark, dot: verdict.colorOnDark, dotBorder: Theme.ink)
+            headline(score: overall, colour: PaceScale.onDark(overall), word: verdict.title, note: twelveWeeksAgo.map { change(from: $0, to: overall) })
+            TrendChart(values: trend, line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(overall), dotBorder: Theme.ink)
             HStack {
                 Text("12 weeks ago")
                 Spacer()
@@ -73,9 +73,9 @@ struct ScoreView: View {
     private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int, histories: [HabitHistory]) -> some View {
         let verdict = scoring.verdict(dialingIn.soFar)
         return VStack(alignment: .leading, spacing: 12) {
-            headline(score: dialingIn.score, verdict: verdict, word: verdict.soFarTitle, note: nil)
+            headline(score: dialingIn.score, colour: PaceScale.onDark(dialingIn.soFar), word: verdict.soFarTitle, note: nil)
             // Day by day across the 4 weeks, so the line fills in as they pass.
-            TrendChart(values: scoring.dialingInTrend(histories, today: today), unit: "days", line: .white, target: Theme.mutedOnDark, dot: verdict.colorOnDark, dotBorder: Theme.ink)
+            TrendChart(values: scoring.dialingInTrend(histories, today: today), unit: "days", line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(dialingIn.soFar), dotBorder: Theme.ink)
             HStack {
                 Text(Day.dayAndMonth(start - scoring.rules.windowDays + 1))
                 Spacer()
@@ -88,19 +88,20 @@ struct ScoreView: View {
         .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
     }
 
-    /// The big percentage, and on the right its verdict in words, with a note under it.
-    private func headline(score: Double, verdict: Verdict, word: String, note: String?) -> some View {
+    /// The big percentage, and on the right its verdict in words, with a note under it, in the colour
+    /// of the number that decides the verdict.
+    private func headline(score: Double, colour: Color, word: String, note: String?) -> some View {
         HStack(alignment: .bottom) {
             Text("\(Scoring.percent(score))%")
                 .font(Theme.title(56))
-                .foregroundStyle(verdict.colorOnDark)
+                .foregroundStyle(colour)
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 HStack(spacing: 6) {
-                    Circle().fill(verdict.colorOnDark).frame(width: 8, height: 8)
+                    Circle().fill(colour).frame(width: 8, height: 8)
                     Text(word)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(verdict.colorOnDark)
+                        .foregroundStyle(colour)
                 }
                 if let note {
                     Text(note)
@@ -146,7 +147,7 @@ struct ScoreView: View {
                                 .font(Theme.title(17))
                                 .foregroundStyle(summary.percentColor)
                         }
-                        PaceBar(ratio: summary.ratio ?? 0, tier: summary.tier, floor: scoring.rules.floor)
+                        PaceBar(ratio: summary.ratio ?? 0, colourRatio: summary.colourRatio, floor: scoring.rules.floor)
                         Text(detail(habit, summary))
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.muted)

@@ -42,6 +42,79 @@ enum Theme {
     }
 }
 
+/// The colour of a percentage, from 0% to 100%: red, orange, yellow, green, then blue at 100% and above.
+/// Blended in Oklab, so the steps between colours look even. Every screen colours a number with it, so a
+/// slightly better number looks slightly different. The tier words stay with their thresholds.
+enum PaceScale {
+    private static let stops: [(at: Double, hex: UInt32)] = [
+        (0, 0xC0392B), (0.55, 0xE0701A), (0.75, 0xE8B21A), (0.9, 0x1A9C8C), (1, 0x1F4FD1),
+    ]
+
+    /// Fill colour, for day cells, bars and lines.
+    static func fill(_ ratio: Double) -> Color { color(oklab(ratio)) }
+
+    /// For text on a white card: darkened where the fill is too light to read.
+    static func text(_ ratio: Double) -> Color {
+        var lab = oklab(ratio)
+        lab.l = min(lab.l, 0.52)
+        return color(lab)
+    }
+
+    /// For the dark cards: lightened where the fill is too dark to read.
+    static func onDark(_ ratio: Double) -> Color {
+        var lab = oklab(ratio)
+        lab.l = max(lab.l, 0.8)
+        return color(lab)
+    }
+
+    /// For a number written on the fill: white on the darker colours, ink on the lighter ones.
+    static func textOnFill(_ ratio: Double) -> Color {
+        oklab(ratio).l < 0.6 ? .white : Theme.ink
+    }
+
+    private struct Lab { var l: Double; var a: Double; var b: Double }
+
+    private static func oklab(_ ratio: Double) -> Lab {
+        let p = min(max(ratio, 0), 1)
+        guard let upper = stops.firstIndex(where: { $0.at >= p }), upper > 0 else { return oklab(hex: stops[0].hex) }
+        let (from, to) = (stops[upper - 1], stops[upper])
+        let t = (p - from.at) / (to.at - from.at)
+        let (a, b) = (oklab(hex: from.hex), oklab(hex: to.hex))
+        return Lab(l: a.l + (b.l - a.l) * t, a: a.a + (b.a - a.a) * t, b: a.b + (b.b - a.b) * t)
+    }
+
+    private static func oklab(hex: UInt32) -> Lab {
+        func linear(_ c: UInt32) -> Double {
+            let v = Double(c) / 255
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        let r = linear((hex >> 16) & 0xFF), g = linear((hex >> 8) & 0xFF), b = linear(hex & 0xFF)
+        let l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+        let m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+        let s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+        return Lab(
+            l: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            a: 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            b: 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+        )
+    }
+
+    private static func color(_ lab: Lab) -> Color {
+        let l = pow(lab.l + 0.3963377774 * lab.a + 0.2158037573 * lab.b, 3)
+        let m = pow(lab.l - 0.1055613458 * lab.a - 0.0638541728 * lab.b, 3)
+        let s = pow(lab.l - 0.0894841775 * lab.a - 1.2914855480 * lab.b, 3)
+        func gamma(_ v: Double) -> Double {
+            let c = min(max(v, 0), 1)
+            return c <= 0.0031308 ? 12.92 * c : 1.055 * pow(c, 1 / 2.4) - 0.055
+        }
+        return Color(
+            red: gamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+            green: gamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+            blue: gamma(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+        )
+    }
+}
+
 extension Tier {
     /// What the tier is called on every screen, for a habit and for the overall score.
     var title: String {
