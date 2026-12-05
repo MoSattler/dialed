@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import DialedCore
 
-/// One day in a week strip. The fill says where the habit stood at the end of that day, on the colour
+/// One day in a week strip. The fill is the 4-week percentage at the end of that day, on the colour
 /// scale from 0% to 100%; a thin inner line says the habit was done.
 struct DayCell: View {
     let state: DayState
@@ -12,7 +12,7 @@ struct DayCell: View {
     var body: some View {
         let shape = UnevenRoundedRectangle(cornerRadii: corners)
         shape
-            .fill(state.pace.map(PaceScale.fill) ?? Theme.track)
+            .fill(state.ratio.map(PaceScale.fill) ?? Theme.track)
             .overlay {
                 if state.done {
                     shape.stroke(Color.white.opacity(0.9), lineWidth: 1.5).padding(2.75)
@@ -65,10 +65,9 @@ struct PaceBar: View {
 }
 
 /// The overall score as a dial on the dark card, to scale and in parts: 20 parts from 0% on the left to
-/// 100% on the right, each in the colour of its own percentage, lit up to the score. While every habit is
-/// still dialing in, it shows how they are doing so far, their pace, capped at 100%.
+/// 100% on the right, each in the colour of its own percentage, lit up to the score shown beside it.
 struct ScoreGauge: View {
-    /// The overall score, or while every habit is still dialing in, how they are doing so far.
+    /// The overall score shown beside it.
     let overall: Double
 
     private let parts = 20
@@ -109,8 +108,8 @@ struct ScoreGauge: View {
 /// the first answer have no score and stay empty.
 struct TrendChart: View {
     let values: [Double?]
-    /// A habit's line in stretches (`HabitTrend.stretches`), drawn in the colours of its pace instead of
-    /// `line`.
+    /// A habit's line in stretches (`HabitTrend.stretches`), drawn in the colours of its percentage instead
+    /// of `line`.
     var stretches: [TrendStretch]?
     /// What one value stands for, for VoiceOver.
     var unit = "weeks"
@@ -128,14 +127,14 @@ struct TrendChart: View {
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                 .foregroundStyle(target)
             if let stretches {
-                // Each stretch in short pieces, each a line of its own in the colour of its pace.
+                // Each stretch in short pieces, each a line of its own in the colour of its percentage.
                 ForEach(Array(pieces(of: stretches).enumerated()), id: \.offset) { index, piece in
                     LineMark(x: .value("Week", piece.fromPosition), y: .value("Score", piece.fromRatio), series: .value("Piece", index))
                         .lineStyle(lineStyle)
-                        .foregroundStyle(PaceScale.fill((piece.fromPace + piece.toPace) / 2))
+                        .foregroundStyle(PaceScale.fill((piece.fromRatio + piece.toRatio) / 2))
                     LineMark(x: .value("Week", piece.toPosition), y: .value("Score", piece.toRatio), series: .value("Piece", index))
                         .lineStyle(lineStyle)
-                        .foregroundStyle(PaceScale.fill((piece.fromPace + piece.toPace) / 2))
+                        .foregroundStyle(PaceScale.fill((piece.fromRatio + piece.toRatio) / 2))
                 }
             } else {
                 ForEach(Array(values.enumerated()), id: \.offset) { index, value in
@@ -179,9 +178,7 @@ struct TrendChart: View {
                     fromRatio: along(stretch.fromRatio, stretch.toRatio, start),
                     toPosition: along(stretch.fromPosition, stretch.toPosition, end),
                     toRatio: along(stretch.fromRatio, stretch.toRatio, end),
-                    tier: stretch.tier,
-                    fromPace: along(stretch.fromPace, stretch.toPace, start),
-                    toPace: along(stretch.fromPace, stretch.toPace, end)
+                    tier: stretch.tier
                 )
             }
         }

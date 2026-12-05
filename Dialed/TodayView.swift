@@ -209,13 +209,14 @@ struct TodayView: View {
     }
 
     /// The dark card that opens the Score tab: the gauge, a caption, the percentage and its verdict.
-    /// While dialing in, the verdict and the gauge go by how the habits are doing so far.
+    /// The gauge and the colour show the percentage; while dialing in, the verdict's words go by how the
+    /// habits are doing so far.
     private func scoreLink(caption: String, score: Double, verdictOn value: Double, soFar: Bool = false) -> some View {
         let verdict = scoring.verdict(value)
         let word = soFar ? verdict.soFarTitle : verdict.title
         return Button(action: openScore) {
             HStack(spacing: 14) {
-                ScoreGauge(overall: value)
+                ScoreGauge(overall: score)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(caption)
                         .font(.system(size: 13, weight: .medium))
@@ -231,7 +232,7 @@ struct TodayView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
-                    .foregroundStyle(PaceScale.onDark(value))
+                    .foregroundStyle(PaceScale.onDark(score))
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")

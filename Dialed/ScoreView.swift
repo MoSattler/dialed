@@ -73,9 +73,9 @@ struct ScoreView: View {
     private func dialingInHero(_ dialingIn: (score: Double, soFar: Double), until start: Int, histories: [HabitHistory]) -> some View {
         let verdict = scoring.verdict(dialingIn.soFar)
         return VStack(alignment: .leading, spacing: 12) {
-            headline(score: dialingIn.score, colour: PaceScale.onDark(dialingIn.soFar), word: verdict.soFarTitle, note: nil)
+            headline(score: dialingIn.score, colour: PaceScale.onDark(dialingIn.score), word: verdict.soFarTitle, note: nil)
             // Day by day across the 4 weeks, so the line fills in as they pass.
-            TrendChart(values: scoring.dialingInTrend(histories, today: today), unit: "days", line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(dialingIn.soFar), dotBorder: Theme.ink)
+            TrendChart(values: scoring.dialingInTrend(histories, today: today), unit: "days", line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(dialingIn.score), dotBorder: Theme.ink)
             HStack {
                 Text(Day.dayAndMonth(start - scoring.rules.windowDays + 1))
                 Spacer()
@@ -147,7 +147,7 @@ struct ScoreView: View {
                                 .font(Theme.title(17))
                                 .foregroundStyle(summary.percentColor)
                         }
-                        PaceBar(ratio: summary.ratio ?? 0, colourRatio: summary.colourRatio, floor: scoring.rules.floor)
+                        PaceBar(ratio: summary.ratio ?? 0, colourRatio: summary.ratio, floor: scoring.rules.floor)
                         Text(detail(habit, summary))
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.muted)

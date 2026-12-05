@@ -35,11 +35,11 @@ Colour follows the number, on one scale from 0% to 100%: ten colours spaced even
 | Dialed in | 90% to 99% | 85% to 99% |
 | Drifting | below 90% | below 85% |
 
-On dark cards the colours are lightened, and text on white cards darkened, so they stay readable. The gauge on Today is the same scale in 20 parts, lit up to the score.
+On dark cards the colours are lightened, and text on white cards darkened, so they stay readable. The gauge on Today is the same scale in 20 parts, lit up to the percentage shown. Colour always follows the percentage shown, never the pace so far; only the words use the pace in a habit's first 4 weeks.
 
 ## Day cells
 
-- **Fill:** where the habit stood at the end of that day, on the colour scale above. In its first 4 weeks that is its pace so far.
+- **Fill:** the 4-week percentage at the end of that day, on the colour scale above, also in a habit's first 4 weeks.
 - **Border:** the habit was done that day. A rest day has no border.
 - **Unanswered:** light grey. Today, before it is answered, has a dashed outline on Habit detail and Welcome.
 
