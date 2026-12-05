@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/MoSattler/dialed/compare/v1.5.0...v1.6.0) (2026-12-05)
+
+
+### Features
+
+* the colour scale is ten colours spread evenly from 0% to 100% ([79d1c70](https://github.com/MoSattler/dialed/commit/79d1c7043ed7555beb5452d27fc5abe67e863ed5))
+
 ## [1.5.0](https://github.com/MoSattler/dialed/compare/v1.4.5...v1.5.0) (2026-12-05)
 
 
