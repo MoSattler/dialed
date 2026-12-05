@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0](https://github.com/MoSattler/dialed/compare/v1.3.0...v1.4.0) (2026-12-05)
+
+
+### Features
+
+* tap an open habit again to close it ([e1283ad](https://github.com/MoSattler/dialed/commit/e1283ad6b3b462fab5f6e53afd8620da09932074))
+
+
+### Bug Fixes
+
+* Today is one list in your order again, without a graph under each habit ([5e9a0b9](https://github.com/MoSattler/dialed/commit/5e9a0b9c1a9ba5ebdb13dfb17ec5ac9a1f5c978a))
+
 ## [1.3.0](https://github.com/MoSattler/dialed/compare/v1.2.1...v1.3.0) (2026-12-05)
 
 
