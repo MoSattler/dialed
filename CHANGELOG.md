@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/MoSattler/dialed/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* colours and the gauge follow the percentage shown, not the pace so far ([d1cc4ed](https://github.com/MoSattler/dialed/commit/d1cc4ed872d65ce7b0eec8cac0d77ee5e23c34ff))
+
 ## [1.6.0](https://github.com/MoSattler/dialed/compare/v1.5.0...v1.6.0) (2026-12-05)
 
 
