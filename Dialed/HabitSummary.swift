@@ -17,9 +17,7 @@ struct HabitSummary {
     let chainIfYes: Int
     let chainIfNo: Int
     let floorPercent: Int
-    /// In its first 4 weeks: which of them today falls in, and the day it joins the overall score.
-    let building: (week: Int, joinsOverall: Int)?
-    /// How the percentage has moved: over the last 12 weeks, or day by day in its first 4.
+    /// How the percentage has moved over the last 12 weeks.
     let trend: HabitTrend
 
     init(habit: Habit, today: Int, scoring: Scoring) {
@@ -37,11 +35,6 @@ struct HabitSummary {
         chainIfNo = scoring.chain(history, today: today, ifDone: false)
         floorPercent = Scoring.percent(scoring.rules.floor)
         trend = scoring.habitTrend(history, today: today)
-        if standing?.isBuilding == true, let startDay = history.startDay, let joinsOverall = scoring.firstDayInOverall(history) {
-            building = (week: (today - startDay) / 7 + 1, joinsOverall: joinsOverall)
-        } else {
-            building = nil
-        }
     }
 
     /// Nil until the habit's first answer. In its first 4 weeks it counts all 4, so it grows.
@@ -63,24 +56,16 @@ struct HabitSummary {
         days > 0 ? "\(days)-day chain" : "No chain yet"
     }
 
-    /// "20 done, pace 19.3", "Dialing in, week 2 of 4", or "No answers yet".
+    /// "20 done, pace 19.3", or "No answers yet".
     var progressText: String {
         if isNew { return "No answers yet" }
-        if let building { return "Dialing in, week \(building.week) of 4" }
         return "\(done) done, pace \(HabitSummary.tidy(pace))"
     }
 
-    /// "24-day chain · 20 done, pace 19.3", "10-day chain · week 2 of 4", or "No answers yet".
+    /// "24-day chain · 20 done, pace 19.3", or "No answers yet".
     var statLine: String {
         if isNew { return progressText }
-        if let building { return "\(chainText) · week \(building.week) of 4" }
         return "\(chainText) · \(progressText)"
-    }
-
-    /// For a habit in its first 4 weeks: "Great start. Joins your score on 18 December."
-    var buildingNote: String? {
-        guard let building, let tier else { return nil }
-        return "\(tier.soFarTitle). Joins your score on \(Day.dayAndMonth(building.joinsOverall))."
     }
 
     /// One decimal at most, without a trailing ".0".

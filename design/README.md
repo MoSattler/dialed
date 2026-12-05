@@ -23,7 +23,7 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 - **Floor:** 90% of the target.
 - **Answers:** Yes or No per day, plus Erase. There is no Skip.
 - **Overall score:** the average of all habits, each capped at 100%, so it tops out at 100%. A single habit still shows its real number above 100%.
-- **Words:** one set for each habit and the overall score. A habit is Locked in at 100% or more, Dialed in from the floor, and Drifting below it. The overall score is Dialed in from 85%. In its first 4 weeks a habit is Dialing in.
+- **Words:** one set for each habit and the overall score. A habit is Locked in at 100% or more, Dialed in from the floor, and Drifting below it. The overall score is Dialed in from 85%.
 
 ## Colour coding, the same on every screen
 
@@ -35,11 +35,11 @@ Colour follows the number, on one scale from 0% to 100%: maroon, red, vermilion,
 | Dialed in | 90% to 99% | 85% to 99% |
 | Drifting | below 90% | below 85% |
 
-On dark cards the colours are lightened, and text on white cards darkened, so they stay readable. The gauge on Today is the same scale in 20 parts, lit up to the percentage shown. Colour always follows the percentage shown, never the pace so far; only the words use the pace in a habit's first 4 weeks.
+On dark cards the colours are lightened, and text on white cards darkened, so they stay readable. The gauge on Today is the same scale in 20 parts, lit up to the percentage shown. Colour always follows the percentage shown.
 
 ## Day cells
 
-- **Fill:** the 4-week percentage at the end of that day, on the colour scale above, also in a habit's first 4 weeks.
+- **Fill:** the 4-week percentage at the end of that day, on the colour scale above.
 - **Border:** the habit was done that day. A rest day has no border.
 - **Unanswered:** light grey. Today, before it is answered, has a dashed outline on Habit detail and Welcome.
 
@@ -70,6 +70,6 @@ Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance swit
 ## Open points
 
 - The canvas predates the name Dialed. It still shows the old words (Spectacular, On track and Needs to improve for the overall score; on pace, okay and below for a habit), the old icon, the Today score card without its gauge, and longer explanations than the app has. The app keeps its words short and leaves the meaning to the numbers and colours.
-- A habit's first 4 weeks are not on the canvas. The app shows them as Dialing in: the percentage counts all 4 weeks and grows as they pass, and the colour says whether the habit is on pace for the days so far, so a low percentage can be blue. It joins the overall score once the 4 weeks are complete; see the root README. Until the first habit does, the Today score card and the Score page show the average of the habits dialing in and say Dialing in until the day the first one is done. Its colour and gauge say how they are doing so far, and its words say it plainly: Great start, Good start or Slow start.
-- Habit detail's 12-week trend takes the colours above, changing where it crosses the floor or the target. In a habit's first 4 weeks it shows those 4 weeks day by day instead, so there is a line from the second day, coloured by the days so far, like the day cells.
+- A new habit is judged like any other: its 4-week percentage counts the whole 4 weeks, so it starts low and climbs, and it is in the overall score from its first answer. The app once had a separate start period (Dialing in, with Great start, Good start and Slow start); it was removed.
+- Habit detail's 12-week trend takes the colours above.
 - The per-habit floor (90%) and the overall score's Dialed in threshold (85%) differ, so Dialed in means slightly different numbers in the two places.

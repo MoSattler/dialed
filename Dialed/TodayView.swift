@@ -195,25 +195,19 @@ struct TodayView: View {
         .card()
     }
 
-    /// The overall score, from the first answer on. Until a habit has finished dialing in, the card
-    /// shows the habits dialing in, how they are doing so far, and until when.
+    /// The overall score, from the first answer on.
     @ViewBuilder
     private var scoreCard: some View {
         // Habits without answers are left out of the score.
         let standings = habits.compactMap { scoring.currentStanding($0.history, today: today) }
         if let overall = scoring.overall(standings) {
-            scoreLink(caption: "All habits, last 4 weeks", score: overall, verdictOn: overall)
-        } else if let dialingIn = scoring.dialingIn(standings), let start = scoring.overallStartDay(habits.map(\.history)) {
-            scoreLink(caption: "Dialing in until \(Day.dayAndMonth(start))", score: dialingIn.score, verdictOn: dialingIn.soFar, soFar: true)
+            scoreLink(caption: "All habits, last 4 weeks", score: overall)
         }
     }
 
     /// The dark card that opens the Score tab: the gauge, a caption, the percentage and its verdict.
-    /// The gauge and the colour show the percentage; while dialing in, the verdict's words go by how the
-    /// habits are doing so far.
-    private func scoreLink(caption: String, score: Double, verdictOn value: Double, soFar: Bool = false) -> some View {
-        let verdict = scoring.verdict(value)
-        let word = soFar ? verdict.soFarTitle : verdict.title
+    private func scoreLink(caption: String, score: Double) -> some View {
+        let word = scoring.verdict(score).title
         return Button(action: openScore) {
             HStack(spacing: 14) {
                 ScoreGauge(overall: score)

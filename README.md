@@ -35,7 +35,6 @@ A streak breaks the day you miss. Dialed asks something else: are you keeping th
 - **A chain that survives rest days.** The chain holds on any day you did it, or stayed at 90% or more without it. Rest while you're on pace, and it keeps growing.
 - **Know what today is worth.** A habit's page shows where you'd stand if you do it today and if you leave it, the last 4 weeks, and how the number has moved over 12 weeks.
 - **One score for everything.** The gauge on Today averages all your habits. The Score page breaks it down by habit.
-- **A fair start.** A new habit spends its first 4 weeks dialing in. Until then it says Great start, Good start or Slow start, instead of judging you on a month you haven't had yet.
 - **One reminder.** If you want it, one notification at 21:00 reminds you to check in, and the app icon shows how many habits are left to answer today.
 - **Yours alone.** No account, no ads, no tracking. Your habits are stored on your iPhone. If you turn on iCloud sync, they sync through your own iCloud account to your other iPhones.
 
