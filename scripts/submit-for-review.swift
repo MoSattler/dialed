@@ -2,11 +2,12 @@
 // (https://developer.apple.com/documentation/appstoreconnectapi). .github/workflows/submit.yml runs it when
 // started by hand:
 //
-//   ASC_KEY_PATH=AuthKey.p8 ASC_KEY_ID=… ASC_ISSUER_ID=… [VERSION=1.2.0] swift scripts/submit-for-review.swift
+//   ASC_KEY_PATH=AuthKey.p8 ASC_KEY_ID=… ASC_ISSUER_ID=… [VERSION=1.2.0] [WHATS_NEW=…] swift scripts/submit-for-review.swift
 //
 // Without VERSION it takes the newest version uploaded to TestFlight. It makes that version the app's editable
 // App Store version with its newest processed build, sets What's New from CHANGELOG.md (every release since the
-// version on the App Store) and submits it, to be released as soon as Apple approves it.
+// version on the App Store) and submits it, to be released as soon as Apple approves it. WHATS_NEW, if set, is
+// used as What's New instead, with \n starting a new line.
 //
 //   swift scripts/submit-for-review.swift --whats-new 1.0.0 1.2.0
 //
@@ -281,8 +282,11 @@ if let existing = id(editable) {
 print("App Store version \(version) has build \(buildID!).")
 
 // What's New exists only once a version is on the App Store, so the first version has none.
+if live == nil, environment("WHATS_NEW") != nil { print("The first version has no What's New, so the text given is left out.") }
 if live != nil {
-    let notes = whatsNew(changelog: changelog, after: live, upTo: version)
+    // Typed in the Run workflow form, which has one line: "\n" there starts a new one.
+    let notes = environment("WHATS_NEW").map { $0.replacingOccurrences(of: "\\n", with: "\n") }
+        ?? whatsNew(changelog: changelog, after: live, upTo: version)
     for localization in try await api.list("/v1/appStoreVersions/\(versionID)/appStoreVersionLocalizations") {
         guard let localizationID = id(localization) else { continue }
         try await api.call("PATCH", "/v1/appStoreVersionLocalizations/\(localizationID)", body: [
