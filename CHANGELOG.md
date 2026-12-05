@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.4](https://github.com/MoSattler/dialed/compare/v1.4.3...v1.4.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* the app icon switch in Settings says how many it is showing ([d4fb866](https://github.com/MoSattler/dialed/commit/d4fb86633d3136ce5922d028e92a369f0b4e859c))
+
 ## [1.4.3](https://github.com/MoSattler/dialed/compare/v1.4.2...v1.4.3) (2026-12-05)
 
 
