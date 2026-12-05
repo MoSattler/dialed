@@ -42,31 +42,37 @@ enum Theme {
     }
 }
 
-/// The colour of a percentage, from 0% to 100%: ten colours spaced evenly, red, vermilion, orange, amber,
-/// yellow, lime, green, teal, sky and blue at 100% and above. Blended in Oklab, so the steps between them
-/// look even. Every screen colours a number with it, so a slightly better number looks slightly different.
-/// The tier words stay with their thresholds.
+/// The colour of a percentage, from 0% to 100%: maroon, red, vermilion, orange, amber, yellow, lime, green,
+/// teal, sky and blue at 100% and above. Each colour sits as far along as it looks different from the one
+/// before, measured in Oklab, so every 5% is the same visible step anywhere on the scale. Every screen
+/// colours a number with it. The tier words stay with their thresholds.
 enum PaceScale {
-    private static let stops: [(at: Double, hex: UInt32)] = [
-        0xB4311A, 0xD6501E, 0xE0701A, 0xE8A317, 0xE8C51A, 0x9BB52E, 0x3FA34D, 0x1A9C8C, 0x2B8BD6, 0x1F4FD1,
-    ].enumerated().map { (Double($0.offset) / 9, $0.element) }
+    private static let colours: [UInt32] = [
+        0x7A1A12, 0xB4311A, 0xD6501E, 0xE0701A, 0xE8A317, 0xE8C51A, 0x9BB52E, 0x3FA34D, 0x1A9C8C, 0x2B8BD6, 0x1F4FD1,
+    ]
+
+    /// Each colour with its place on the scale, by distance travelled through Oklab.
+    private static let stops: [(at: Double, lab: Lab)] = {
+        let labs = colours.map(oklab(hex:))
+        var travelled = [0.0]
+        for (previous, next) in zip(labs, labs.dropFirst()) {
+            travelled.append(travelled.last! + ((next.l - previous.l) * (next.l - previous.l) + (next.a - previous.a) * (next.a - previous.a) + (next.b - previous.b) * (next.b - previous.b)).squareRoot())
+        }
+        return zip(travelled, labs).map { ($0 / travelled.last!, $1) }
+    }()
+
+    private static let lightest = stops.map(\.lab.l).max()!
+    private static let darkest = stops.map(\.lab.l).min()!
 
     /// Fill colour, for day cells, bars and lines.
     static func fill(_ ratio: Double) -> Color { color(oklab(ratio)) }
 
-    /// For text on a white card: darkened where the fill is too light to read.
-    static func text(_ ratio: Double) -> Color {
-        var lab = oklab(ratio)
-        lab.l = min(lab.l, 0.52)
-        return color(lab)
-    }
+    /// For text on a white card: the scale's lightness squeezed into a readable range, so neighbouring
+    /// percentages still differ.
+    static func text(_ ratio: Double) -> Color { color(oklab(ratio), lightness: 0.36...0.52) }
 
-    /// For the dark cards: lightened where the fill is too dark to read.
-    static func onDark(_ ratio: Double) -> Color {
-        var lab = oklab(ratio)
-        lab.l = max(lab.l, 0.8)
-        return color(lab)
-    }
+    /// For the dark cards: the scale's lightness squeezed into a light range.
+    static func onDark(_ ratio: Double) -> Color { color(oklab(ratio), lightness: 0.74...0.9) }
 
     /// For a number written on the fill: white on the darker colours, ink on the lighter ones.
     static func textOnFill(_ ratio: Double) -> Color {
@@ -77,11 +83,17 @@ enum PaceScale {
 
     private static func oklab(_ ratio: Double) -> Lab {
         let p = min(max(ratio, 0), 1)
-        guard let upper = stops.firstIndex(where: { $0.at >= p }), upper > 0 else { return oklab(hex: stops[0].hex) }
+        guard let upper = stops.firstIndex(where: { $0.at >= p }), upper > 0 else { return stops[0].lab }
         let (from, to) = (stops[upper - 1], stops[upper])
         let t = (p - from.at) / (to.at - from.at)
-        let (a, b) = (oklab(hex: from.hex), oklab(hex: to.hex))
+        let (a, b) = (from.lab, to.lab)
         return Lab(l: a.l + (b.l - a.l) * t, a: a.a + (b.a - a.a) * t, b: a.b + (b.b - a.b) * t)
+    }
+
+    /// The colour with its lightness moved from the scale's range into `lightness`, keeping its order.
+    private static func color(_ lab: Lab, lightness: ClosedRange<Double>) -> Color {
+        let share = (lab.l - darkest) / (lightest - darkest)
+        return color(Lab(l: lightness.lowerBound + share * (lightness.upperBound - lightness.lowerBound), a: lab.a, b: lab.b))
     }
 
     private static func oklab(hex: UInt32) -> Lab {
