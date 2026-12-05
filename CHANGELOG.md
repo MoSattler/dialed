@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/MoSattler/dialed/compare/v1.6.1...v1.7.0) (2026-12-05)
+
+
+### Features
+
+* every 5% on the colour scale is a visible step ([c40a056](https://github.com/MoSattler/dialed/commit/c40a0561cb9446860e8cc3783b20b7779882200a))
+
 ## [1.6.1](https://github.com/MoSattler/dialed/compare/v1.6.0...v1.6.1) (2026-12-05)
 
 
