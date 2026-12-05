@@ -36,7 +36,8 @@ private struct HabitDestination: View {
     }
 }
 
-/// The home screen: overall score, then one card per habit with the last seven days.
+/// The home screen: overall score, then one card per habit with the last seven days. Holding a
+/// card and dragging it changes the order.
 ///
 /// The check-in behaves like Way of Life's (see design/README.md):
 /// one habit is open at a time. A habit opened with a tap closes after the answer, unless another
@@ -55,6 +56,9 @@ struct TodayView: View {
     /// The open habit and the day being answered. Nil when nothing is open.
     @State private var selection: Selection?
     @State private var showingNewHabit = false
+    /// The habit screens opened from here. A card opens its screen with a button, because a
+    /// navigation link in a list row would take over the whole row.
+    @State private var path: [Route] = []
     /// Whether the list is scrolled to its top. A downward swipe only closes the open habit there,
     /// so scrolling back up a long list does not close it by accident.
     @State private var isAtTop = true
@@ -91,27 +95,25 @@ struct TodayView: View {
     private var days: [Int] { Array((today - 6)...today) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 12) {
-                    header
-                    if habits.isEmpty {
-                        emptyState
-                    } else {
-                        scoreCard
-                        VStack(spacing: 6) {
-                            weekHeader
-                            VStack(spacing: 8) {
-                                ForEach(habits) { habit in
-                                    card(for: habit)
-                                }
-                            }
-                        }
+        NavigationStack(path: $path) {
+            // A list, so that a habit can be held and dragged to another place, as in Cabs' Queue.
+            List {
+                header.todayRow(top: 0, bottom: 6)
+                if habits.isEmpty {
+                    emptyState.todayRow(top: 6, bottom: 0)
+                } else {
+                    scoreCard.todayRow(top: 6, bottom: 6)
+                    weekHeader.todayRow(top: 6, bottom: 2)
+                    ForEach(habits) { habit in
+                        card(for: habit).todayRow(top: 4, bottom: 4)
                     }
+                    .onMove(perform: move)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 0)
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .background(Theme.ground)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top <= 1
@@ -274,6 +276,7 @@ struct TodayView: View {
             states: days.map { scoring.dayState(summary.history, day: $0) },
             selectedDay: selectedDay,
             onTapName: { tapHabit(habit) },
+            onOpen: { path.append(.habit(habit.persistentModelID)) },
             onTapDay: { tapCell(habit, day: $0) },
             onAnswer: { answer($0) }
         )
@@ -387,6 +390,16 @@ struct TodayView: View {
         return nil
     }
 
+    /// Dragging a habit to another place renumbers them all, so the order also holds on the Score
+    /// page and on the user's other devices.
+    private func move(from source: IndexSet, to destination: Int) {
+        var ordered = habits
+        ordered.move(fromOffsets: source, toOffset: destination)
+        for (index, habit) in ordered.enumerated() where habit.sortOrder != index {
+            habit.sortOrder = index
+        }
+    }
+
     private func select(_ new: Selection) {
         withAnimation(.snappy) { selection = new }
     }
@@ -408,6 +421,8 @@ struct HabitCard: View {
     /// The day being answered, or nil when this habit is not open.
     let selectedDay: Int?
     let onTapName: () -> Void
+    /// Opens the habit's own screen.
+    let onOpen: () -> Void
     let onTapDay: (Int) -> Void
     let onAnswer: (Bool?) -> Void
 
@@ -428,7 +443,7 @@ struct HabitCard: View {
                 }
                 .buttonStyle(.plain)
 
-                NavigationLink(value: Route.habit(habit.persistentModelID)) {
+                Button(action: onOpen) {
                     HStack(spacing: 2) {
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(summary.percentText)
@@ -535,6 +550,16 @@ struct HabitCard: View {
         let date = Day.longDate(day)
         guard state.answered, let tier = state.tier else { return "\(habit.name), \(date): not answered" }
         return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())"
+    }
+}
+
+private extension View {
+    /// A row of Today's list that looks like plain content on the ground: no separator, no row
+    /// background of its own, and its own space above and below.
+    func todayRow(top: CGFloat, bottom: CGFloat) -> some View {
+        listRowInsets(EdgeInsets(top: top, leading: 20, bottom: bottom, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Theme.ground)
     }
 }
 

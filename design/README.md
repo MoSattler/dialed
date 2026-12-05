@@ -58,6 +58,7 @@ The behaviour is copied from Way of Life, not its look.
   - Opened with a tap, then another day picked with a cell or the week header: it stays open on that habit and day, so several days can be filled in a row.
   - Opened from the week header while collapsed: Yes or No opens the next habit unanswered for that day and closes after the last one; Erase stays put. Picking another day keeps this going for that day.
 - **Closing.** Swiping down closes the open habit.
+- **Reordering.** Holding a habit and dragging it moves it to another place in the list, open or collapsed, as in Cabs' Queue. The Score page lists the habits in the same order.
 
 In Way of Life the difference comes from its auto-advance switch: a tap on a habit turns it off, a tap on a header date turns it on.
 
