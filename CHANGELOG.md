@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/MoSattler/dialed/compare/v1.4.2...v1.4.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* in a new habit's first 4 weeks, each day's colour is its real pace so far ([407603f](https://github.com/MoSattler/dialed/commit/407603fa2971a2f865c0f77840d552b191b9e1ab))
+
 ## [1.4.2](https://github.com/MoSattler/dialed/compare/v1.4.1...v1.4.2) (2026-12-05)
 
 
