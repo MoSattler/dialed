@@ -110,6 +110,9 @@ public struct DayState: Sendable, Equatable {
     public var done: Bool
     /// The habit's tier at the end of that day. Nil while the day is unanswered.
     public var tier: Tier?
+    /// The ratio that gives the tier, which also picks the day's colour on the scale from 0% to 100%.
+    /// Nil while the day is unanswered.
+    public var pace: Double?
 }
 
 /// A straight stretch of a habit's trend line that stays in one tier. Positions count from the
@@ -120,6 +123,20 @@ public struct TrendStretch: Sendable, Equatable {
     public var toPosition: Double
     public var toRatio: Double
     public var tier: Tier
+    /// The ratio that gives the colour at each end: the pace so far in a habit's first 4 weeks,
+    /// the ratio after that.
+    public var fromPace: Double
+    public var toPace: Double
+
+    public init(fromPosition: Double, fromRatio: Double, toPosition: Double, toRatio: Double, tier: Tier, fromPace: Double, toPace: Double) {
+        self.fromPosition = fromPosition
+        self.fromRatio = fromRatio
+        self.toPosition = toPosition
+        self.toRatio = toRatio
+        self.tier = tier
+        self.fromPace = fromPace
+        self.toPace = toPace
+    }
 }
 
 /// How a habit's percentage has moved, for drawing it as a line.
@@ -211,10 +228,12 @@ public struct Scoring: Sendable {
 
     public func dayState(_ history: HabitHistory, day: Int) -> DayState {
         let answered = history.answeredDays.contains(day)
+        let standing = answered ? standing(history, endOf: day) : nil
         return DayState(
             answered: answered,
             done: history.doneDays.contains(day),
-            tier: answered ? standing(history, endOf: day)?.tier : nil
+            tier: standing?.tier,
+            pace: standing?.ratioSoFar
         )
     }
 
@@ -329,7 +348,9 @@ public struct Scoring: Sendable {
                     fromRatio: from.ratio + (to.ratio - from.ratio) * start,
                     toPosition: Double(index - 1) + end,
                     toRatio: from.ratio + (to.ratio - from.ratio) * end,
-                    tier: tier(from.ratioSoFar + change * middle)
+                    tier: tier(from.ratioSoFar + change * middle),
+                    fromPace: from.ratioSoFar + change * start,
+                    toPace: from.ratioSoFar + change * end
                 ))
             }
         }

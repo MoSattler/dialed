@@ -47,6 +47,8 @@ struct HabitSummary {
     /// Nil until the habit's first answer. In its first 4 weeks it counts all 4, so it grows.
     var ratio: Double? { standing?.ratio }
     var tier: Tier? { standing?.tier }
+    /// The ratio that picks the colour: the pace so far in the first 4 weeks, the ratio after that.
+    var colourRatio: Double? { standing?.ratioSoFar }
 
     /// No answers yet, so nothing to score.
     var isNew: Bool { standing == nil }
@@ -54,8 +56,8 @@ struct HabitSummary {
     /// "96%", or "New" before the first answer.
     var percentText: String { ratio.map { "\(Scoring.percent($0))%" } ?? "New" }
 
-    /// The tier's colour, muted before the first answer.
-    var percentColor: Color { tier?.text ?? Theme.muted }
+    /// The colour of the pace, muted before the first answer.
+    var percentColor: Color { colourRatio.map(PaceScale.text) ?? Theme.muted }
 
     var chainText: String { HabitSummary.chainText(chain) }
 

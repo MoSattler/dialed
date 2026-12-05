@@ -65,7 +65,7 @@ struct HabitDetailView: View {
 
             PaceBar(
                 ratio: summary.answeredToday ? summary.ratio ?? 0 : summary.ifNo,
-                tier: summary.tier,
+                colourRatio: summary.colourRatio,
                 floor: scoring.rules.floor,
                 preview: summary.answeredToday ? 0 : summary.ifYes - summary.ifNo
             )
@@ -149,9 +149,9 @@ struct HabitDetailView: View {
         let isOpenToday = day == today && !state.answered
         return Text(Day.dayOfMonth(day))
             .font(.system(size: 12, weight: isOpenToday ? .bold : .semibold))
-            .foregroundStyle(state.tier?.textOnFill ?? (isOpenToday ? Theme.ink : Theme.muted))
+            .foregroundStyle(state.pace.map(PaceScale.textOnFill) ?? (isOpenToday ? Theme.ink : Theme.muted))
             .frame(maxWidth: .infinity, minHeight: 28)
-            .background(state.tier?.fill ?? (isOpenToday ? Color.clear : Theme.track), in: shape)
+            .background(state.pace.map(PaceScale.fill) ?? (isOpenToday ? Color.clear : Theme.track), in: shape)
             .overlay {
                 if state.done {
                     RoundedRectangle(cornerRadius: 6.5).stroke(Color.white.opacity(0.9), lineWidth: 1.5).padding(2.75)
@@ -183,7 +183,7 @@ struct HabitDetailView: View {
                 values: summary.trend.values,
                 stretches: summary.trend.stretches,
                 unit: joins == nil ? "weeks" : "days",
-                dot: summary.tier?.fill ?? Theme.neutralSwatch
+                dot: summary.colourRatio.map(PaceScale.fill) ?? Theme.neutralSwatch
             )
             HStack {
                 Text(joins.map { Day.dayAndMonth($0 - scoring.rules.windowDays + 1) } ?? "12 weeks ago")

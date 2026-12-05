@@ -27,17 +27,19 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 
 ## Colour coding, the same on every screen
 
-| Colour | Word | Per habit | Overall score |
-|---|---|---|---|
-| Blue | Locked in | 100% or more | 100% |
-| Green | Dialed in | 90% to 99% | 85% to 99% |
-| Orange | Drifting | below 90% | below 85% |
+Colour follows the number, on one scale from 0% to 100%: red, orange at 55%, yellow at 75%, green at 90%, blue at 100% and above, blended in between (`PaceScale` in `Theme.swift`). So 91% and 97% look different. The words keep their thresholds:
 
-On dark cards the shades are lighter (light blue, mint, light orange); on white cards they are deeper.
+| Word | Per habit | Overall score |
+|---|---|---|
+| Locked in | 100% or more | 100% |
+| Dialed in | 90% to 99% | 85% to 99% |
+| Drifting | below 90% | below 85% |
+
+On dark cards the colours are lightened, and text on white cards darkened, so they stay readable. The gauge on Today is the same scale in 20 parts, lit up to the score.
 
 ## Day cells
 
-- **Fill:** where the 4-week average stood at the end of that day, in the colours above.
+- **Fill:** where the habit stood at the end of that day, on the colour scale above. In its first 4 weeks that is its pace so far.
 - **Border:** the habit was done that day. A rest day has no border.
 - **Unanswered:** light grey. Today, before it is answered, has a dashed outline on Habit detail and Welcome.
 
