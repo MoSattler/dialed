@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/MoSattler/dialed/compare/v1.2.1...v1.3.0) (2026-12-05)
+
+
+### Features
+
+* habits answered today move down under Done for today ([2a806c2](https://github.com/MoSattler/dialed/commit/2a806c2be8a7e290096f6c638ea019f4f2332cac))
+* hold a habit on Today and drag it to change the order ([a60b4f1](https://github.com/MoSattler/dialed/commit/a60b4f14df934fc9701d89140e9b37ff69b05743))
+* the app icon can show how many habits are left to answer today ([39bb30b](https://github.com/MoSattler/dialed/commit/39bb30b289756415ef713e0f14f6084cc2115dac))
+
 ## [1.2.1](https://github.com/MoSattler/dialed/compare/v1.2.0...v1.2.1) (2026-12-04)
 
 
