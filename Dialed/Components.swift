@@ -63,10 +63,9 @@ struct PaceBar: View {
     }
 }
 
-/// The overall score as a dial on the dark card, with Drifting, Dialed in and Locked in as equal thirds
-/// from left to right, so Dialed in points up. The needle sits in the score's zone, which is lit. The
-/// thirds are not to scale: Dialed in and Locked in cover only the top of the range. The app icon is this
-/// dial on Locked in, all blue.
+/// The overall score as a dial on the dark card, to scale: the sweep runs from 0% on the left to 100% on
+/// the right, filled up to the score in its verdict's colour, with a tick where Dialed in starts. While every
+/// habit is still dialing in, it shows how they are doing so far, their pace, capped at 100%.
 struct ScoreGauge: View {
     /// The overall score, or while every habit is still dialing in, how they are doing so far.
     let overall: Double
@@ -77,19 +76,27 @@ struct ScoreGauge: View {
     var body: some View {
         Canvas { context, size in
             let verdict = scoring.verdict(overall)
+            let share = min(max(overall, 0), 1)
             let centre = CGPoint(x: size.width / 2, y: size.height - 4)
             let radius = min(size.width / 2, centre.y) - lineWidth / 2
-            let zones: [(tier: Tier, from: Double, to: Double)] = [(.below, 0, 1 / 3), (.okay, 1 / 3, 2 / 3), (.onPace, 2 / 3, 1)]
-            for zone in zones {
-                // A small gap between neighbouring zones.
-                let from = zone.from == 0 ? 0 : zone.from + 0.008
-                let to = zone.to == 1 ? 1 : zone.to - 0.008
-                var arc = Path()
-                arc.addArc(center: centre, radius: radius, startAngle: angle(from), endAngle: angle(to), clockwise: false)
-                let lit = zone.tier == verdict.tier
-                context.stroke(arc, with: .color(zone.tier.colorOnDark.opacity(lit ? 1 : 0.3)), lineWidth: lineWidth)
+            func arc(to end: Double) -> Path {
+                var path = Path()
+                path.addArc(center: centre, radius: radius, startAngle: angle(0), endAngle: angle(end), clockwise: false)
+                return path
             }
-            let needle = angle(needleShare(overall, verdict)).radians
+            let stroke = StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+            context.stroke(arc(to: 1), with: .color(Theme.mutedOnDark.opacity(0.25)), style: stroke)
+            if share > 0 {
+                context.stroke(arc(to: share), with: .color(verdict.colorOnDark), style: stroke)
+            }
+            // Where Dialed in starts, across the arc.
+            let tick = angle(scoring.rules.onTrackFrom).radians
+            var mark = Path()
+            mark.move(to: CGPoint(x: centre.x + cos(tick) * (radius - lineWidth), y: centre.y + sin(tick) * (radius - lineWidth)))
+            mark.addLine(to: CGPoint(x: centre.x + cos(tick) * (radius + lineWidth), y: centre.y + sin(tick) * (radius + lineWidth)))
+            context.stroke(mark, with: .color(Theme.ink), style: StrokeStyle(lineWidth: 2))
+            context.stroke(mark, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 1))
+            let needle = angle(share).radians
             let length = radius - lineWidth
             var line = Path()
             line.move(to: centre)
@@ -103,21 +110,6 @@ struct ScoreGauge: View {
 
     /// From the left end of the sweep, over the top, to the right end.
     private func angle(_ share: Double) -> Angle { .degrees(180 + 180 * share) }
-
-    /// The needle's place along the sweep: the zone from the verdict, the place in it from the score.
-    /// Locked in is always 100%, so it sits in the middle of its zone; below 50% it rests at the left end.
-    private func needleShare(_ overall: Double, _ verdict: Verdict) -> Double {
-        let onTrackFrom = scoring.rules.onTrackFrom
-        func place(from low: Double, to high: Double, inZone zone: Double) -> Double {
-            let share = min(max((overall - low) / (high - low), 0), 1)
-            return zone / 3 + 0.04 + share * (1 / 3 - 0.08)
-        }
-        switch verdict {
-        case .needsToImprove: return place(from: 0.5, to: onTrackFrom, inZone: 0)
-        case .onTrack: return place(from: onTrackFrom, to: 1, inZone: 1)
-        case .spectacular: return 5 / 6
-        }
-    }
 }
 
 /// The score at the end of each of the last weeks, with a dashed line at the target. Weeks before
