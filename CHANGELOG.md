@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.5](https://github.com/MoSattler/dialed/compare/v1.4.4...v1.4.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* the gauge on Today is to scale, filled from 0% to the score ([a21d241](https://github.com/MoSattler/dialed/commit/a21d2419e0cda28810efcb53e643b5a8584e3fe3))
+
 ## [1.4.4](https://github.com/MoSattler/dialed/compare/v1.4.3...v1.4.4) (2026-12-05)
 
 
