@@ -8,15 +8,11 @@ public struct ScoringRules: Sendable, Equatable {
     public var floor: Double
     /// At or above this overall score the verdict is "on track".
     public var onTrackFrom: Double
-    /// While a habit dials in, it is judged as if it had kept its pace for this many days before its
-    /// first answer, so one answer in the first days moves it a little, not from on pace to half.
-    public var cushionDays: Double
 
-    public init(windowDays: Int = 28, floor: Double = 0.9, onTrackFrom: Double = 0.85, cushionDays: Double = 7) {
+    public init(windowDays: Int = 28, floor: Double = 0.9, onTrackFrom: Double = 0.85) {
         self.windowDays = windowDays
         self.floor = floor
         self.onTrackFrom = onTrackFrom
-        self.cushionDays = cushionDays
     }
 
     public static let standard = ScoringRules()
@@ -99,8 +95,9 @@ public enum Verdict: Sendable, Equatable {
 public struct Standing: Sendable, Equatable {
     /// Times done divided by what the target asks for over the whole window.
     public var ratio: Double
-    /// Times done divided by what the target asks for on the days that count so far, which gives the
-    /// tier. The same as `ratio` once the first 4 weeks are complete.
+    /// Times done divided by what the target asks for on the days since the first answer: the pace so
+    /// far, which is where the percentage lands if that pace holds. It gives the tier. The same as
+    /// `ratio` once the first 4 weeks are complete.
     public var ratioSoFar: Double
     public var tier: Tier
     /// The window still reaches back before the first answer.
@@ -156,11 +153,9 @@ public struct Scoring: Sendable {
             return Standing(ratio: ratio, ratioSoFar: ratio, tier: tier(ratio), isBuilding: false)
         }
         // Building: the times done since the first answer against the exact share the target asks for
-        // in those days, with `cushionDays` already kept on pace before them. Three a week, done once
-        // in its first 5 days, is 4 of 5.1 (78%), not 1 of 2 (50%).
-        let cushion = history.ratePerDay * rules.cushionDays
+        // in those days. Three a week, done once in its first 6 days, is 1 of 2.57: 39%.
         let owed = history.ratePerDay * Double(lastDay - startDay + 1)
-        let ratioSoFar = (Double(done) + cushion) / (owed + cushion)
+        let ratioSoFar = Double(done) / owed
         return Standing(ratio: ratio, ratioSoFar: ratioSoFar, tier: tier(ratioSoFar), isBuilding: true)
     }
 
