@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/MoSattler/dialed/compare/v1.7.0...v1.8.0) (2026-12-05)
+
+
+### Features
+
+* new habits are judged like any other, without a dialing-in period ([f04048e](https://github.com/MoSattler/dialed/commit/f04048e71875d1a77b1dd6fb842c9f063edc98ca))
+
 ## [1.7.0](https://github.com/MoSattler/dialed/compare/v1.6.1...v1.7.0) (2026-12-05)
 
 
