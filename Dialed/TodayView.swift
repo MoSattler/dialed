@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 import DialedCore
 
 /// Where the user can go from Today and Score.
@@ -59,6 +60,8 @@ struct TodayView: View {
     /// The habit screens opened from here. A card opens its screen with a button, because a
     /// navigation link in a list row would take over the whole row.
     @State private var path: [Route] = []
+    /// The habit being dragged to another place.
+    @State private var dragging: PersistentIdentifier?
     /// Whether the list is scrolled to its top. A downward swipe only closes the open habit there,
     /// so scrolling back up a long list does not close it by accident.
     @State private var isAtTop = true
@@ -96,24 +99,28 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            // A list, so that a habit can be held and dragged to another place, as in Cabs' Queue.
-            List {
-                header.todayRow(top: 0, bottom: 6)
-                if habits.isEmpty {
-                    emptyState.todayRow(top: 6, bottom: 0)
-                } else {
-                    scoreCard.todayRow(top: 6, bottom: 6)
-                    weekHeader.todayRow(top: 6, bottom: 2)
-                    ForEach(habits) { habit in
-                        card(for: habit).todayRow(top: 4, bottom: 4)
+            // A plain stack, not a List: a List row that grows draws its new content before the row
+            // has grown, so opening a habit overlapped the cards around it.
+            ScrollView {
+                VStack(spacing: 12) {
+                    header
+                    if habits.isEmpty {
+                        emptyState
+                    } else {
+                        scoreCard
+                        VStack(spacing: 6) {
+                            weekHeader
+                            VStack(spacing: 8) {
+                                ForEach(habits) { habit in
+                                    reorderable(card(for: habit), habit: habit)
+                                }
+                            }
+                        }
                     }
-                    .onMove(perform: move)
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, 0)
-            .contentMargins(.bottom, 24, for: .scrollContent)
             .background(Theme.ground)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top <= 1
@@ -394,14 +401,45 @@ struct TodayView: View {
         return nil
     }
 
-    /// Dragging a habit to another place renumbers them all, so the order also holds on the Score
-    /// page and on the user's other devices.
-    private func move(from source: IndexSet, to destination: Int) {
+    // MARK: Reordering
+
+    /// Holding a card lifts it; dragging it over another card moves it to that place, as in Cabs'
+    /// Queue. VoiceOver gets Move up and Move down instead.
+    private func reorderable(_ card: some View, habit: Habit) -> some View {
+        let id = habit.persistentModelID
+        return card
+            .onDrag {
+                dragging = id
+                return NSItemProvider(object: habit.name as NSString)
+            }
+            .onDrop(of: [.text], delegate: ReorderDrop(target: id, dragging: $dragging) { moving, target in
+                move(moving, to: target)
+            } finish: {
+                context.saveNow()
+            })
+            .accessibilityAction(named: "Move up") { step(habit, by: -1) }
+            .accessibilityAction(named: "Move down") { step(habit, by: 1) }
+    }
+
+    /// Moves a habit to the place of another, renumbering them all, so the order also holds on the
+    /// Score page and on the user's other devices.
+    private func move(_ moving: PersistentIdentifier, to target: PersistentIdentifier) {
+        guard let from = habits.firstIndex(where: { $0.persistentModelID == moving }),
+              let to = habits.firstIndex(where: { $0.persistentModelID == target }), from != to else { return }
         var ordered = habits
-        ordered.move(fromOffsets: source, toOffset: destination)
-        for (index, habit) in ordered.enumerated() where habit.sortOrder != index {
-            habit.sortOrder = index
+        ordered.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
+        withAnimation(.snappy) {
+            for (index, habit) in ordered.enumerated() where habit.sortOrder != index {
+                habit.sortOrder = index
+            }
         }
+    }
+
+    private func step(_ habit: Habit, by offset: Int) {
+        guard let index = habits.firstIndex(where: { $0.persistentModelID == habit.persistentModelID }),
+              habits.indices.contains(index + offset) else { return }
+        move(habit.persistentModelID, to: habits[index + offset].persistentModelID)
+        context.saveNow()
     }
 
     private func select(_ new: Selection) {
@@ -487,15 +525,22 @@ struct HabitCard: View {
                 }
             }
 
-            if selectedDay != nil {
-                HStack(spacing: 8) {
-                    answerButton("Erase", systemImage: "delete.left", tint: Theme.muted) { onAnswer(nil) }
-                    answerButton("Yes", systemImage: "checkmark", tint: Theme.blue) { onAnswer(true) }
-                    answerButton("No", systemImage: "xmark", tint: Theme.muted) { onAnswer(false) }
-                }
-                .padding(.top, 2)
-                .padding(.bottom, 8)
+            // Always there, folded to no height while closed, so opening grows the card and reveals
+            // the buttons from the top instead of fading them in at their final place while the card
+            // is still moving.
+            let isOpen = selectedDay != nil
+            HStack(spacing: 8) {
+                answerButton("Erase", systemImage: "delete.left", tint: Theme.muted) { onAnswer(nil) }
+                answerButton("Yes", systemImage: "checkmark", tint: Theme.blue) { onAnswer(true) }
+                answerButton("No", systemImage: "xmark", tint: Theme.muted) { onAnswer(false) }
             }
+            .padding(.top, 2)
+            .padding(.bottom, 8)
+            .frame(height: isOpen ? nil : 0, alignment: .top)
+            .clipped()
+            .opacity(isOpen ? 1 : 0)
+            .allowsHitTesting(isOpen)
+            .accessibilityHidden(!isOpen)
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
@@ -533,13 +578,27 @@ struct HabitCard: View {
     }
 }
 
-private extension View {
-    /// A row of Today's list that looks like plain content on the ground: no separator, no row
-    /// background of its own, and its own space above and below.
-    func todayRow(top: CGFloat, bottom: CGFloat) -> some View {
-        listRowInsets(EdgeInsets(top: top, leading: 20, bottom: bottom, trailing: 20))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Theme.ground)
+/// Where a dragged habit can go: over another card, it takes that card's place straight away, so the
+/// list makes room while the finger moves. Letting go saves the order.
+private struct ReorderDrop: DropDelegate {
+    let target: PersistentIdentifier
+    @Binding var dragging: PersistentIdentifier?
+    let move: (PersistentIdentifier, PersistentIdentifier) -> Void
+    let finish: () -> Void
+
+    func dropEntered(info: DropInfo) {
+        guard let dragging, dragging != target else { return }
+        move(dragging, target)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        dragging = nil
+        finish()
+        return true
     }
 }
 
