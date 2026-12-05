@@ -18,10 +18,10 @@ struct DayCell: View {
                     shape.stroke(Color.white.opacity(0.9), lineWidth: 1.5).padding(2.75)
                 }
             }
+            // Always there and only faded, so while a card slides into place the ring moves with
+            // its cell instead of appearing at the cell's final place.
             .overlay {
-                if isSelected {
-                    shape.stroke(Theme.ink, lineWidth: 2).padding(-3)
-                }
+                shape.stroke(Theme.ink, lineWidth: 2).padding(-3).opacity(isSelected ? 1 : 0)
             }
     }
 }
