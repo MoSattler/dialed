@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2](https://github.com/MoSattler/dialed/compare/v1.4.1...v1.4.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* Settings says when badges are off for Dialed in iOS Settings ([57b882f](https://github.com/MoSattler/dialed/commit/57b882fd7854e05689249881216660b3ab4a71ac))
+* Today no longer shows a projected percentage for new habits ([85f73f9](https://github.com/MoSattler/dialed/commit/85f73f936d4b7a17905b8c12605975aa7631811d))
+
 ## [1.4.1](https://github.com/MoSattler/dialed/compare/v1.4.0...v1.4.1) (2026-12-05)
 
 
