@@ -42,13 +42,14 @@ enum Theme {
     }
 }
 
-/// The colour of a percentage, from 0% to 100%: maroon, red, vermilion, orange, amber, yellow, lime, green,
+/// The colour of a percentage, from 0% to 100%: plum, berry, crimson, vermilion, orange, amber, yellow, lime, green,
 /// teal, sky and blue at 100% and above. Each colour sits as far along as it looks different from the one
 /// before, measured in Oklab, so every 5% is the same visible step anywhere on the scale. Every screen
 /// colours a number with it. The tier words stay with their thresholds.
 enum PaceScale {
     private static let colours: [UInt32] = [
-        0x7A1A12, 0xB4311A, 0xD6501E, 0xE0701A, 0xE8A317, 0xE8C51A, 0x9BB52E, 0x3FA34D, 0x1A9C8C, 0x2B8BD6, 0x1F4FD1,
+        0x4A1035, 0x7E1449, 0xB01E3A, 0xD6501E, 0xE0701A, 0xE8A317, 0xE8C51A, 0x9BB52E, 0x3FA34D, 0x1A9C8C, 0x2B8BD6,
+        0x1F4FD1,
     ]
 
     /// Each colour with its place on the scale, by distance travelled through Oklab.
