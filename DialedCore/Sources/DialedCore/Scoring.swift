@@ -246,12 +246,14 @@ public struct Scoring: Sendable {
 
     /// The longest trend, 12 weeks.
     public static let trendDaysMax = 84
+    /// The shortest trend, 4 weeks.
+    public static let trendDaysMin = 28
 
     /// The trend's length in days: the last 12 weeks, or since the first answer when that is more recent,
-    /// but at least a week.
+    /// but at least 4 weeks.
     public func trendDays(since startDay: Int?, today: Int) -> Int {
-        guard let startDay else { return 7 }
-        return min(max(today - startDay + 1, 7), Self.trendDaysMax)
+        guard let startDay else { return Self.trendDaysMin }
+        return min(max(today - startDay + 1, Self.trendDaysMin), Self.trendDaysMax)
     }
 
     /// Where the habit stood at the end of each of the last `days` days, oldest first, nil before the

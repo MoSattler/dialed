@@ -231,11 +231,11 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(trend[82]), try XCTUnwrap(scoring.standing(running, endOf: today - 1)).ratio, accuracy: 1e-9)
     }
 
-    func testTrendCoversTheDaysSinceTheFirstAnswerButAtLeastAWeek() {
-        XCTAssertEqual(scoring.trendDays(since: today - 2, today: today), 7)
-        XCTAssertEqual(scoring.trendDays(since: today - 19, today: today), 20)
+    func testTrendCoversTheDaysSinceTheFirstAnswerButAtLeastFourWeeks() {
+        XCTAssertEqual(scoring.trendDays(since: today - 2, today: today), 28)
+        XCTAssertEqual(scoring.trendDays(since: today - 39, today: today), 40)
         XCTAssertEqual(scoring.trendDays(since: today - 200, today: today), 84)
-        XCTAssertEqual(scoring.trendDays(since: nil, today: today), 7)
+        XCTAssertEqual(scoring.trendDays(since: nil, today: today), 28)
     }
 
     func testTrendStretchesChangeTierWhereTheLineCrossesAThreshold() throws {
