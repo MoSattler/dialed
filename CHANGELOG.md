@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/MoSattler/dialed/compare/v1.11.0...v1.12.0) (2026-12-06)
+
+
+### Features
+
+* Today shows just the habits and their numbers, without the caption and stat lines ([4ce059e](https://github.com/MoSattler/dialed/commit/4ce059efc19ca5bfc3ecfe8698500dd2eca85592))
+
 ## [1.11.0](https://github.com/MoSattler/dialed/compare/v1.10.0...v1.11.0) (2026-12-06)
 
 
