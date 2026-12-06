@@ -201,33 +201,26 @@ struct TodayView: View {
         // Habits without answers are left out of the score.
         let standings = habits.compactMap { scoring.currentStanding($0.history, today: today) }
         if let overall = scoring.overall(standings) {
-            scoreLink(caption: "All habits, last 4 weeks", score: overall)
+            scoreLink(score: overall)
         }
     }
 
-    /// The dark card that opens the Score tab: the gauge, a caption, the percentage and its verdict.
-    private func scoreLink(caption: String, score: Double) -> some View {
+    /// The dark card that opens the Score tab: the gauge, the percentage and its verdict.
+    private func scoreLink(score: Double) -> some View {
         let word = scoring.verdict(score).title
         return Button(action: openScore) {
             HStack(spacing: 14) {
                 ScoreGauge(overall: score)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(caption)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Theme.mutedOnDark)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(Scoring.percent(score))%")
+                        .font(Theme.title(36))
+                    // Stays on one line on a narrow phone.
+                    Text(word)
+                        .font(.system(size: 15, weight: .semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(Scoring.percent(score))%")
-                            .font(Theme.title(36))
-                        // Stays on one line on a narrow phone.
-                        Text(word)
-                            .font(.system(size: 15, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .foregroundStyle(PaceScale.onDark(score))
+                        .minimumScaleFactor(0.7)
                 }
+                .foregroundStyle(PaceScale.onDark(score))
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
@@ -238,7 +231,7 @@ struct TodayView: View {
             .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Overall score \(Scoring.percent(score)) percent, \(word). \(caption)")
+        .accessibilityLabel("Overall score \(Scoring.percent(score)) percent, \(word). All habits, last 4 weeks")
     }
 
     private var weekHeader: some View {
@@ -467,15 +460,12 @@ struct HabitCard: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Button(action: onTapName) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(habit.name)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Theme.ink)
-                        Text(summary.statLine)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Theme.muted)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    Text(habit.name)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        // Not shown, to keep the card quiet; VoiceOver still reads it.
+                        .accessibilityValue(summary.statLine)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
