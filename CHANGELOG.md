@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/MoSattler/dialed/compare/v1.10.0...v1.11.0) (2026-12-06)
+
+
+### Features
+
+* trends have a point a day, starting from the first answer ([eef492e](https://github.com/MoSattler/dialed/commit/eef492ebcb428fd9c146cc7447a36db0843c2958))
+
 ## [1.10.0](https://github.com/MoSattler/dialed/compare/v1.9.0...v1.10.0) (2026-12-06)
 
 
