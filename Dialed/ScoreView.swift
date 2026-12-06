@@ -45,20 +45,13 @@ struct ScoreView: View {
 
     private func hero(overall: Double, histories: [HabitHistory]) -> some View {
         let verdict = scoring.verdict(overall)
-        let trend = scoring.overallTrend(histories, today: today)
+        let days = scoring.trendDays(since: histories.compactMap(\.startDay).min(), today: today)
+        let trend = scoring.overallTrend(histories, today: today, days: days)
         // "Twelve weeks ago" only means something if a habit is at least that old.
-        let hasTwelveWeeks = histories.contains { ($0.startDay ?? today) <= today - 77 }
-        let twelveWeeksAgo: Double? = hasTwelveWeeks ? trend.first ?? nil : nil
+        let twelveWeeksAgo: Double? = days == Scoring.trendDaysMax ? trend.first ?? nil : nil
         return VStack(alignment: .leading, spacing: 12) {
             headline(score: overall, colour: PaceScale.onDark(overall), word: verdict.title, note: twelveWeeksAgo.map { change(from: $0, to: overall) })
-            TrendChart(values: trend, line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(overall), dotBorder: Theme.ink)
-            HStack {
-                Text("12 weeks ago")
-                Spacer()
-                Text("today")
-            }
-            .font(.system(size: 11))
-            .foregroundStyle(Theme.mutedOnDark)
+            TrendChart(values: trend, today: today, line: .white, target: Theme.mutedOnDark, dot: PaceScale.onDark(overall), dotBorder: Theme.ink, labels: Theme.mutedOnDark)
         }
         .padding(20)
         .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))

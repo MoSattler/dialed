@@ -17,7 +17,7 @@ struct HabitSummary {
     let chainIfYes: Int
     let chainIfNo: Int
     let floorPercent: Int
-    /// How the percentage has moved over the last 12 weeks.
+    /// How the percentage has moved, a value a day, over the last 12 weeks or since the first answer.
     let trend: HabitTrend
 
     init(habit: Habit, today: Int, scoring: Scoring) {
@@ -34,7 +34,7 @@ struct HabitSummary {
         chainIfYes = scoring.chain(history, today: today, ifDone: true)
         chainIfNo = scoring.chain(history, today: today, ifDone: false)
         floorPercent = Scoring.percent(scoring.rules.floor)
-        trend = scoring.habitTrend(history, today: today)
+        trend = scoring.habitTrend(history, today: today, days: scoring.trendDays(since: history.startDay, today: today))
     }
 
     /// Nil until the habit's first answer. In its first 4 weeks it counts all 4, so it grows.

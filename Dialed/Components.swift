@@ -111,45 +111,59 @@ struct TrendChart: View {
     /// A habit's line in stretches (`HabitTrend.stretches`), drawn in the colours of its percentage instead
     /// of `line`.
     var stretches: [TrendStretch]?
-    /// What one value stands for, for VoiceOver.
-    var unit = "weeks"
+    /// Today, for the label under the chart's left end. The chart has one value a day up to today.
+    let today: Int
     var line: Color = Theme.ink
     var target: Color = Theme.ink
     var dot: Color = Theme.blue
     var dotBorder: Color = .white
+    var labels: Color = Theme.muted
 
     var body: some View {
+        VStack(spacing: 8) {
+            chart
+            HStack {
+                Text(values.count >= Scoring.trendDaysMax ? "12 weeks ago" : Day.dayAndMonth(today - values.count + 1))
+                Spacer()
+                Text("today")
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(labels)
+        }
+    }
+
+    private var chart: some View {
         let known = values.compactMap { $0 }
         let low = min(known.min() ?? 1, 0.7) - 0.05
         let high = max(known.max() ?? 1, 1.0) + 0.1
-        Chart {
+        return Chart {
             RuleMark(y: .value("Target", 1.0))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                 .foregroundStyle(target)
             if let stretches {
-                // Each stretch in short pieces, each a line of its own in the colour of its percentage.
-                ForEach(Array(pieces(of: stretches).enumerated()), id: \.offset) { index, piece in
-                    LineMark(x: .value("Week", piece.fromPosition), y: .value("Score", piece.fromRatio), series: .value("Piece", index))
+                // Each stretch, a day or less, a line of its own in the colour of its percentage.
+                ForEach(Array(stretches.enumerated()), id: \.offset) { index, piece in
+                    LineMark(x: .value("Day", piece.fromPosition), y: .value("Score", piece.fromRatio), series: .value("Piece", index))
                         .lineStyle(lineStyle)
                         .foregroundStyle(PaceScale.fill((piece.fromRatio + piece.toRatio) / 2))
-                    LineMark(x: .value("Week", piece.toPosition), y: .value("Score", piece.toRatio), series: .value("Piece", index))
+                    LineMark(x: .value("Day", piece.toPosition), y: .value("Score", piece.toRatio), series: .value("Piece", index))
                         .lineStyle(lineStyle)
                         .foregroundStyle(PaceScale.fill((piece.fromRatio + piece.toRatio) / 2))
                 }
             } else {
                 ForEach(Array(values.enumerated()), id: \.offset) { index, value in
                     if let value {
-                        LineMark(x: .value("Week", Double(index)), y: .value("Score", value))
+                        LineMark(x: .value("Day", Double(index)), y: .value("Score", value))
                             .lineStyle(lineStyle)
                             .foregroundStyle(line)
                     }
                 }
             }
             if let index = values.lastIndex(where: { $0 != nil }), let last = values[index] {
-                PointMark(x: .value("Week", Double(index)), y: .value("Score", last))
+                PointMark(x: .value("Day", Double(index)), y: .value("Score", last))
                     .symbolSize(110)
                     .foregroundStyle(dotBorder)
-                PointMark(x: .value("Week", Double(index)), y: .value("Score", last))
+                PointMark(x: .value("Day", Double(index)), y: .value("Score", last))
                     .symbolSize(50)
                     .foregroundStyle(dot)
             }
@@ -167,27 +181,10 @@ struct TrendChart: View {
         StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
     }
 
-    /// Each stretch cut in four, so the colour changes along the line rather than once per step.
-    private func pieces(of stretches: [TrendStretch]) -> [TrendStretch] {
-        stretches.flatMap { stretch in
-            (0..<4).map { part in
-                func along(_ from: Double, _ to: Double, _ t: Double) -> Double { from + (to - from) * t }
-                let start = Double(part) / 4, end = Double(part + 1) / 4
-                return TrendStretch(
-                    fromPosition: along(stretch.fromPosition, stretch.toPosition, start),
-                    fromRatio: along(stretch.fromRatio, stretch.toRatio, start),
-                    toPosition: along(stretch.fromPosition, stretch.toPosition, end),
-                    toRatio: along(stretch.fromRatio, stretch.toRatio, end),
-                    tier: stretch.tier
-                )
-            }
-        }
-    }
-
     private var accessibilityText: String {
         let known = values.compactMap { $0 }
         guard let first = known.first, let last = known.last else { return "No history yet" }
-        return "Score over the last \(known.count) \(unit), from \(Scoring.percent(first)) percent to \(Scoring.percent(last)) percent"
+        return "Score over the last \(known.count) days, from \(Scoring.percent(first)) percent to \(Scoring.percent(last)) percent"
     }
 }
 

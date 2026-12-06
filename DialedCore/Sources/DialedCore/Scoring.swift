@@ -126,7 +126,7 @@ public struct TrendStretch: Sendable, Equatable {
 
 /// How a habit's percentage has moved, for drawing it as a line.
 public struct HabitTrend: Sendable, Equatable {
-    /// The ratio at the end of each week, oldest first. Nil before the first answer.
+    /// The ratio at the end of each day, oldest first. Nil before the first answer.
     public var values: [Double?]
     /// The same line cut into stretches that each stay in one tier.
     public var stretches: [TrendStretch]
@@ -244,25 +244,35 @@ public struct Scoring: Sendable {
         return .needsToImprove
     }
 
-    /// Where the habit stood at the end of each of the last `weeks` weeks, oldest first, nil before
-    /// the first answer. The last value is today's.
-    func weeklyStandings(_ history: HabitHistory, today: Int, weeks: Int) -> [Standing?] {
-        (0..<weeks).map { index in
-            let weeksBack = weeks - 1 - index
-            if weeksBack == 0 { return currentStanding(history, today: today) }
-            return standing(history, endOf: today - 7 * weeksBack)
+    /// The longest trend, 12 weeks.
+    public static let trendDaysMax = 84
+
+    /// The trend's length in days: the last 12 weeks, or since the first answer when that is more recent,
+    /// but at least a week.
+    public func trendDays(since startDay: Int?, today: Int) -> Int {
+        guard let startDay else { return 7 }
+        return min(max(today - startDay + 1, 7), Self.trendDaysMax)
+    }
+
+    /// Where the habit stood at the end of each of the last `days` days, oldest first, nil before the
+    /// first answer. The last value is today's.
+    func dailyStandings(_ history: HabitHistory, today: Int, days: Int) -> [Standing?] {
+        (0..<days).map { index in
+            let daysBack = days - 1 - index
+            if daysBack == 0 { return currentStanding(history, today: today) }
+            return standing(history, endOf: today - daysBack)
         }
     }
 
-    /// The ratio at the end of each of the last `weeks` weeks, oldest first, nil before the first
-    /// answer. The last value is today's.
-    public func trend(_ history: HabitHistory, today: Int, weeks: Int = 12) -> [Double?] {
-        weeklyStandings(history, today: today, weeks: weeks).map { $0?.ratio }
+    /// The ratio at the end of each of the last `days` days, oldest first, nil before the first answer.
+    /// The last value is today's.
+    public func trend(_ history: HabitHistory, today: Int, days: Int = trendDaysMax) -> [Double?] {
+        dailyStandings(history, today: today, days: days).map { $0?.ratio }
     }
 
-    /// A habit's trend line over the last `weeks` weeks.
-    public func habitTrend(_ history: HabitHistory, today: Int, weeks: Int = 12) -> HabitTrend {
-        let standings = weeklyStandings(history, today: today, weeks: weeks)
+    /// A habit's trend line over the last `days` days.
+    public func habitTrend(_ history: HabitHistory, today: Int, days: Int = trendDaysMax) -> HabitTrend {
+        let standings = dailyStandings(history, today: today, days: days)
         return HabitTrend(values: standings.map { $0?.ratio }, stretches: stretches(standings))
     }
 
@@ -294,11 +304,11 @@ public struct Scoring: Sendable {
         return stretches
     }
 
-    /// The overall score at the end of each of the last `weeks` weeks, oldest first, over the habits
+    /// The overall score at the end of each of the last `days` days, oldest first, over the habits
     /// answered by then. Nil where there were none.
-    public func overallTrend(_ histories: [HabitHistory], today: Int, weeks: Int = 12) -> [Double?] {
-        let standings = histories.map { weeklyStandings($0, today: today, weeks: weeks) }
-        return (0..<weeks).map { index in
+    public func overallTrend(_ histories: [HabitHistory], today: Int, days: Int = trendDaysMax) -> [Double?] {
+        let standings = histories.map { dailyStandings($0, today: today, days: days) }
+        return (0..<days).map { index in
             overall(standings.compactMap { $0[index] })
         }
     }

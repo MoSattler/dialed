@@ -165,21 +165,15 @@ struct HabitDetailView: View {
 
     private func trendCard(_ summary: HabitSummary) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Last 12 weeks")
+            Text(summary.trend.values.count >= Scoring.trendDaysMax ? "Last 12 weeks" : "Last \(summary.trend.values.count) days")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.ink)
             TrendChart(
                 values: summary.trend.values,
                 stretches: summary.trend.stretches,
+                today: today,
                 dot: summary.ratio.map(PaceScale.fill) ?? Theme.neutralSwatch
             )
-            HStack {
-                Text("12 weeks ago")
-                Spacer()
-                Text("today")
-            }
-            .font(.system(size: 11))
-            .foregroundStyle(Theme.muted)
         }
         .card()
     }
