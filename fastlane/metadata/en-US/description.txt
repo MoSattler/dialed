@@ -6,8 +6,8 @@ Say how often, like running 5 times a week or 8 times a month. Dialed checks you
 ONE TAP A DAY
 Open a habit on Today and answer Yes or No. Forgot a day? Pick it in the week strip and fill it in. Unanswered days stay grey, so they're easy to spot.
 
-LOCKED IN, DIALED IN OR DRIFTING
-Each habit shows how much of its pace you kept over the last 4 weeks. At 100% or more it's locked in, from 90% it's dialed in, and below that it's drifting.
+LOCKED IN, DIALED IN OR BUILDING UP
+Each habit shows how much of its pace you kept over the last 4 weeks. At 100% or more it's locked in, from 90% it's dialed in, and below that it's building up.
 
 A CHAIN THAT SURVIVES REST DAYS
 The chain holds on any day you did it, or stayed at 90% or more without it. Rest while you're on pace, and it keeps growing.
