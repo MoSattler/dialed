@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/MoSattler/dialed/compare/v1.9.0...v1.10.0) (2026-12-06)
+
+
+### Features
+
+* below the floor a habit is Building up, not Drifting ([4cca58d](https://github.com/MoSattler/dialed/commit/4cca58d725ff252b65566e5142174f43a466afe7))
+
 ## [1.9.0](https://github.com/MoSattler/dialed/compare/v1.8.0...v1.9.0) (2026-12-06)
 
 
