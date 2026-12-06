@@ -223,10 +223,19 @@ final class ScoringTests: XCTestCase {
     func testTrendEndsOnTodaysRatio() throws {
         let running = history(perWeek: 5, doneBackFromYesterday: spread(20))
         let trend = scoring.trend(running, today: today)
-        XCTAssertEqual(trend.count, 12)
+        XCTAssertEqual(trend.count, 84)
         XCTAssertEqual(try XCTUnwrap(trend.last ?? nil), current(running), accuracy: 1e-9)
         // Twelve weeks ago the habit had no answers yet.
         XCTAssertNil(trend.first ?? nil)
+        // A value a day: yesterday's is where it stood at the end of yesterday.
+        XCTAssertEqual(try XCTUnwrap(trend[82]), try XCTUnwrap(scoring.standing(running, endOf: today - 1)).ratio, accuracy: 1e-9)
+    }
+
+    func testTrendCoversTheDaysSinceTheFirstAnswerButAtLeastAWeek() {
+        XCTAssertEqual(scoring.trendDays(since: today - 2, today: today), 7)
+        XCTAssertEqual(scoring.trendDays(since: today - 19, today: today), 20)
+        XCTAssertEqual(scoring.trendDays(since: today - 200, today: today), 84)
+        XCTAssertEqual(scoring.trendDays(since: nil, today: today), 7)
     }
 
     func testTrendStretchesChangeTierWhereTheLineCrossesAThreshold() throws {
@@ -242,8 +251,8 @@ final class ScoringTests: XCTestCase {
         // The stretches join up into the trend line, with no gaps.
         XCTAssertEqual(stretches.first?.fromPosition, 0)
         XCTAssertEqual(try XCTUnwrap(stretches.first).fromRatio, try XCTUnwrap(trend[0]), accuracy: 1e-9)
-        XCTAssertEqual(stretches.last?.toPosition, 11)
-        XCTAssertEqual(try XCTUnwrap(stretches.last).toRatio, try XCTUnwrap(trend[11]), accuracy: 1e-9)
+        XCTAssertEqual(stretches.last?.toPosition, 83)
+        XCTAssertEqual(try XCTUnwrap(stretches.last).toRatio, try XCTUnwrap(trend[83]), accuracy: 1e-9)
         for (stretch, next) in zip(stretches, stretches.dropFirst()) {
             XCTAssertEqual(stretch.toPosition, next.fromPosition, accuracy: 1e-9)
             XCTAssertEqual(stretch.toRatio, next.fromRatio, accuracy: 1e-9)
@@ -271,7 +280,12 @@ final class ScoringTests: XCTestCase {
         let trend = scoring.overallTrend([running, fresh], today: today)
         XCTAssertEqual(try XCTUnwrap(trend.last ?? nil), 1, accuracy: 1e-9)
         // A week ago Running had 3 weeks of answers, judged over the full 4.
-        XCTAssertNotNil(trend[10])
+        XCTAssertNotNil(trend[76])
         XCTAssertNil(trend.first ?? nil)
+
+        // A habit answered for the first time 3 days ago has a value for each of those days.
+        let started = history(perWeek: 7, doneBackFromYesterday: [true, true, true])
+        let recent = scoring.overallTrend([started], today: today, days: 7)
+        XCTAssertEqual(recent.map { $0 != nil }, [false, false, false, true, true, true, true])
     }
 }
