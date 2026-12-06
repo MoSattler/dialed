@@ -23,7 +23,7 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 - **Floor:** 90% of the target.
 - **Answers:** Yes or No per day, plus Erase. There is no Skip.
 - **Overall score:** the average of all habits, each capped at 100%, so it tops out at 100%. A single habit still shows its real number above 100%.
-- **Words:** one set for each habit and the overall score. A habit is Locked in at 100% or more, Dialed in from the floor, and Drifting below it. The overall score is Dialed in from 85%.
+- **Words:** one set for each habit and the overall score. A habit is Locked in at 100% or more, Dialed in from the floor, and Building up below it, a word for starting out or finding your way back. The overall score is Dialed in from 85%.
 
 ## Colour coding, the same on every screen
 
@@ -33,7 +33,7 @@ Colour follows the number, on one scale from 0% to 100%: plum, berry, crimson, v
 |---|---|---|
 | Locked in | 100% or more | 100% |
 | Dialed in | 90% to 99% | 85% to 99% |
-| Drifting | below 90% | below 85% |
+| Building up | below 90% | below 85% |
 
 On dark cards the colours are lightened, and text on white cards darkened, so they stay readable. The gauge on Today is the same scale in 20 parts, lit up to the percentage shown. Colour always follows the percentage shown.
 

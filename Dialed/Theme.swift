@@ -12,7 +12,7 @@ extension Color {
 }
 
 /// Colours from the design canvas. Blue, green and orange mean the same on every screen:
-/// locked in, dialed in, drifting.
+/// locked in, dialed in, building up.
 enum Theme {
     static let ground = Color(hex: 0xF2F4F7)
     static let card = Color.white
@@ -135,7 +135,7 @@ extension Tier {
         switch self {
         case .onPace: return "Locked in"
         case .okay: return "Dialed in"
-        case .below: return "Drifting"
+        case .below: return "Building up"
         }
     }
 

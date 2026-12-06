@@ -34,7 +34,7 @@ func point(_ degrees: CGFloat, _ radius: CGFloat) -> CGPoint {
     CGPoint(x: centre.x + cos(angle(degrees)) * radius, y: centre.y + sin(angle(degrees)) * radius)
 }
 
-// Drifting, Dialed in and Locked in as thirds from left over the top to right, as on the Today card, with
+// Building up, Dialed in and Locked in as thirds from left over the top to right, as on the Today card, with
 // small gaps between them. All three in Theme.blueOnDark.
 let gap: CGFloat = 3.5
 context.setStrokeColor(color(0x7FA2FF))

@@ -2,7 +2,7 @@
 Attached. Recorded on an iPhone running the latest iOS, starting with launching the app from the Home Screen. It shows Today, adding a habit with its pace, answering Yes and No on Today, filling in an earlier day from the week strip, a habit's own page, the Score tab, and Settings with the daily reminder and iCloud sync. Dialed has no account registration, account deletion, user-generated content shared with others, or paid content, so none of these appear.
 
 2. Purpose and audience
-Dialed is a habit tracker for people who want to keep up habits a few times a week or every day, such as running, reading or strength training. Instead of a streak that breaks on the first missed day, each habit has a pace, like 5 times a week, and Dialed checks the last 4 weeks against it. Each habit and an overall score show as locked in, dialed in or drifting.
+Dialed is a habit tracker for people who want to keep up habits a few times a week or every day, such as running, reading or strength training. Instead of a streak that breaks on the first missed day, each habit has a pace, like 5 times a week, and Dialed checks the last 4 weeks against it. Each habit and an overall score show as locked in, dialed in or building up.
 
 3. Setup
 No sign-in or account is needed. On the welcome screen, tap Start with one habit, enter a name and how often (for example 5 times per week), and save. On Today, tap the habit and answer Yes or No for today. Tap an earlier date in the week strip to answer past days. The Score tab shows the overall score, and Settings has the daily reminder, iCloud sync and links to the website, support and privacy policy.
