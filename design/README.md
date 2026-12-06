@@ -72,5 +72,5 @@ Left out on purpose: Way of Life's bottom toolbar (next habit, auto-advance swit
 - The canvas predates the name Dialed. It still shows the old words (Spectacular, On track and Needs to improve for the overall score; on pace, okay and below for a habit), the old icon, the Today score card without its gauge, and longer explanations than the app has. The app keeps its words short and leaves the meaning to the numbers and colours.
 - A new habit is judged like any other: its 4-week percentage counts the whole 4 weeks, so it starts low and climbs, and it is in the overall score from its first answer. The app once had a separate start period (Dialing in, with Great start, Good start and Slow start); it was removed.
 - Habit detail's 12-week trend takes the colours above.
-- Both trends have a point a day. They cover the last 12 weeks, or the days since the first answer when that is shorter (at least a week), so a new habit's line starts on its first day.
+- Both trends have a point a day. They cover the last 12 weeks, or the days since the first answer when that is shorter (at least 4 weeks), so a new habit's line starts on its first day.
 - The per-habit floor (90%) and the overall score's Dialed in threshold (85%) differ, so Dialed in means slightly different numbers in the two places.
