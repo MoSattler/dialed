@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/MoSattler/dialed/compare/v1.8.0...v1.9.0) (2026-12-06)
+
+
+### Features
+
+* plum, berry and crimson at the start of the colour scale, so early progress shows ([fc8ed75](https://github.com/MoSattler/dialed/commit/fc8ed759232c3022322f2273a85586158a4f2a7b))
+
 ## [1.8.0](https://github.com/MoSattler/dialed/compare/v1.7.0...v1.8.0) (2026-12-05)
 
 
