@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.0](https://github.com/MoSattler/dialed/compare/v1.12.0...v1.13.0) (2026-12-06)
+
+
+### Features
+
+* trends go back at least 4 weeks, so a new habit's line starts partway along ([76a1df9](https://github.com/MoSattler/dialed/commit/76a1df967ad274e39e33e398da8e419685f7e3ea))
+* trends go back at least 4 weeks, so a new habit's line starts partway along ([49ca5a5](https://github.com/MoSattler/dialed/commit/49ca5a5070b6163a5ad3ea837fd8a0c6f4ea290a))
+
 ## [1.12.0](https://github.com/MoSattler/dialed/compare/v1.11.0...v1.12.0) (2026-12-06)
 
 
