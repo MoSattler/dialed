@@ -127,11 +127,6 @@ struct HabitDetailView: View {
             }
 
             Legend(doneLabel: "border = done")
-
-            Text("A streak starts the day you do it and holds while you keep \(summary.floorPercent)% of your pace since.")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .card()
     }
