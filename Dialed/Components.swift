@@ -19,8 +19,8 @@ struct DayCell: View {
                 }
             }
             .overlay {
-                if state.momentum, let ratio = state.ratio {
-                    MomentumDot(ratio: ratio)
+                if state.inStreak, let ratio = state.ratio {
+                    StreakDot(ratio: ratio)
                 }
             }
             // Always there and only faded, so while a card slides into place the ring moves with
@@ -31,8 +31,8 @@ struct DayCell: View {
     }
 }
 
-/// Marks a day in a momentum streak, drawn on the day's fill.
-struct MomentumDot: View {
+/// Marks a day in a streak, drawn on the day's fill.
+struct StreakDot: View {
     /// The day's 4-week percentage, which coloured the fill under the dot.
     let ratio: Double
 
@@ -43,8 +43,8 @@ struct MomentumDot: View {
     }
 }
 
-/// The length of the momentum streak, in the colour of 100% on the scale.
-struct MomentumStreak: View {
+/// The length of the streak, in the colour of 100% on the scale.
+struct StreakPill: View {
     let days: Int
 
     var body: some View {
@@ -229,7 +229,7 @@ struct Legend: View {
             HStack(spacing: 5) {
                 Text("0%")
                 LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 0.05).map(PaceScale.fill), startPoint: .leading, endPoint: .trailing)
-                    .frame(width: 96, height: 10)
+                    .frame(width: 72, height: 10)
                     .clipShape(Capsule())
                 Text("100%")
             }
@@ -240,8 +240,15 @@ struct Legend: View {
                     .frame(width: 12, height: 12)
                 Text(doneLabel)
             }
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(Theme.neutralSwatch)
+                    .frame(width: 5, height: 5)
+                Text("streak")
+            }
         }
         .font(.system(size: 12))
+        .lineLimit(1)
         .foregroundStyle(Theme.muted)
         .accessibilityElement(children: .combine)
     }

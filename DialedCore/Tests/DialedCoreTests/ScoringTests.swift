@@ -113,30 +113,30 @@ final class ScoringTests: XCTestCase {
         XCTAssertNil(unanswered.tier)
     }
 
-    // MARK: Momentum
+    // MARK: Streak
 
-    func testDoingItStartsAMomentumStreak() {
+    func testDoingItStartsAStreak() {
         // Stretching: 3 a week, never done until yesterday.
         let habit = history(perWeek: 3, doneBackFromYesterday: [true] + Array(repeating: false, count: 20))
-        XCTAssertEqual(scoring.momentumStreak(habit, today: today), 1)
-        XCTAssertTrue(scoring.dayState(habit, day: today - 1).momentum)
-        XCTAssertFalse(scoring.dayState(habit, day: today - 2).momentum)
+        XCTAssertEqual(scoring.streak(habit, today: today), 1)
+        XCTAssertTrue(scoring.dayState(habit, day: today - 1).inStreak)
+        XCTAssertFalse(scoring.dayState(habit, day: today - 2).inStreak)
     }
 
-    func testMomentumLastsWhileTheHabitIsAtTheFloorSinceTheStreakStarted() {
+    func testAStreakLastsWhileTheHabitIsAtTheFloorSinceItStarted() {
         // 3 a week at 90% asks for 0.39 a day. Done once, then a rest day: 1 against 0.77.
         let habit = history(perWeek: 3, doneBackFromYesterday: [false, true] + Array(repeating: false, count: 20))
-        XCTAssertEqual(scoring.momentumStreak(habit, today: today), 2)
+        XCTAssertEqual(scoring.streak(habit, today: today), 2)
         // A second rest day makes it 1 against 1.16; doing it keeps the streak going.
-        XCTAssertEqual(scoring.momentumStreak(habit.answering(today, done: false), today: today), 0)
-        XCTAssertEqual(scoring.momentumStreak(habit.answering(today, done: true), today: today), 3)
+        XCTAssertEqual(scoring.streak(habit.answering(today, done: false), today: today), 0)
+        XCTAssertEqual(scoring.streak(habit.answering(today, done: true), today: today), 3)
     }
 
     func testANewDailyHabitLosesTheStreakOnAMissAndStartsOneTheNextTime() {
         // 2 of 3 days against the 2.7 that 90% asks for.
         let reading = history(perWeek: 7, doneBackFromYesterday: [false, true, true])
-        XCTAssertEqual(scoring.momentumStreak(reading, today: today), 0)
-        XCTAssertEqual(scoring.momentumStreak(reading.answering(today, done: true), today: today), 1)
+        XCTAssertEqual(scoring.streak(reading, today: today), 0)
+        XCTAssertEqual(scoring.streak(reading.answering(today, done: true), today: today), 1)
     }
 
     func testAtTheFloorOrAboveEveryDayCounts() {
@@ -144,8 +144,8 @@ final class ScoringTests: XCTestCase {
         var done = spread(27)
         done[2] = false
         let reading = history(perWeek: 7, doneBackFromYesterday: done)
-        XCTAssertTrue(scoring.dayState(reading, day: today - 3).momentum)
-        XCTAssertEqual(scoring.momentumStreak(reading, today: today), 27)
+        XCTAssertTrue(scoring.dayState(reading, day: today - 3).inStreak)
+        XCTAssertEqual(scoring.streak(reading, today: today), 27)
     }
 
     func testAnOldStreakFollowsTheFourWeeks() {
@@ -153,54 +153,42 @@ final class ScoringTests: XCTestCase {
         // hold 11 of the 12 times, which is 17 days of rest.
         let sixWeeks = Array(repeating: true, count: 42)
         let seventeenDaysOff = history(perWeek: 3, doneBackFromYesterday: Array(repeating: false, count: 17) + sixWeeks)
-        XCTAssertEqual(scoring.momentumStreak(seventeenDaysOff, today: today), 59)
+        XCTAssertEqual(scoring.streak(seventeenDaysOff, today: today), 59)
         let eighteenDaysOff = history(perWeek: 3, doneBackFromYesterday: Array(repeating: false, count: 18) + sixWeeks)
-        XCTAssertEqual(scoring.momentumStreak(eighteenDaysOff, today: today), 0)
+        XCTAssertEqual(scoring.streak(eighteenDaysOff, today: today), 0)
     }
 
-    func testAnUnansweredDayHasNoMomentum() {
+    func testAnUnansweredDayIsInNoStreak() {
         let habit = history(perWeek: 3, doneBackFromYesterday: spread(27))
-        XCTAssertFalse(scoring.dayState(habit, day: today).momentum)
-        XCTAssertEqual(scoring.momentumStreak(habit, today: today), 27)
+        XCTAssertFalse(scoring.dayState(habit, day: today).inStreak)
+        XCTAssertEqual(scoring.streak(habit, today: today), 27)
     }
 
-    // MARK: Chain
-
-    func testRestDayOnPaceKeepsTheChain() {
+    func testARestDayOnPaceKeepsTheStreak() {
         // Five days on, two days off, for a long time: 20 of the last 27 days, and every
         // 28-day window holds exactly 20.
         let done = (0..<227).map { $0 % 7 < 5 }
         let running = history(perWeek: 5, doneBackFromYesterday: done)
         XCTAssertEqual(scoring.progress(running, today: today).done, 20)
-        XCTAssertGreaterThan(scoring.chain(running, today: today), 27)
+        XCTAssertGreaterThan(scoring.streak(running, today: today), 27)
         XCTAssertEqual(
-            scoring.chain(running, today: today, ifDone: false),
-            scoring.chain(running, today: today) + 1
+            scoring.streak(running, today: today, ifDone: false),
+            scoring.streak(running, today: today) + 1
         )
     }
 
-    func testRestDayBelowTheFloorBreaksTheChain() {
-        // 5 a week, done yesterday and the day before, nothing else recently.
-        var done = [true, true]
-        done.append(contentsOf: Array(repeating: false, count: 40))
-        let habit = history(perWeek: 5, doneBackFromYesterday: done)
-        XCTAssertEqual(scoring.chain(habit, today: today), 2)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: true), 3)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 0)
-    }
-
-    func testDailyHabitKeepsItsChainThroughTwoMissesIn28Days() {
+    func testADailyHabitKeepsItsStreakThroughTwoMissesIn28Days() {
         // The 90% floor allows 2 misses in 28 days for a daily habit (26 of 28 is 92.9%).
         var done = Array(repeating: true, count: 200)
         done[3] = false
         done[10] = false
         let reading = history(perWeek: 7, doneBackFromYesterday: done)
-        XCTAssertGreaterThan(scoring.chain(reading, today: today), 27)
+        XCTAssertGreaterThan(scoring.streak(reading, today: today), 27)
 
-        // A third miss takes it to 25 of 28, 89.3%, and breaks the chain on that day.
+        // A third miss takes it to 25 of 28, 89.3%, and ends the streak on that day.
         done[1] = false
         let third = history(perWeek: 7, doneBackFromYesterday: done)
-        XCTAssertEqual(scoring.chain(third, today: today), 1)
+        XCTAssertEqual(scoring.streak(third, today: today), 1)
     }
 
     // MARK: New habits
@@ -208,22 +196,22 @@ final class ScoringTests: XCTestCase {
     func testNoScoreBeforeTheFirstAnswer() {
         let habit = HabitHistory(count: 5, per: .week)
         XCTAssertNil(scoring.currentStanding(habit, today: today))
-        XCTAssertEqual(scoring.chain(habit, today: today), 0)
+        XCTAssertEqual(scoring.streak(habit, today: today), 0)
         XCTAssertEqual(scoring.progress(habit, today: today).pace, 0)
     }
 
     func testANewHabitIsJudgedLikeAnyOther() {
         let habit = HabitHistory(count: 5, per: .week)
         // Done on day one is 1 of the 20 that 4 weeks ask for, far below the floor; the day done
-        // still starts the chain.
+        // still starts a streak.
         let yes = scoring.standing(habit, today: today, ifDone: true)
         XCTAssertEqual(yes.ratio, 1.0 / 20, accuracy: 1e-9)
         XCTAssertEqual(yes.tier, .below)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: true), 1)
+        XCTAssertEqual(scoring.streak(habit, today: today, ifDone: true), 1)
         let no = scoring.standing(habit, today: today, ifDone: false)
         XCTAssertEqual(no.ratio, 0)
         XCTAssertEqual(no.tier, .below)
-        XCTAssertEqual(scoring.chain(habit, today: today, ifDone: false), 0)
+        XCTAssertEqual(scoring.streak(habit, today: today, ifDone: false), 0)
     }
 
     func testANewHabitsPercentageCountsTheWholeFourWeeks() {
@@ -236,15 +224,16 @@ final class ScoringTests: XCTestCase {
         let progress = scoring.progress(habit, today: today)
         XCTAssertEqual(progress.done, 4)
         XCTAssertEqual(progress.pace, 3.0 / 7 * 27, accuracy: 1e-9)
-        // Yesterday was a rest below the floor, so there is no chain.
-        XCTAssertEqual(scoring.chain(habit, today: today), 0)
+        // Since it started it kept 90% of its pace (4 against the 3.9 that 10 days ask for), so the
+        // streak is all 10 days, whatever the 4 weeks say.
+        XCTAssertEqual(scoring.streak(habit, today: today), 10)
     }
 
     func testNewHabitFallsBelowTheFloorWhenNeglected() {
         // Answered for the last 14 days and never done.
         let habit = HabitHistory(count: 5, per: .week, answeredDays: Set((today - 14)..<today))
         XCTAssertEqual(scoring.currentStanding(habit, today: today)?.tier, .below)
-        XCTAssertEqual(scoring.chain(habit, today: today), 0)
+        XCTAssertEqual(scoring.streak(habit, today: today), 0)
     }
 
     // MARK: Overall score

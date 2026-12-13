@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import DialedCore
 
-/// One habit in full: its percentage and chain, what today changes, the last four weeks
+/// One habit in full: its percentage and streak, what today changes, the last four weeks
 /// day by day, and how the percentage has moved over twelve weeks.
 struct HabitDetailView: View {
     let habit: Habit
@@ -54,10 +54,10 @@ struct HabitDetailView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(summary.chain)")
+                    Text("\(summary.streak)")
                         .font(Theme.title(40))
                         .foregroundStyle(Theme.ink)
-                    Text("day chain")
+                    Text("day streak")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                 }
@@ -72,21 +72,21 @@ struct HabitDetailView: View {
 
             if !summary.answeredToday {
                 HStack(spacing: 10) {
-                    outcome("Do it today", ratio: summary.ifYes, chain: summary.chainIfYes, chainNow: summary.chain)
-                    outcome("Leave it", ratio: summary.ifNo, chain: summary.chainIfNo, chainNow: summary.chain)
+                    outcome("Do it today", ratio: summary.ifYes, streak: summary.streakIfYes, streakNow: summary.streak)
+                    outcome("Leave it", ratio: summary.ifNo, streak: summary.streakIfNo, streakNow: summary.streak)
                 }
             }
         }
         .card()
     }
 
-    private func outcome(_ title: String, ratio: Double, chain: Int, chainNow: Int) -> some View {
+    private func outcome(_ title: String, ratio: Double, streak: Int, streakNow: Int) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(chain > 0 ? "chain \(chain)" : (chainNow > 0 ? "chain breaks" : "no chain"))
+                Text(streak > 0 ? "streak \(streak)" : (streakNow > 0 ? "streak ends" : "no streak"))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }
@@ -128,7 +128,7 @@ struct HabitDetailView: View {
 
             Legend(doneLabel: "border = done")
 
-            Text("The chain holds on done days and at \(summary.floorPercent)% or more.")
+            Text("A streak starts the day you do it and holds while you keep \(summary.floorPercent)% of your pace since.")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -139,28 +139,33 @@ struct HabitDetailView: View {
     private func gridCell(day: Int, state: DayState) -> some View {
         let shape = RoundedRectangle(cornerRadius: 9)
         let isOpenToday = day == today && !state.answered
-        return Text(Day.dayOfMonth(day))
-            .font(.system(size: 12, weight: isOpenToday ? .bold : .semibold))
-            .foregroundStyle(state.ratio.map(PaceScale.textOnFill) ?? (isOpenToday ? Theme.ink : Theme.muted))
-            .frame(maxWidth: .infinity, minHeight: 28)
-            .background(state.ratio.map(PaceScale.fill) ?? (isOpenToday ? Color.clear : Theme.track), in: shape)
-            .overlay {
-                if state.done {
-                    RoundedRectangle(cornerRadius: 6.5).stroke(Color.white.opacity(0.9), lineWidth: 1.5).padding(2.75)
-                }
+        return VStack(spacing: 1) {
+            Text(Day.dayOfMonth(day))
+                .font(.system(size: 12, weight: isOpenToday ? .bold : .semibold))
+                .foregroundStyle(state.ratio.map(PaceScale.textOnFill) ?? (isOpenToday ? Theme.ink : Theme.muted))
+            // Always takes its room, so the numbers line up along a row.
+            StreakDot(ratio: state.ratio ?? 0)
+                .opacity(state.inStreak ? 1 : 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 32)
+        .background(state.ratio.map(PaceScale.fill) ?? (isOpenToday ? Color.clear : Theme.track), in: shape)
+        .overlay {
+            if state.done {
+                RoundedRectangle(cornerRadius: 6.5).stroke(Color.white.opacity(0.9), lineWidth: 1.5).padding(2.75)
             }
-            .overlay {
-                if isOpenToday {
-                    shape.stroke(Theme.ink, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).padding(1)
-                }
+        }
+        .overlay {
+            if isOpenToday {
+                shape.stroke(Theme.ink, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).padding(1)
             }
-            .accessibilityLabel(gridLabel(day: day, state: state))
+        }
+        .accessibilityLabel(gridLabel(day: day, state: state))
     }
 
     private func gridLabel(day: Int, state: DayState) -> String {
         let date = Day.longDate(day)
         guard state.answered, let tier = state.tier else { return "\(date): not answered" }
-        return "\(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())"
+        return "\(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())\(state.inStreak ? ", in a streak" : "")"
     }
 
     private func trendCard(_ summary: HabitSummary) -> some View {

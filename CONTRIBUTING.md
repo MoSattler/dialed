@@ -10,7 +10,7 @@ Open `Dialed.xcodeproj` in Xcode and run the `Dialed` scheme, or from the comman
 xcodebuild -project Dialed.xcodeproj -scheme Dialed -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build build
 ```
 
-To see every colour and chain state without weeks of answers, launch with the `-sampleData` argument. It loads five example habits into a store that is not saved to disk:
+To see every colour and streak state without weeks of answers, launch with the `-sampleData` argument. It loads five example habits into a store that is not saved to disk:
 
 ```bash
 xcrun simctl launch booted com.mosattler.Daymark -sampleData
@@ -26,7 +26,7 @@ swift test --package-path DialedCore
 
 | Path | What it holds |
 |---|---|
-| `DialedCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, chain, overall score, trend. Unit-tested. |
+| `DialedCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, streak, overall score, trend. Unit-tested. |
 | `Dialed/` | The SwiftUI app. Data is stored with SwiftData. |
 | `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
 | `scripts/` | `make-icon.swift`, which draws the app icon. |
@@ -48,10 +48,10 @@ xcrun simctl status_bar booted override --time 09:41 --dataNetwork wifi --wifiMo
 
 These were open in the design and are now fixed in `DialedCore`:
 
-- **A habit counts from its first answer and is judged like any other from then on.** Before the first answer it shows "New". After it, the 4-week percentage counts the whole 4 weeks, with days before the first answer as not done, so a new habit starts low and climbs. Its colour, words, chain and place in the overall score all follow that percentage, as for any habit. There is no separate start period.
+- **A habit counts from its first answer and is judged like any other from then on.** Before the first answer it shows "New". After it, the 4-week percentage counts the whole 4 weeks, with days before the first answer as not done, so a new habit starts low and climbs. Its colour, words and place in the overall score all follow that percentage, as for any habit. There is no separate start period.
 - **Unanswered past days count as not done.** They stay grey in the week strip so they are easy to spot and fill in.
 - **The week strip is the last seven days**, today on the right, not Monday to Sunday.
-- **A momentum streak starts the day a habit is done and lasts while the habit is at 90% or more, measured from the streak's first day, over the last 4 weeks at most.** A young streak is judged only by what happened since it started, so a habit at 35% can have one. An old streak follows the same 4 weeks as the percentage. When it ends, the next time done starts a new one. Today shows the streak beside the percentage and a dot on each of its days. It is separate from the chain, where a rest day only counts at 90% or more.
+- **A streak starts the day a habit is done and lasts while the habit is at 90% or more, measured from the streak's first day, over the last 4 weeks at most.** A young streak is judged only by what happened since it started, so a habit at 35% can have one. An old streak follows the same 4 weeks as the percentage. When it ends, the next time done starts a new one. Today, the habit screen and the Score tab show its length, and a dot marks each of its days in the week strip and the 4-week grid.
 - **Monthly targets** are converted with an average month of 30.44 days.
 - **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
 - **Habits and answers can sync through iCloud**, in the user's private CloudKit database. Sync is off until turned on in Settings, per device. Switching opens the same store with or without CloudKit, so nothing on the phone is lost, and turning it off leaves the copy in iCloud. CloudKit can't keep one answer per habit and day unique, so if two devices answer the same day before syncing, the answer given last counts, and the next answer for that day removes the other. The reminder and the welcome screen stay per device.
