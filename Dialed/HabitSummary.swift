@@ -17,7 +17,6 @@ struct HabitSummary {
     let ifNo: Double
     let streakIfYes: Int
     let streakIfNo: Int
-    let floorPercent: Int
     /// How the percentage has moved, a value a day, over the last 12 weeks or since the first answer.
     let trend: HabitTrend
 
@@ -34,7 +33,6 @@ struct HabitSummary {
         ifNo = scoring.standing(history, today: today, ifDone: false).ratio
         streakIfYes = scoring.streak(history, today: today, ifDone: true)
         streakIfNo = scoring.streak(history, today: today, ifDone: false)
-        floorPercent = Scoring.percent(scoring.rules.floor)
         trend = scoring.habitTrend(history, today: today, days: scoring.trendDays(since: history.startDay, today: today))
     }
 
