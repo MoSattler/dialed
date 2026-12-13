@@ -4,7 +4,7 @@ import SwiftData
 import DialedCore
 
 /// The four example habits from the design canvas, and one started 10 days ago, in a store
-/// that is not saved to disk. Launch with `-sampleData` to see every colour and chain state without
+/// that is not saved to disk. Launch with `-sampleData` to see every colour and streak state without
 /// weeks of answers.
 enum SampleData {
     static func container() throws -> ModelContainer {

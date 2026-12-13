@@ -139,7 +139,7 @@ struct ScoreView: View {
         }
     }
 
-    /// "5 a week · counts as 100% · 24-day chain"
+    /// "5 a week · counts as 100% · 24-day streak"
     private func detail(_ habit: Habit, _ summary: HabitSummary) -> String {
         guard let ratio = summary.ratio else { return "\(habit.shortTargetText) · no answers yet" }
         let status: String
@@ -150,6 +150,6 @@ struct ScoreView: View {
         } else {
             status = "\(HabitSummary.tidy(max(summary.pace - Double(summary.done), 0))) short"
         }
-        return "\(habit.shortTargetText) · \(status) · \(summary.chainText.lowercased())"
+        return "\(habit.shortTargetText) · \(status) · \(summary.streakText.lowercased())"
     }
 }

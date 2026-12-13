@@ -9,7 +9,7 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 |---|---|
 | `Welcome.dc.html` | First launch: the promise, then the concept in three steps |
 | `Main.dc.html` | Today: overall score with verdict, a week strip per habit, Erase / Yes / No |
-| `Habit.dc.html` | Habit detail: percentage, chain, last 4 weeks, 12-week trend |
+| `Habit.dc.html` | Habit detail: percentage, streak, last 4 weeks, 12-week trend |
 | `NewHabit.dc.html` | New habit: name, N times per week or month, reminder |
 | `Score.dc.html` | Overall score with verdict, trend and per-habit breakdown |
 | `Verdicts.dc.html` | The Today score card in its three verdict states |
@@ -19,7 +19,7 @@ The `.dc.html` files are the canvas source, one per screen. They render on the c
 - **Target:** N times per week (or month), judged over a rolling 28 days, never per calendar week.
 - **Habits are always something you do.** There is no "avoid" type. To avoid something, name the habit that way ("Don't eat candy"). The app does not explain this anywhere.
 - **Percentage:** times done divided by what the target asks for in that window. Before today is answered, the window is the last 27 days.
-- **Chain:** a day keeps the chain if the habit was done, or if the 4 weeks stayed at or above the floor without it. It breaks only on a "No" below the floor.
+- **Streak:** it starts the day the habit is done and lasts while the habit is at or above the floor, measured from the streak's first day, over the last 4 weeks at most. The design files still show the older chain, where a day counted if the habit was done or the 4 weeks stayed at the floor.
 - **Floor:** 90% of the target.
 - **Answers:** Yes or No per day, plus Erase. There is no Skip.
 - **Overall score:** the average of all habits, each capped at 100%, so it tops out at 100%. A single habit still shows its real number above 100%.

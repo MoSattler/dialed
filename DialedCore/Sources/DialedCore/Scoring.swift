@@ -4,7 +4,7 @@ import Foundation
 public struct ScoringRules: Sendable, Equatable {
     /// A habit is judged over this many days, ending today.
     public var windowDays: Int
-    /// At or above this share of the target a habit is okay and its chain holds.
+    /// At or above this share of the target a habit is okay and its streak holds.
     public var floor: Double
     /// At or above this overall score the verdict is "on track".
     public var onTrackFrom: Double
@@ -104,8 +104,8 @@ public struct DayState: Sendable, Equatable {
     /// The 4-week percentage at the end of that day, which picks the day's colour on the scale from 0%
     /// to 100%. Nil while the day is unanswered.
     public var ratio: Double?
-    /// The day is part of a momentum streak. False while the day is unanswered.
-    public var momentum: Bool
+    /// The day is part of a streak. False while the day is unanswered.
+    public var inStreak: Bool
 }
 
 /// A straight stretch of a habit's trend line that stays in one tier. Positions count from the
@@ -200,21 +200,26 @@ public struct Scoring: Sendable {
             done: history.doneDays.contains(day),
             tier: standing?.tier,
             ratio: standing?.ratio,
-            momentum: answered && momentumStreak(history, lastDay: day) > 0
+            inStreak: answered && streak(history, lastDay: day) > 0
         )
     }
 
-    /// The momentum streak today: up to today if it is answered, else up to yesterday.
-    public func momentumStreak(_ history: HabitHistory, today: Int) -> Int {
-        momentumStreak(history, lastDay: history.answeredDays.contains(today) ? today : today - 1)
+    /// The streak today: up to today if it is answered, else up to yesterday.
+    public func streak(_ history: HabitHistory, today: Int) -> Int {
+        streak(history, lastDay: history.answeredDays.contains(today) ? today : today - 1)
     }
 
-    /// The length of the momentum streak at the end of `lastDay`.
+    /// The streak today would end on, if it were answered Yes or No.
+    public func streak(_ history: HabitHistory, today: Int, ifDone done: Bool) -> Int {
+        streak(history.answering(today, done: done), today: today)
+    }
+
+    /// The length of the streak at the end of `lastDay`.
     ///
     /// A streak starts on a day the habit is done and lasts while the habit is at the floor or above,
     /// measured from the streak's first day over the window's length at most. So a young streak is
     /// judged by what happened since it started, and an old one by the same 4 weeks as the percentage.
-    func momentumStreak(_ history: HabitHistory, lastDay: Int) -> Int {
+    func streak(_ history: HabitHistory, lastDay: Int) -> Int {
         guard let startDay = history.startDay, startDay <= lastDay, history.ratePerDay > 0 else { return 0 }
         var length = 0
         var doneCounted = 0
@@ -234,30 +239,6 @@ public struct Scoring: Sendable {
             }
         }
         return length
-    }
-
-    /// A day keeps the chain if the habit was done, or if it stayed at or above the floor without it.
-    public func keepsChain(_ history: HabitHistory, day: Int) -> Bool {
-        if history.doneDays.contains(day) { return true }
-        guard let standing = standing(history, endOf: day) else { return false }
-        return standing.tier != .below
-    }
-
-    /// Days in a row that kept the chain, ending today if it is answered, else yesterday.
-    public func chain(_ history: HabitHistory, today: Int) -> Int {
-        guard let startDay = history.startDay else { return 0 }
-        var day = history.answeredDays.contains(today) ? today : today - 1
-        var length = 0
-        while day >= startDay, keepsChain(history, day: day) {
-            length += 1
-            day -= 1
-        }
-        return length
-    }
-
-    /// The chain length today would end on, if it were answered Yes or No.
-    public func chain(_ history: HabitHistory, today: Int, ifDone done: Bool) -> Int {
-        chain(history.answering(today, done: done), today: today)
     }
 
     /// The average of the habits with answers, each counting for at most 100%. Nil when there are none.

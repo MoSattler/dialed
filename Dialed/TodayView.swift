@@ -472,8 +472,8 @@ struct HabitCard: View {
 
                 Button(action: onOpen) {
                     HStack(spacing: 10) {
-                        if summary.momentumStreak > 0 {
-                            MomentumStreak(days: summary.momentumStreak)
+                        if summary.streak > 0 {
+                            StreakPill(days: summary.streak)
                         }
                         HStack(spacing: 2) {
                             Text(summary.percentText)
@@ -549,7 +549,7 @@ struct HabitCard: View {
 
     /// ", 12-day streak", or nothing without a streak.
     private var streakLabel: String {
-        summary.momentumStreak > 0 ? ", \(summary.momentumStreak)-day streak" : ""
+        summary.streak > 0 ? ", \(summary.streak)-day streak" : ""
     }
 
     /// The strip reads as one bar: only its outer corners are fully rounded.
@@ -562,7 +562,7 @@ struct HabitCard: View {
     private func label(for state: DayState, day: Int) -> String {
         let date = Day.longDate(day)
         guard state.answered, let tier = state.tier else { return "\(habit.name), \(date): not answered" }
-        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())\(state.momentum ? ", in a streak" : "")"
+        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())\(state.inStreak ? ", in a streak" : "")"
     }
 }
 

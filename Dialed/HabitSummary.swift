@@ -6,9 +6,8 @@ struct HabitSummary {
     let history: HabitHistory
     /// Nil until the habit's first answer, where it starts counting.
     let standing: Standing?
-    let chain: Int
     /// Days in a row at the floor or above, measured from the streak's first day.
-    let momentumStreak: Int
+    let streak: Int
     /// Times done and what the target asks for, over the days that count today.
     let done: Int
     let pace: Double
@@ -16,8 +15,8 @@ struct HabitSummary {
     /// Where today would end if answered Yes or No.
     let ifYes: Double
     let ifNo: Double
-    let chainIfYes: Int
-    let chainIfNo: Int
+    let streakIfYes: Int
+    let streakIfNo: Int
     let floorPercent: Int
     /// How the percentage has moved, a value a day, over the last 12 weeks or since the first answer.
     let trend: HabitTrend
@@ -26,16 +25,15 @@ struct HabitSummary {
         let history = habit.history
         self.history = history
         standing = scoring.currentStanding(history, today: today)
-        chain = scoring.chain(history, today: today)
-        momentumStreak = scoring.momentumStreak(history, today: today)
+        streak = scoring.streak(history, today: today)
         let progress = scoring.progress(history, today: today)
         done = progress.done
         pace = progress.pace
         answeredToday = history.answeredDays.contains(today)
         ifYes = scoring.standing(history, today: today, ifDone: true).ratio
         ifNo = scoring.standing(history, today: today, ifDone: false).ratio
-        chainIfYes = scoring.chain(history, today: today, ifDone: true)
-        chainIfNo = scoring.chain(history, today: today, ifDone: false)
+        streakIfYes = scoring.streak(history, today: today, ifDone: true)
+        streakIfNo = scoring.streak(history, today: today, ifDone: false)
         floorPercent = Scoring.percent(scoring.rules.floor)
         trend = scoring.habitTrend(history, today: today, days: scoring.trendDays(since: history.startDay, today: today))
     }
@@ -53,11 +51,8 @@ struct HabitSummary {
     /// The colour of the percentage shown, muted before the first answer.
     var percentColor: Color { ratio.map(PaceScale.text) ?? Theme.muted }
 
-    var chainText: String { HabitSummary.chainText(chain) }
-
-    static func chainText(_ days: Int) -> String {
-        days > 0 ? "\(days)-day chain" : "No chain yet"
-    }
+    /// "24-day streak", or "No streak yet".
+    var streakText: String { streak > 0 ? "\(streak)-day streak" : "No streak yet" }
 
     /// "20 done, pace 19.3", or "No answers yet".
     var progressText: String {
@@ -65,10 +60,10 @@ struct HabitSummary {
         return "\(done) done, pace \(HabitSummary.tidy(pace))"
     }
 
-    /// "24-day chain · 20 done, pace 19.3", or "No answers yet".
+    /// "24-day streak · 20 done, pace 19.3", or "No answers yet".
     var statLine: String {
         if isNew { return progressText }
-        return "\(chainText) · \(progressText)"
+        return "\(streakText) · \(progressText)"
     }
 
     /// One decimal at most, without a trailing ".0".

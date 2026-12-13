@@ -37,7 +37,7 @@ struct WelcomeView: View {
                             .foregroundStyle(Theme.muted)
                         step(1, "Set a pace", "Like running 5 times a week.")
                         step(2, "Check in daily", "Yes or no, one tap.")
-                        step(3, "Keep the chain", "It holds on rest days while you're dialed in.")
+                        step(3, "Keep the streak", "It starts the day you do it and holds while you keep your pace.")
                     }
                 }
                 .padding(.horizontal, 24)
