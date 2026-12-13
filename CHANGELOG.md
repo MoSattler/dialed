@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.1](https://github.com/MoSattler/dialed/compare/v1.15.0...v1.15.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* the habit screen no longer explains the streak in a line under the 4 weeks ([ddeb35f](https://github.com/MoSattler/dialed/commit/ddeb35ff599c1bca1865874a69b3e06d114da0d0))
+
 ## [1.15.0](https://github.com/MoSattler/dialed/compare/v1.14.0...v1.15.0) (2026-12-13)
 
 
