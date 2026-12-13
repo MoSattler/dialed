@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0](https://github.com/MoSattler/dialed/compare/v1.14.0...v1.15.0) (2026-12-13)
+
+
+### Features
+
+* the streak replaces the chain everywhere, and a habit's 4 weeks mark each day of it with a dot ([818fd8a](https://github.com/MoSattler/dialed/commit/818fd8a78d2568c1d19f9de611ac497d5dd3cb85))
+
 ## [1.14.0](https://github.com/MoSattler/dialed/compare/v1.13.0...v1.14.0) (2026-12-13)
 
 
