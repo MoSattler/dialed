@@ -18,11 +18,43 @@ struct DayCell: View {
                     shape.stroke(Color.white.opacity(0.9), lineWidth: 1.5).padding(2.75)
                 }
             }
+            .overlay {
+                if state.momentum, let ratio = state.ratio {
+                    MomentumDot(ratio: ratio)
+                }
+            }
             // Always there and only faded, so while a card slides into place the ring moves with
             // its cell instead of appearing at the cell's final place.
             .overlay {
                 shape.stroke(Theme.ink, lineWidth: 2).padding(-3).opacity(isSelected ? 1 : 0)
             }
+    }
+}
+
+/// Marks a day in a momentum streak, drawn on the day's fill.
+struct MomentumDot: View {
+    /// The day's 4-week percentage, which coloured the fill under the dot.
+    let ratio: Double
+
+    var body: some View {
+        Circle()
+            .fill(PaceScale.textOnFill(ratio))
+            .frame(width: 5, height: 5)
+    }
+}
+
+/// The length of the momentum streak, in the colour of 100% on the scale.
+struct MomentumStreak: View {
+    let days: Int
+
+    var body: some View {
+        Text("\(days)")
+            .font(.system(size: 14, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .frame(minWidth: 24, minHeight: 24)
+            .background(PaceScale.fill(1), in: Capsule())
     }
 }
 

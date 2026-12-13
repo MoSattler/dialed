@@ -7,6 +7,8 @@ struct HabitSummary {
     /// Nil until the habit's first answer, where it starts counting.
     let standing: Standing?
     let chain: Int
+    /// Days in a row at the floor or above, measured from the streak's first day.
+    let momentumStreak: Int
     /// Times done and what the target asks for, over the days that count today.
     let done: Int
     let pace: Double
@@ -25,6 +27,7 @@ struct HabitSummary {
         self.history = history
         standing = scoring.currentStanding(history, today: today)
         chain = scoring.chain(history, today: today)
+        momentumStreak = scoring.momentumStreak(history, today: today)
         let progress = scoring.progress(history, today: today)
         done = progress.done
         pace = progress.pace
