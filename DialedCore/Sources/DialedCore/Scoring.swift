@@ -104,6 +104,8 @@ public struct DayState: Sendable, Equatable {
     /// The 4-week percentage at the end of that day, which picks the day's colour on the scale from 0%
     /// to 100%. Nil while the day is unanswered.
     public var ratio: Double?
+    /// The day is part of a momentum streak. False while the day is unanswered.
+    public var momentum: Bool
 }
 
 /// A straight stretch of a habit's trend line that stays in one tier. Positions count from the
@@ -197,8 +199,41 @@ public struct Scoring: Sendable {
             answered: answered,
             done: history.doneDays.contains(day),
             tier: standing?.tier,
-            ratio: standing?.ratio
+            ratio: standing?.ratio,
+            momentum: answered && momentumStreak(history, lastDay: day) > 0
         )
+    }
+
+    /// The momentum streak today: up to today if it is answered, else up to yesterday.
+    public func momentumStreak(_ history: HabitHistory, today: Int) -> Int {
+        momentumStreak(history, lastDay: history.answeredDays.contains(today) ? today : today - 1)
+    }
+
+    /// The length of the momentum streak at the end of `lastDay`.
+    ///
+    /// A streak starts on a day the habit is done and lasts while the habit is at the floor or above,
+    /// measured from the streak's first day over the window's length at most. So a young streak is
+    /// judged by what happened since it started, and an old one by the same 4 weeks as the percentage.
+    func momentumStreak(_ history: HabitHistory, lastDay: Int) -> Int {
+        guard let startDay = history.startDay, startDay <= lastDay, history.ratePerDay > 0 else { return 0 }
+        var length = 0
+        var doneCounted = 0
+        for day in startDay...lastDay {
+            let done = history.doneDays.contains(day)
+            guard length > 0 || done else { continue }
+            if done { doneCounted += 1 }
+            // Once the streak is longer than the window, its oldest day drops out.
+            if length >= rules.windowDays, history.doneDays.contains(day - rules.windowDays) { doneCounted -= 1 }
+            let daysCounted = min(length + 1, rules.windowDays)
+            let ratio = Double(doneCounted) / (history.ratePerDay * Double(daysCounted))
+            if tier(ratio) == .below {
+                length = 0
+                doneCounted = 0
+            } else {
+                length += 1
+            }
+        }
+        return length
     }
 
     /// A day keeps the chain if the habit was done, or if it stayed at or above the floor without it.

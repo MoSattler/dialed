@@ -113,6 +113,57 @@ final class ScoringTests: XCTestCase {
         XCTAssertNil(unanswered.tier)
     }
 
+    // MARK: Momentum
+
+    func testDoingItStartsAMomentumStreak() {
+        // Stretching: 3 a week, never done until yesterday.
+        let habit = history(perWeek: 3, doneBackFromYesterday: [true] + Array(repeating: false, count: 20))
+        XCTAssertEqual(scoring.momentumStreak(habit, today: today), 1)
+        XCTAssertTrue(scoring.dayState(habit, day: today - 1).momentum)
+        XCTAssertFalse(scoring.dayState(habit, day: today - 2).momentum)
+    }
+
+    func testMomentumLastsWhileTheHabitIsAtTheFloorSinceTheStreakStarted() {
+        // 3 a week at 90% asks for 0.39 a day. Done once, then a rest day: 1 against 0.77.
+        let habit = history(perWeek: 3, doneBackFromYesterday: [false, true] + Array(repeating: false, count: 20))
+        XCTAssertEqual(scoring.momentumStreak(habit, today: today), 2)
+        // A second rest day makes it 1 against 1.16; doing it keeps the streak going.
+        XCTAssertEqual(scoring.momentumStreak(habit.answering(today, done: false), today: today), 0)
+        XCTAssertEqual(scoring.momentumStreak(habit.answering(today, done: true), today: today), 3)
+    }
+
+    func testANewDailyHabitLosesTheStreakOnAMissAndStartsOneTheNextTime() {
+        // 2 of 3 days against the 2.7 that 90% asks for.
+        let reading = history(perWeek: 7, doneBackFromYesterday: [false, true, true])
+        XCTAssertEqual(scoring.momentumStreak(reading, today: today), 0)
+        XCTAssertEqual(scoring.momentumStreak(reading.answering(today, done: true), today: today), 1)
+    }
+
+    func testAtTheFloorOrAboveEveryDayCounts() {
+        // Reading: every day for 4 weeks but one miss 3 days ago, so 93%.
+        var done = spread(27)
+        done[2] = false
+        let reading = history(perWeek: 7, doneBackFromYesterday: done)
+        XCTAssertTrue(scoring.dayState(reading, day: today - 3).momentum)
+        XCTAssertEqual(scoring.momentumStreak(reading, today: today), 27)
+    }
+
+    func testAnOldStreakFollowsTheFourWeeks() {
+        // 3 a week, done every day for 6 weeks, then nothing. The 4 weeks stay at 90% while they
+        // hold 11 of the 12 times, which is 17 days of rest.
+        let sixWeeks = Array(repeating: true, count: 42)
+        let seventeenDaysOff = history(perWeek: 3, doneBackFromYesterday: Array(repeating: false, count: 17) + sixWeeks)
+        XCTAssertEqual(scoring.momentumStreak(seventeenDaysOff, today: today), 59)
+        let eighteenDaysOff = history(perWeek: 3, doneBackFromYesterday: Array(repeating: false, count: 18) + sixWeeks)
+        XCTAssertEqual(scoring.momentumStreak(eighteenDaysOff, today: today), 0)
+    }
+
+    func testAnUnansweredDayHasNoMomentum() {
+        let habit = history(perWeek: 3, doneBackFromYesterday: spread(27))
+        XCTAssertFalse(scoring.dayState(habit, day: today).momentum)
+        XCTAssertEqual(scoring.momentumStreak(habit, today: today), 27)
+    }
+
     // MARK: Chain
 
     func testRestDayOnPaceKeepsTheChain() {

@@ -471,18 +471,23 @@ struct HabitCard: View {
                 .buttonStyle(.plain)
 
                 Button(action: onOpen) {
-                    HStack(spacing: 2) {
-                        Text(summary.percentText)
-                            .font(Theme.title(20))
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
+                    HStack(spacing: 10) {
+                        if summary.momentumStreak > 0 {
+                            MomentumStreak(days: summary.momentumStreak)
+                        }
+                        HStack(spacing: 2) {
+                            Text(summary.percentText)
+                                .font(Theme.title(20))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .semibold))
+                        }
+                        .foregroundStyle(summary.percentColor)
                     }
-                    .foregroundStyle(summary.percentColor)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(habit.name), \(summary.percentText), open the 4-week view")
+                .accessibilityLabel("\(habit.name), \(summary.percentText)\(streakLabel), open the 4-week view")
             }
 
             HStack(spacing: 3) {
@@ -542,6 +547,11 @@ struct HabitCard: View {
         .buttonStyle(.plain)
     }
 
+    /// ", 12-day streak", or nothing without a streak.
+    private var streakLabel: String {
+        summary.momentumStreak > 0 ? ", \(summary.momentumStreak)-day streak" : ""
+    }
+
     /// The strip reads as one bar: only its outer corners are fully rounded.
     private func corners(at index: Int) -> RectangleCornerRadii {
         let left: CGFloat = index == 0 ? 8 : 2
@@ -552,7 +562,7 @@ struct HabitCard: View {
     private func label(for state: DayState, day: Int) -> String {
         let date = Day.longDate(day)
         guard state.answered, let tier = state.tier else { return "\(habit.name), \(date): not answered" }
-        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())"
+        return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())\(state.momentum ? ", in a streak" : "")"
     }
 }
 
