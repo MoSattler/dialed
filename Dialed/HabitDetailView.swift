@@ -122,7 +122,7 @@ struct HabitDetailView: View {
 
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(days, id: \.self) { day in
-                    gridCell(day: day, state: scoring.dayState(summary.history, day: day))
+                    gridCell(day: day, state: scoring.dayState(summary.history, day: day), restKeepsStreak: summary.streakIfNo > 0)
                 }
             }
 
@@ -131,7 +131,7 @@ struct HabitDetailView: View {
         .card()
     }
 
-    private func gridCell(day: Int, state: DayState) -> some View {
+    private func gridCell(day: Int, state: DayState, restKeepsStreak: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: 9)
         let isOpenToday = day == today && !state.answered
         return VStack(spacing: 1) {
@@ -139,8 +139,12 @@ struct HabitDetailView: View {
                 .font(.system(size: 12, weight: isOpenToday ? .bold : .semibold))
                 .foregroundStyle(state.ratio.map(PaceScale.textOnFill) ?? (isOpenToday ? Theme.ink : Theme.muted))
             // Always takes its room, so the numbers line up along a row.
-            StreakDot(ratio: state.ratio ?? 0)
-                .opacity(state.inStreak ? 1 : 0)
+            if isOpenToday && restKeepsStreak {
+                RestDot()
+            } else {
+                StreakDot(ratio: state.ratio ?? 0)
+                    .opacity(state.inStreak ? 1 : 0)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 32)
         .background(state.ratio.map(PaceScale.fill) ?? (isOpenToday ? Color.clear : Theme.track), in: shape)
@@ -154,12 +158,14 @@ struct HabitDetailView: View {
                 shape.stroke(Theme.ink, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).padding(1)
             }
         }
-        .accessibilityLabel(gridLabel(day: day, state: state))
+        .accessibilityLabel(gridLabel(day: day, state: state, restKeepsStreak: isOpenToday && restKeepsStreak))
     }
 
-    private func gridLabel(day: Int, state: DayState) -> String {
+    private func gridLabel(day: Int, state: DayState, restKeepsStreak: Bool) -> String {
         let date = Day.longDate(day)
-        guard state.answered, let tier = state.tier else { return "\(date): not answered" }
+        guard state.answered, let tier = state.tier else {
+            return "\(date): not answered\(restKeepsStreak ? ", a rest day keeps the streak" : "")"
+        }
         return "\(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())\(state.inStreak ? ", in a streak" : "")"
     }
 

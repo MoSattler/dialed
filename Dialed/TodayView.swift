@@ -495,7 +495,12 @@ struct HabitCard: View {
                     Button {
                         onTapDay(day)
                     } label: {
-                        DayCell(state: states[index], corners: corners(at: index), isSelected: day == selectedDay)
+                        DayCell(
+                            state: states[index],
+                            corners: corners(at: index),
+                            isSelected: day == selectedDay,
+                            restKeepsStreak: restKeepsStreak(at: index)
+                        )
                             .frame(height: 26)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .contentShape(Rectangle())
@@ -552,6 +557,11 @@ struct HabitCard: View {
         summary.streak > 0 ? ", \(summary.streak)-day streak" : ""
     }
 
+    /// Today is the last day of the strip. While it is open, a No that keeps the streak shows there.
+    private func restKeepsStreak(at index: Int) -> Bool {
+        index == days.count - 1 && !states[index].answered && summary.streakIfNo > 0
+    }
+
     /// The strip reads as one bar: only its outer corners are fully rounded.
     private func corners(at index: Int) -> RectangleCornerRadii {
         let left: CGFloat = index == 0 ? 8 : 2
@@ -561,7 +571,10 @@ struct HabitCard: View {
 
     private func label(for state: DayState, day: Int) -> String {
         let date = Day.longDate(day)
-        guard state.answered, let tier = state.tier else { return "\(habit.name), \(date): not answered" }
+        guard state.answered, let tier = state.tier else {
+            let rest = day == days.last && summary.streakIfNo > 0 ? ", a rest day keeps the streak" : ""
+            return "\(habit.name), \(date): not answered\(rest)"
+        }
         return "\(habit.name), \(date): \(state.done ? "done" : "rest day"), \(tier.title.lowercased())\(state.inStreak ? ", in a streak" : "")"
     }
 }

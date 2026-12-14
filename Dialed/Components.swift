@@ -8,6 +8,8 @@ struct DayCell: View {
     let state: DayState
     var corners = RectangleCornerRadii(topLeading: 2, bottomLeading: 2, bottomTrailing: 2, topTrailing: 2)
     var isSelected = false
+    /// The day is still open and answering No would keep the streak.
+    var restKeepsStreak = false
 
     var body: some View {
         let shape = UnevenRoundedRectangle(cornerRadii: corners)
@@ -21,6 +23,8 @@ struct DayCell: View {
             .overlay {
                 if state.inStreak, let ratio = state.ratio {
                     StreakDot(ratio: ratio)
+                } else if restKeepsStreak {
+                    RestDot()
                 }
             }
             // Always there and only faded, so while a card slides into place the ring moves with
@@ -39,6 +43,15 @@ struct StreakDot: View {
     var body: some View {
         Circle()
             .fill(PaceScale.textOnFill(ratio))
+            .frame(width: 5, height: 5)
+    }
+}
+
+/// Marks an open day that could be a rest day without ending the streak.
+struct RestDot: View {
+    var body: some View {
+        Circle()
+            .fill(Theme.neutralSwatch)
             .frame(width: 5, height: 5)
     }
 }
