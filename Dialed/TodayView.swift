@@ -473,7 +473,7 @@ struct HabitCard: View {
                 Button(action: onOpen) {
                     HStack(spacing: 10) {
                         if summary.streak > 0 {
-                            StreakPill(days: summary.streak)
+                            StreakPill(days: summary.streak, recentRatio: summary.recentRatio)
                         }
                         HStack(spacing: 2) {
                             Text(summary.percentText)
