@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.0](https://github.com/MoSattler/dialed/compare/v1.15.1...v1.16.0) (2026-12-14)
+
+
+### Features
+
+* a grey dot in today's box says a rest day would keep the streak ([f3b51a0](https://github.com/MoSattler/dialed/commit/f3b51a0099ea55c0c8fd911675ffc12d96fc44ff))
+* the streak on Today takes the colour of how fast you did the habit the last three times ([cf67a95](https://github.com/MoSattler/dialed/commit/cf67a9506074b09dcd2be858946d6b065f006482))
+
 ## [1.15.1](https://github.com/MoSattler/dialed/compare/v1.15.0...v1.15.1) (2026-12-13)
 
 
