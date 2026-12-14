@@ -205,32 +205,27 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(streak(successShare: 1), 0)
     }
 
-    // MARK: Recent pace
+    // MARK: Last 7 days
 
-    func testThreeTimesAtTheTargetsSpacingAre100Percent() {
-        // Once a week, done 1, 8 and 15 days ago: 2 gaps in 14 days against 1/7 a day.
-        let weekly = HabitHistory(count: 1, per: .week, doneDays: [today - 15, today - 8, today - 1])
-        XCTAssertEqual(scoring.recentRatio(weekly, today: today)!, 1, accuracy: 1e-9)
-        // Every day, done the last three days: 2 gaps in 2 days.
-        let daily = history(perWeek: 7, doneBackFromYesterday: [true, true, true])
-        XCTAssertEqual(scoring.recentRatio(daily, today: today)!, 1, accuracy: 1e-9)
+    func testTheWeeksTargetDoneInTheLast7DaysIs100Percent() {
+        // 5 a week, done on 5 of the 7 days ending today.
+        let habit = HabitHistory(count: 5, per: .week, doneDays: Set([0, 1, 3, 4, 6].map { today - $0 }))
+        XCTAssertEqual(scoring.weekRatio(habit, today: today)!, 1, accuracy: 1e-9)
     }
 
-    func testRecentPaceLooksOnlyAtTheLastThreeTimes() {
-        // 3 a week: a long gap, then three times in 4 days. 2 gaps in 4 days against 3/7 a day.
-        let habit = HabitHistory(count: 3, per: .week, doneDays: [today - 40, today - 5, today - 3, today - 1])
-        XCTAssertEqual(scoring.recentRatio(habit, today: today)!, 0.5 / (3.0 / 7), accuracy: 1e-9)
-        // Spread over 9 days it is about half the target.
-        let slow = HabitHistory(count: 3, per: .week, doneDays: [today - 10, today - 6, today - 1])
-        XCTAssertEqual(scoring.recentRatio(slow, today: today)!, (2.0 / 9) / (3.0 / 7), accuracy: 1e-9)
+    func testAnOpenTodayCountsAsNotDoneInTheLast7Days() {
+        // 3 a week, done 1 and 3 days ago, today open: 2 of 3.
+        let open = HabitHistory(count: 3, per: .week, doneDays: [today - 3, today - 1])
+        XCTAssertEqual(scoring.weekRatio(open, today: today)!, 2.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(scoring.weekRatio(open.answering(today, done: false), today: today)!, 2.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(scoring.weekRatio(open.answering(today, done: true), today: today)!, 1, accuracy: 1e-9)
     }
 
-    func testRecentPaceNeedsTwoTimesDone() {
-        let once = HabitHistory(count: 3, per: .week, doneDays: [today - 1])
-        XCTAssertNil(scoring.recentRatio(once, today: today))
-        // With two it is the one gap between them: 1 in 2 days against 3/7 a day.
-        let twice = HabitHistory(count: 3, per: .week, doneDays: [today - 3, today - 1])
-        XCTAssertEqual(scoring.recentRatio(twice, today: today)!, 0.5 / (3.0 / 7), accuracy: 1e-9)
+    func testOnlyTheLast7DaysCount() {
+        // Done 7 days ago and before: none of it is in the 7 days ending today.
+        let habit = HabitHistory(count: 3, per: .week, doneDays: [today - 9, today - 8, today - 7], answeredDays: [today - 1])
+        XCTAssertEqual(scoring.weekRatio(habit, today: today)!, 0, accuracy: 1e-9)
+        XCTAssertNil(scoring.weekRatio(HabitHistory(count: 3, per: .week), today: today))
     }
 
     // MARK: New habits
