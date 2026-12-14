@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.17.0](https://github.com/MoSattler/dialed/compare/v1.16.1...v1.17.0) (2026-12-14)
+
+
+### Features
+
+* each habit sets the percentage of its target that keeps its streak ([ed6b9bc](https://github.com/MoSattler/dialed/commit/ed6b9bc6b9b2e48dac30641bedcd882ed457af41)), closes [#75](https://github.com/MoSattler/dialed/issues/75)
+* the streak on Today takes the colour of the last 7 days ([e8df880](https://github.com/MoSattler/dialed/commit/e8df88086e34efd7a4927f0cc14a3fb3c678cef9))
+* Today's score shows how it changed in a week ([96fabc3](https://github.com/MoSattler/dialed/commit/96fabc3d34837f97bcc1439b9c6d7925a7f10caa))
+
+
+### Bug Fixes
+
+* shorter text in the habit form's success card ([0cd61ea](https://github.com/MoSattler/dialed/commit/0cd61eaaeb9eb170bf0cb2894bd37ae16974e663))
+
 ## [1.16.1](https://github.com/MoSattler/dialed/compare/v1.16.0...v1.16.1) (2026-12-14)
 
 
