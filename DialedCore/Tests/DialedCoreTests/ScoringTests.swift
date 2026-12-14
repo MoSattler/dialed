@@ -191,6 +191,20 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(scoring.streak(third, today: today), 1)
     }
 
+    func testAHabitsOwnSuccessShareDecidesItsStreak() {
+        // Every day, done three days and then missed yesterday: 3 of 4 since the streak started.
+        func streak(successShare: Double) -> Int {
+            let habit = HabitHistory(
+                count: 7, per: .week, successShare: successShare,
+                doneDays: [today - 4, today - 3, today - 2], answeredDays: [today - 1]
+            )
+            return scoring.streak(habit, today: today)
+        }
+        XCTAssertEqual(streak(successShare: 0.75), 4)
+        XCTAssertEqual(streak(successShare: 0.9), 0)
+        XCTAssertEqual(streak(successShare: 1), 0)
+    }
+
     // MARK: Recent pace
 
     func testThreeTimesAtTheTargetsSpacingAre100Percent() {
