@@ -205,20 +205,37 @@ struct TodayView: View {
         }
     }
 
-    /// The dark card that opens the Score tab: the gauge, the percentage and its verdict.
+    /// The dark card that opens the Score tab: the gauge, the percentage, its verdict and the change
+    /// in points from 7 days ago.
     private func scoreLink(score: Double) -> some View {
         let word = scoring.verdict(score).title
+        // The score at the end of the day 7 days ago, nil if no habit had an answer by then.
+        let weekAgo = scoring.overallTrend(habits.map(\.history), today: today, days: 8).first ?? nil
+        let change = weekAgo.map { Scoring.percent(score) - Scoring.percent($0) } ?? 0
         return Button(action: openScore) {
             HStack(spacing: 14) {
                 ScoreGauge(overall: score)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                // The word sits on the percentage's baseline, the change above the word.
+                HStack(alignment: .lastTextBaseline, spacing: 8) {
                     Text("\(Scoring.percent(score))%")
                         .font(Theme.title(36))
-                    // Stays on one line on a narrow phone.
-                    Text(word)
-                        .font(.system(size: 15, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    VStack(alignment: .leading, spacing: 1) {
+                        if change != 0 {
+                            HStack(spacing: 2) {
+                                Image(systemName: change > 0 ? "arrow.up" : "arrow.down")
+                                    .font(.system(size: 11, weight: .bold))
+                                Text("\(abs(change))")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .monospacedDigit()
+                            }
+                            .foregroundStyle(change > 0 ? Theme.greenOnDark : Theme.redOnDark)
+                        }
+                        // Stays on one line on a narrow phone.
+                        Text(word)
+                            .font(.system(size: 15, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
                 }
                 .foregroundStyle(PaceScale.onDark(score))
                 Spacer(minLength: 0)
@@ -231,7 +248,11 @@ struct TodayView: View {
             .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Overall score \(Scoring.percent(score)) percent, \(word). All habits, last 4 weeks")
+        .accessibilityLabel(
+            "Overall score \(Scoring.percent(score)) percent, \(word)"
+                + (change == 0 ? "" : ", \(change > 0 ? "up" : "down") \(abs(change)) from 7 days ago")
+                + ". All habits, last 4 weeks"
+        )
     }
 
     private var weekHeader: some View {
