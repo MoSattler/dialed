@@ -8,10 +8,37 @@
 
 /* Begin PBXBuildFile section */
 		D0000000000000000000000A /* DialedCore in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000000B /* DialedCore */; };
+		D00000000000000000000018 /* DialedCore in Frameworks */ = {isa = PBXBuildFile; productRef = D00000000000000000000019 /* DialedCore */; };
+		D0000000000000000000001A /* DialedWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D00000000000000000000015 /* DialedWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D0000000000000000000001C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D00000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D0000000000000000000001D;
+			remoteInfo = DialedWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D0000000000000000000001B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D0000000000000000000001A /* DialedWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		D00000000000000000000001 /* Dialed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dialed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D00000000000000000000015 /* DialedWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DialedWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D00000000000000000000014 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = Config/Version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -19,6 +46,16 @@
 		D00000000000000000000002 /* Dialed */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Dialed;
+			sourceTree = "<group>";
+		};
+		D00000000000000000000016 /* DialedWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DialedWidget;
+			sourceTree = "<group>";
+		};
+		D00000000000000000000017 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +69,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D00000000000000000000020 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D00000000000000000000018 /* DialedCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -39,6 +84,8 @@
 			isa = PBXGroup;
 			children = (
 				D00000000000000000000002 /* Dialed */,
+				D00000000000000000000016 /* DialedWidget */,
+				D00000000000000000000017 /* Shared */,
 				D00000000000000000000014 /* Version.xcconfig */,
 				D00000000000000000000005 /* Products */,
 			);
@@ -48,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				D00000000000000000000001 /* Dialed.app */,
+				D00000000000000000000015 /* DialedWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -62,13 +110,16 @@
 				D00000000000000000000007 /* Sources */,
 				D00000000000000000000003 /* Frameworks */,
 				D00000000000000000000008 /* Resources */,
+				D0000000000000000000001B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D0000000000000000000001E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D00000000000000000000002 /* Dialed */,
+				D00000000000000000000017 /* Shared */,
 			);
 			name = Dialed;
 			packageProductDependencies = (
@@ -77,6 +128,30 @@
 			productName = Dialed;
 			productReference = D00000000000000000000001 /* Dialed.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D0000000000000000000001D /* DialedWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D00000000000000000000022 /* Build configuration list for PBXNativeTarget "DialedWidget" */;
+			buildPhases = (
+				D0000000000000000000001F /* Sources */,
+				D00000000000000000000020 /* Frameworks */,
+				D00000000000000000000021 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D00000000000000000000016 /* DialedWidget */,
+				D00000000000000000000017 /* Shared */,
+			);
+			name = DialedWidget;
+			packageProductDependencies = (
+				D00000000000000000000019 /* DialedCore */,
+			);
+			productName = DialedWidget;
+			productReference = D00000000000000000000015 /* DialedWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -89,6 +164,9 @@
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					D00000000000000000000006 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					D0000000000000000000001D = {
 						CreatedOnToolsVersion = 27.2;
 					};
 				};
@@ -111,12 +189,20 @@
 			projectRoot = "";
 			targets = (
 				D00000000000000000000006 /* Dialed */,
+				D0000000000000000000001D /* DialedWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		D00000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000021 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -133,7 +219,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D0000000000000000000001F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D0000000000000000000001E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D0000000000000000000001D /* DialedWidget */;
+			targetProxy = D0000000000000000000001C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		D00000000000000000000010 /* Debug */ = {
@@ -234,6 +335,56 @@
 			};
 			name = Release;
 		};
+		D00000000000000000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DialedWidget/DialedWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TQ2RYN7N76;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/DialedWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Dialed;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mosattler.Daymark.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D00000000000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DialedWidget/DialedWidget.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TQ2RYN7N76;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/DialedWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Dialed;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mosattler.Daymark.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Daymark Widget App Store";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -255,6 +406,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		D00000000000000000000022 /* Build configuration list for PBXNativeTarget "DialedWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D00000000000000000000023 /* Debug */,
+				D00000000000000000000024 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -266,6 +426,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		D0000000000000000000000B /* DialedCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DialedCore;
+		};
+		D00000000000000000000019 /* DialedCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DialedCore;
 		};

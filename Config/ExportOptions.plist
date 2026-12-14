@@ -10,7 +10,7 @@
 	<string>upload</string>
 	<key>teamID</key>
 	<string>TQ2RYN7N76</string>
-	<!-- The certificate and profile the workflow installs from the app-store environment (README.md › Release). -->
+	<!-- The certificate and profiles the workflow installs from the app-store environment (CONTRIBUTING.md › Release). -->
 	<key>signingStyle</key>
 	<string>manual</string>
 	<key>signingCertificate</key>
@@ -19,6 +19,8 @@
 	<dict>
 		<key>com.mosattler.Daymark</key>
 		<string>Daymark App Store</string>
+		<key>com.mosattler.Daymark.Widget</key>
+		<string>Daymark Widget App Store</string>
 	</dict>
 	<!-- Xcode raises the build number when this version already has a build, so a rerun can upload again. -->
 	<key>manageAppVersionAndBuildNumber</key>

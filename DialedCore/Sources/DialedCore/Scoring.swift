@@ -38,7 +38,9 @@ public enum TargetPeriod: String, Sendable, CaseIterable {
 ///
 /// A habit counts from its first answer, so a habit without answers has no score yet. From then
 /// on it is judged like any other: days before the first answer count as not done.
-public struct HabitHistory: Sendable, Equatable {
+///
+/// Codable so the app can hand it to the Home Screen widget, which scores it itself.
+public struct HabitHistory: Sendable, Equatable, Codable {
     /// Times per day the target asks for, for example 5.0 / 7 for five times a week.
     public var ratePerDay: Double
     /// The share of the target that keeps the habit's streak, for example 0.9.
@@ -109,6 +111,18 @@ public enum Verdict: Sendable, Equatable {
 
 /// Where a habit stands at the end of a day: the 4-week percentage and its tier. A new habit is
 /// judged the same way, so its percentage grows over its first 4 weeks.
+/// The overall score as Today and the widget show it.
+public struct TodayScore: Sendable, Equatable {
+    public var overall: Double
+    /// In points, from the score at the end of the day 7 days ago. 0 when there was no score then.
+    public var change: Int
+
+    public init(overall: Double, change: Int) {
+        self.overall = overall
+        self.change = change
+    }
+}
+
 public struct Standing: Sendable, Equatable {
     /// Times done divided by what the target asks for over the whole window.
     public var ratio: Double
@@ -276,6 +290,14 @@ public struct Scoring: Sendable {
     private func average(_ ratios: [Double]) -> Double? {
         guard !ratios.isEmpty else { return nil }
         return ratios.reduce(0) { $0 + min($1, 1) } / Double(ratios.count)
+    }
+
+    /// The overall score today and its change in points from the end of the day 7 days ago. Nil until
+    /// a habit has an answer.
+    public func todayScore(_ histories: [HabitHistory], today: Int) -> TodayScore? {
+        guard let overall = overall(histories.compactMap { currentStanding($0, today: today) }) else { return nil }
+        let weekAgo = overallTrend(histories, today: today, days: 8).first ?? nil
+        return TodayScore(overall: overall, change: weekAgo.map { Scoring.percent(overall) - Scoring.percent($0) } ?? 0)
     }
 
     /// The verdict is taken from the percentage as shown, so 99.6% reads 100% and is spectacular.

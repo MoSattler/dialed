@@ -108,46 +108,6 @@ struct PaceBar: View {
     }
 }
 
-/// The overall score as a dial on the dark card, to scale and in parts: 20 parts from 0% on the left to
-/// 100% on the right, each in the colour of its own percentage, lit up to the score shown beside it.
-struct ScoreGauge: View {
-    /// The overall score shown beside it.
-    let overall: Double
-
-    private let parts = 20
-    private let lineWidth: CGFloat = 6
-
-    var body: some View {
-        Canvas { context, size in
-            let share = min(max(overall, 0), 1)
-            let centre = CGPoint(x: size.width / 2, y: size.height - 4)
-            let radius = min(size.width / 2, centre.y) - lineWidth / 2
-            // A small gap between parts, as an angle.
-            let gap = 0.012
-            for part in 0..<parts {
-                let from = Double(part) / Double(parts), to = Double(part + 1) / Double(parts)
-                let middle = (from + to) / 2
-                var arc = Path()
-                arc.addArc(center: centre, radius: radius, startAngle: angle(from + gap), endAngle: angle(to - gap), clockwise: false)
-                let lit = middle <= share || (part == 0 && share > 0)
-                context.stroke(arc, with: .color(PaceScale.onDark(middle).opacity(lit ? 1 : 0.22)), lineWidth: lineWidth)
-            }
-            let needle = angle(share).radians
-            let length = radius - lineWidth
-            var line = Path()
-            line.move(to: centre)
-            line.addLine(to: CGPoint(x: centre.x + cos(needle) * length, y: centre.y + sin(needle) * length))
-            context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-            context.fill(Path(ellipseIn: CGRect(x: centre.x - 4, y: centre.y - 4, width: 8, height: 8)), with: .color(.white))
-        }
-        .frame(width: 76, height: 44)
-        .accessibilityHidden(true)
-    }
-
-    /// From the left end of the sweep, over the top, to the right end.
-    private func angle(_ share: Double) -> Angle { .degrees(180 + 180 * share) }
-}
-
 /// The score at the end of each of the last weeks, with a dashed line at the target. Weeks before
 /// the first answer have no score and stay empty.
 struct TrendChart: View {

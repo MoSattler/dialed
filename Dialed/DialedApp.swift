@@ -90,6 +90,7 @@ struct MainView: View {
     }
 
     var body: some View {
+        let histories = habits.map(\.history)
         TabView(selection: $tab) {
             Tab("Today", systemImage: "checklist", value: AppTab.today) {
                 TodayView(today: today, startWithNewHabit: $startWithNewHabit) { tab = .score }
@@ -108,6 +109,8 @@ struct MainView: View {
         }
         .tint(Theme.blue)
         .appBadge(habits: habits, today: today)
+        // The widget is told whenever an answer, target or habit changes.
+        .task(id: histories) { WidgetData.save(histories) }
         .onAppear(perform: refreshToday)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshToday() }

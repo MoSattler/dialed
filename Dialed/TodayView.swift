@@ -199,37 +199,25 @@ struct TodayView: View {
     @ViewBuilder
     private var scoreCard: some View {
         // Habits without answers are left out of the score.
-        let standings = habits.compactMap { scoring.currentStanding($0.history, today: today) }
-        if let overall = scoring.overall(standings) {
-            scoreLink(score: overall)
+        if let score = scoring.todayScore(habits.map(\.history), today: today) {
+            scoreLink(score)
         }
     }
 
     /// The dark card that opens the Score tab: the gauge, the percentage, its verdict and the change
     /// in points from 7 days ago.
-    private func scoreLink(score: Double) -> some View {
-        let word = scoring.verdict(score).title
-        // The score at the end of the day 7 days ago, nil if no habit had an answer by then.
-        let weekAgo = scoring.overallTrend(habits.map(\.history), today: today, days: 8).first ?? nil
-        let change = weekAgo.map { Scoring.percent(score) - Scoring.percent($0) } ?? 0
+    private func scoreLink(_ score: TodayScore) -> some View {
+        let overall = score.overall
+        let word = scoring.verdict(overall).title
         return Button(action: openScore) {
             HStack(spacing: 14) {
-                ScoreGauge(overall: score)
+                ScoreGauge(overall: overall)
                 // The word sits on the percentage's baseline, the change above the word.
                 HStack(alignment: .lastTextBaseline, spacing: 8) {
-                    Text("\(Scoring.percent(score))%")
+                    Text("\(Scoring.percent(overall))%")
                         .font(Theme.title(36))
                     VStack(alignment: .leading, spacing: 1) {
-                        if change != 0 {
-                            HStack(spacing: 2) {
-                                Image(systemName: change > 0 ? "arrow.up" : "arrow.down")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text("\(abs(change))")
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .monospacedDigit()
-                            }
-                            .foregroundStyle(change > 0 ? Theme.greenOnDark : Theme.redOnDark)
-                        }
+                        ScoreChange(change: score.change)
                         // Stays on one line on a narrow phone.
                         Text(word)
                             .font(.system(size: 15, weight: .semibold))
@@ -237,7 +225,7 @@ struct TodayView: View {
                             .minimumScaleFactor(0.7)
                     }
                 }
-                .foregroundStyle(PaceScale.onDark(score))
+                .foregroundStyle(PaceScale.onDark(overall))
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
@@ -248,11 +236,7 @@ struct TodayView: View {
             .background(Theme.ink, in: RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(
-            "Overall score \(Scoring.percent(score)) percent, \(word)"
-                + (change == 0 ? "" : ", \(change > 0 ? "up" : "down") \(abs(change)) from 7 days ago")
-                + ". All habits, last 4 weeks"
-        )
+        .accessibilityLabel(score.spoken(word: word) + ". All habits, last 4 weeks")
     }
 
     private var weekHeader: some View {
