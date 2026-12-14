@@ -142,7 +142,7 @@ struct HabitDetailView: View {
             if isOpenToday && restKeepsStreak {
                 RestDot()
             } else {
-                StreakDot(ratio: state.ratio ?? 0)
+                StreakDot()
                     .opacity(state.inStreak ? 1 : 0)
             }
         }
