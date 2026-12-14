@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.1](https://github.com/MoSattler/dialed/compare/v1.16.0...v1.16.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* the streak number and the streak dots are white on every colour ([be05004](https://github.com/MoSattler/dialed/commit/be050040e899b0caf8ac78518561345945cc7eff))
+
 ## [1.16.0](https://github.com/MoSattler/dialed/compare/v1.15.1...v1.16.0) (2026-12-14)
 
 
