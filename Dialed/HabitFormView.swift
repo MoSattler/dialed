@@ -140,10 +140,10 @@ struct HabitFormView: View {
         let needed = Int((target * Double(successPercent) / 100 - 1e-9).rounded(.up))
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Counts as success")
+                Text("Success")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text("\(needed) of \(Int(target.rounded())) in any 4 weeks")
+                Text("\(needed) of \(Int(target.rounded()))")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }
