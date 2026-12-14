@@ -21,8 +21,8 @@ struct DayCell: View {
                 }
             }
             .overlay {
-                if state.inStreak, let ratio = state.ratio {
-                    StreakDot(ratio: ratio)
+                if state.inStreak {
+                    StreakDot()
                 } else if restKeepsStreak {
                     RestDot()
                 }
@@ -37,12 +37,9 @@ struct DayCell: View {
 
 /// Marks a day in a streak, drawn on the day's fill.
 struct StreakDot: View {
-    /// The day's 4-week percentage, which coloured the fill under the dot.
-    let ratio: Double
-
     var body: some View {
         Circle()
-            .fill(PaceScale.textOnFill(ratio))
+            .fill(.white)
             .frame(width: 5, height: 5)
     }
 }
@@ -66,7 +63,7 @@ struct StreakPill: View {
         Text("\(days)")
             .font(.system(size: 14, weight: .semibold))
             .monospacedDigit()
-            .foregroundStyle(PaceScale.textOnFill(recentRatio ?? 1))
+            .foregroundStyle(.white)
             .padding(.horizontal, 9)
             .frame(minWidth: 24, minHeight: 24)
             .background(PaceScale.fill(recentRatio ?? 1), in: Capsule())
