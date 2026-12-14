@@ -53,11 +53,11 @@ struct RestDot: View {
     }
 }
 
-/// The length of the streak, in the colour of the pace of the last three times done.
+/// The length of the streak, in the colour of the last 7 days.
 struct StreakPill: View {
     let days: Int
-    /// Nil until the habit was done twice, which shows as 100%.
-    let recentRatio: Double?
+    /// The share of the target done in the 7 days ending today.
+    let weekRatio: Double
 
     var body: some View {
         Text("\(days)")
@@ -66,7 +66,7 @@ struct StreakPill: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 9)
             .frame(minWidth: 24, minHeight: 24)
-            .background(PaceScale.fill(recentRatio ?? 1), in: Capsule())
+            .background(PaceScale.fill(weekRatio), in: Capsule())
     }
 }
 
