@@ -32,7 +32,7 @@ Most streaks break the day you miss. Dialed asks something else: are you keeping
 - **Set a pace, not a schedule.** Say how often, like running 5 times a week or 8 times a month. Dialed checks your last 28 days, not calendar weeks, so it doesn't matter which days you do it.
 - **One tap a day.** Open a habit on Today and answer Yes or No. Forgot a day? Pick it in the week strip and fill it in. Unanswered days stay grey, so they're easy to spot. Hold a habit and drag it to change the order.
 - **Locked in, dialed in or building up.** Each habit shows how much of its pace you kept over the last 4 weeks. At 100% or more it's locked in, from 90% it's dialed in, and below that it's building up.
-- **A streak that survives rest days.** Do a habit once and its streak starts. It grows for as long as you keep 90% of your pace since that day, rest days included. A dot marks each of its days.
+- **A streak that survives rest days.** Do a habit once and its streak starts. It grows for as long as you keep 90% of your pace since that day, rest days included; each habit can set its own percentage. A dot marks each of its days.
 - **Know what today is worth.** A habit's page shows where you'd stand if you do it today and if you leave it, the last 4 weeks, and how the number has moved over 12 weeks.
 - **One score for everything.** The gauge on Today averages all your habits. The Score page breaks it down by habit.
 - **One reminder.** If you want it, one notification at 21:00 reminds you to check in, and the app icon shows how many habits are left to answer today.

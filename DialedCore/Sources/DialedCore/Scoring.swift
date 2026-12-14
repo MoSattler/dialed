@@ -4,7 +4,8 @@ import Foundation
 public struct ScoringRules: Sendable, Equatable {
     /// A habit is judged over this many days, ending today.
     public var windowDays: Int
-    /// At or above this share of the target a habit is okay and its streak holds.
+    /// At or above this share of the target a habit is okay. It is also the share a habit's streak
+    /// asks for, unless the habit sets its own.
     public var floor: Double
     /// At or above this overall score the verdict is "on track".
     public var onTrackFrom: Double
@@ -40,6 +41,8 @@ public enum TargetPeriod: String, Sendable, CaseIterable {
 public struct HabitHistory: Sendable, Equatable {
     /// Times per day the target asks for, for example 5.0 / 7 for five times a week.
     public var ratePerDay: Double
+    /// The share of the target that keeps the habit's streak, for example 0.9.
+    public var successShare: Double
     /// Days answered Yes.
     public private(set) var doneDays: Set<Int>
     /// Days answered at all, Yes or No.
@@ -47,15 +50,32 @@ public struct HabitHistory: Sendable, Equatable {
     /// The first answered day, where the habit starts counting. Nil until something is answered.
     public private(set) var startDay: Int?
 
-    public init(ratePerDay: Double, doneDays: Set<Int> = [], answeredDays: Set<Int> = []) {
+    public init(
+        ratePerDay: Double,
+        successShare: Double = ScoringRules.standard.floor,
+        doneDays: Set<Int> = [],
+        answeredDays: Set<Int> = []
+    ) {
         self.ratePerDay = ratePerDay
+        self.successShare = successShare
         self.doneDays = doneDays
         self.answeredDays = answeredDays.union(doneDays)
         startDay = self.answeredDays.min()
     }
 
-    public init(count: Int, per period: TargetPeriod, doneDays: Set<Int> = [], answeredDays: Set<Int> = []) {
-        self.init(ratePerDay: Double(count) / period.days, doneDays: doneDays, answeredDays: answeredDays)
+    public init(
+        count: Int,
+        per period: TargetPeriod,
+        successShare: Double = ScoringRules.standard.floor,
+        doneDays: Set<Int> = [],
+        answeredDays: Set<Int> = []
+    ) {
+        self.init(
+            ratePerDay: Double(count) / period.days,
+            successShare: successShare,
+            doneDays: doneDays,
+            answeredDays: answeredDays
+        )
     }
 
     /// The same answers with `day` answered Yes (done) or No.
@@ -216,7 +236,7 @@ public struct Scoring: Sendable {
 
     /// The length of the streak at the end of `lastDay`.
     ///
-    /// A streak starts on a day the habit is done and lasts while the habit is at the floor or above,
+    /// A streak starts on a day the habit is done and lasts while the habit is at its success share or above,
     /// measured from the streak's first day over the window's length at most. So a young streak is
     /// judged by what happened since it started, and an old one by the same 4 weeks as the percentage.
     func streak(_ history: HabitHistory, lastDay: Int) -> Int {
@@ -231,7 +251,7 @@ public struct Scoring: Sendable {
             if length >= rules.windowDays, history.doneDays.contains(day - rules.windowDays) { doneCounted -= 1 }
             let daysCounted = min(length + 1, rules.windowDays)
             let ratio = Double(doneCounted) / (history.ratePerDay * Double(daysCounted))
-            if tier(ratio) == .below {
+            if ratio < history.successShare - epsilon {
                 length = 0
                 doneCounted = 0
             } else {

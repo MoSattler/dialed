@@ -14,6 +14,10 @@ final class Habit {
     /// The day the habit was added, as a `Day` number.
     var createdDay: Int = 0
     var sortOrder: Int = 0
+    /// The share of the target, in percent, that keeps the habit's streak.
+    var successPercent: Int = Habit.defaultSuccessPercent
+
+    static let defaultSuccessPercent = Scoring.percent(ScoringRules.standard.floor)
 
     @Relationship(deleteRule: .cascade, inverse: \Entry.habit)
     var entries: [Entry]? = []
@@ -44,7 +48,13 @@ final class Habit {
             latest[entry.day] = entry
         }
         let done = Set(latest.values.filter(\.done).map(\.day))
-        return HabitHistory(count: targetCount, per: period, doneDays: done, answeredDays: Set(latest.keys))
+        return HabitHistory(
+            count: targetCount,
+            per: period,
+            successShare: Double(successPercent) / 100,
+            doneDays: done,
+            answeredDays: Set(latest.keys)
+        )
     }
 
     /// Sets the answer for a day: true for Yes, false for No, nil to erase it. Leaves at most one

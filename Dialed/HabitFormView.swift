@@ -16,6 +16,7 @@ struct HabitFormView: View {
     @State private var name: String
     @State private var count: Int
     @State private var period: TargetPeriod
+    @State private var successPercent: Int
     @State private var confirmingDelete = false
     @FocusState private var nameFocused: Bool
 
@@ -24,6 +25,7 @@ struct HabitFormView: View {
         _name = State(initialValue: habit?.name ?? "")
         _count = State(initialValue: habit?.targetCount ?? 5)
         _period = State(initialValue: habit?.period ?? .week)
+        _successPercent = State(initialValue: habit?.successPercent ?? Habit.defaultSuccessPercent)
     }
 
     private var maxCount: Int { period == .week ? 7 : 31 }
@@ -35,6 +37,7 @@ struct HabitFormView: View {
                 VStack(spacing: 14) {
                     nameCard
                     frequencyCard
+                    successCard
                     ReminderToggle()
                     if habit != nil {
                         Button("Delete habit", role: .destructive) { confirmingDelete = true }
@@ -131,6 +134,47 @@ struct HabitFormView: View {
         .card()
     }
 
+    private var successCard: some View {
+        let target = Double(count) / period.days * 28
+        // Less a hair, so 18.000000000000004 of 20 still reads as 18.
+        let needed = Int((target * Double(successPercent) / 100 - 1e-9).rounded(.up))
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Counts as success")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Text("\(needed) of \(Int(target.rounded())) in any 4 weeks")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer()
+            smallStepButton("minus", label: "5% less") { successPercent = max(successPercent - 5, 50) }
+            Text("\(successPercent)%")
+                .font(.system(size: 20, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.ink)
+                .contentTransition(.numericText())
+                .frame(minWidth: 56)
+            smallStepButton("plus", label: "5% more") { successPercent = min(successPercent + 5, 100) }
+        }
+        .card(padding: 14)
+    }
+
+    private func smallStepButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.snappy) { action() }
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+                .frame(width: 44, height: 44)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
     private func stepButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button {
             withAnimation(.snappy) { action() }
@@ -153,9 +197,12 @@ struct HabitFormView: View {
             habit.name = trimmedName
             habit.targetCount = count
             habit.period = period
+            habit.successPercent = successPercent
         } else {
             let last = habits.map(\.sortOrder).max() ?? -1
-            context.insert(Habit(name: trimmedName, targetCount: count, period: period, createdDay: Day.today, sortOrder: last + 1))
+            let new = Habit(name: trimmedName, targetCount: count, period: period, createdDay: Day.today, sortOrder: last + 1)
+            new.successPercent = successPercent
+            context.insert(new)
         }
         context.saveNow()
         dismiss()
