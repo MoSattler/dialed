@@ -241,6 +241,17 @@ public struct Scoring: Sendable {
         return length
     }
 
+    /// How fast the habit was done the last three times, as a share of the target: the two gaps
+    /// between them against the days from the first to the third. Three times at the target's spacing
+    /// give 100%. With two times done it is the one gap between them; nil with fewer.
+    public func recentRatio(_ history: HabitHistory, today: Int) -> Double? {
+        let lastDone = history.doneDays.filter { $0 <= today }.sorted().suffix(3)
+        guard let first = lastDone.first, let latest = lastDone.last, latest > first, history.ratePerDay > 0 else {
+            return nil
+        }
+        return Double(lastDone.count - 1) / Double(latest - first) / history.ratePerDay
+    }
+
     /// The average of the habits with answers, each counting for at most 100%. Nil when there are none.
     public func overall(_ standings: [Standing]) -> Double? {
         average(standings.map(\.ratio))

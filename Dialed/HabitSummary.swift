@@ -8,6 +8,8 @@ struct HabitSummary {
     let standing: Standing?
     /// Days in a row at the floor or above, measured from the streak's first day.
     let streak: Int
+    /// The pace of the last three times done, as a share of the target. Nil with fewer than two.
+    let recentRatio: Double?
     /// Times done and what the target asks for, over the days that count today.
     let done: Int
     let pace: Double
@@ -25,6 +27,7 @@ struct HabitSummary {
         self.history = history
         standing = scoring.currentStanding(history, today: today)
         streak = scoring.streak(history, today: today)
+        recentRatio = scoring.recentRatio(history, today: today)
         let progress = scoring.progress(history, today: today)
         done = progress.done
         pace = progress.pace
