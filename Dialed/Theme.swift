@@ -36,6 +36,7 @@ enum Theme {
     static let blueOnDark = Color(hex: 0x7FA2FF)
     static let greenOnDark = Color(hex: 0x7ADCC0)
     static let orangeOnDark = Color(hex: 0xF5A25D)
+    static let redOnDark = Color(hex: 0xFF8585)
 
     static func title(_ size: CGFloat) -> Font {
         .system(size: size, weight: .semibold, design: .default)
