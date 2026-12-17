@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.1](https://github.com/MoSattler/dialed/compare/v1.17.0...v1.17.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* Yes on a day already Yes no longer chimes ([8968ca8](https://github.com/MoSattler/dialed/commit/8968ca8b572ffa9aed71fcb104dfa3e3e5020276))
+
 ## [1.17.0](https://github.com/MoSattler/dialed/compare/v1.16.1...v1.17.0) (2026-12-14)
 
 
