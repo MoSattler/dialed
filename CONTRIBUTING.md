@@ -28,6 +28,8 @@ swift test --package-path DialedCore
 |---|---|
 | `DialedCore/` | The scoring rules as a Swift package with no UI: ratio, tiers, streak, overall score, trend. Unit-tested. |
 | `Dialed/` | The SwiftUI app. Data is stored with SwiftData. |
+| `DialedWidget/` | The Home Screen widget: the score gauge, as on Today. |
+| `Shared/` | Code in both the app and the widget: the colours, day numbers, the gauge, and the App Group where the app leaves the habits' answers for the widget. |
 | `Config/` | The version release-please sets, and how a release is signed for App Store Connect. |
 | `scripts/` | `make-icon.swift`, which draws the app icon. |
 | `design/` | The design canvas source and the rules the design assumes. |
@@ -54,6 +56,7 @@ These were open in the design and are now fixed in `DialedCore`:
 - **A streak starts the day a habit is done and lasts while the habit is at its success percentage or more, measured from the streak's first day, over the last 4 weeks at most.** The success percentage is set per habit in the habit form, from 50% to 100% in steps of 5, and starts at 90%. It decides the streak only: the colours and the words Locked in, Dialed in and Building up use the same 90% for every habit. A young streak is judged only by what happened since it started, so a habit at 35% can have one. An old streak follows the same 4 weeks as the percentage. When it ends, the next time done starts a new one. Today, the habit screen and the Score tab show its length, and a dot marks each of its days in the week strip and the 4-week grid. On Today the length sits in a pill whose colour is the share of the target done in the 7 days ending today; an open today counts as not done. While today is open, a grey dot in its box says a rest day would keep the streak.
 - **Today's score shows how it changed in a week.** Above the verdict word, an arrow and a number give the change in points from the score at the end of the day 7 days ago: green and up, or red and down. Nothing shows when it is unchanged or there was no score then.
 - **Monthly targets** are converted with an average month of 30.44 days.
+- **The widget scores the answers itself.** The app saves every habit's answers to an App Group whenever one changes, and the widget works out the score from them, for today and each of the next 7 midnights. So it moves on with the day while the app is closed. Answers synced from another device reach it the next time the app opens.
 - **The reminder is one daily notification** at 21:00 for all habits, not one per habit.
 - **Habits and answers can sync through iCloud**, in the user's private CloudKit database. Sync is off until turned on in Settings, per device. Switching opens the same store with or without CloudKit, so nothing on the phone is lost, and turning it off leaves the copy in iCloud. CloudKit can't keep one answer per habit and day unique, so if two devices answer the same day before syncing, the answer given last counts, and the next answer for that day removes the other. The reminder and the welcome screen stay per device.
 
@@ -69,11 +72,11 @@ Once switched on, [`release.yml`](.github/workflows/release.yml) also builds eac
 
 Everything the workflow signs and uploads with lives in the `app-store` environment's secrets, which only that job can read, and only on `main`. There is no approval step, so merging a release PR uploads it. A distribution certificate can't be limited to one app, but the profile next to it covers only Dialed, and an App Store build can't be installed until it's uploaded. The key has the Developer role, which can upload builds but can't submit them for App Review.
 
-To switch it on, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profile expire after a year, so each year redo steps 2 and 3 and their three secrets.
+To switch it on, once. The distribution certificate and the App Store Connect key from Cabs can be reused. The certificate and profiles expire after a year, so each year redo steps 2 and 3 and their four secrets.
 
 1. In App Store Connect › Apps, add an iOS app named `Dialed: Lasting Change` with the bundle ID `com.mosattler.Daymark`. Plain Dialed is taken on the App Store; the home screen still shows Dialed.
 2. Use the Apple Distribution certificate from Cabs, or in Xcode › Settings › Accounts › Manage Certificates add one, then Control-click it and export it as `Distribution.p12` with a password.
-3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list), turn on iCloud (with CloudKit, and the container `iCloud.com.mosattler.Daymark`) and Push Notifications for the identifier `com.mosattler.Daymark`. Then add an App Store Connect profile for it with that certificate, name it `Daymark App Store` and download it. The Release configuration signs with this profile while archiving, so the app keeps its iCloud entitlements. A profile made before iCloud was turned on has to be made again.
+3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list), add the App Group `group.com.mosattler.Daymark`. Turn on iCloud (with CloudKit, and the container `iCloud.com.mosattler.Daymark`), Push Notifications and App Groups (with that group) for the identifier `com.mosattler.Daymark`. Add the identifier `com.mosattler.Daymark.Widget` for the widget, with App Groups and the same group. Then add an App Store Connect profile for each with that certificate, name them `Daymark App Store` and `Daymark Widget App Store`, and download them. The Release configuration signs with these profiles while archiving, so the app keeps its iCloud entitlements and both keep the App Group. A profile made before a capability was turned on has to be made again.
 4. Use the App Store Connect API key from Cabs, or in App Store Connect › Users and Access › Integrations › App Store Connect API generate a team key with the Developer role and download it. It doesn't expire.
 5. In TestFlight, make Me an internal group with automatic distribution on.
 6. In the repository's Settings › Environments, create an environment named `app-store`, and limit its deployment branches to `main`. Then add its secrets from the folder with the downloaded files:
@@ -88,6 +91,10 @@ To switch it on, once. The distribution certificate and the App Store Connect ke
 
    ```bash
    base64 -i Daymark_App_Store.mobileprovision | gh secret set APP_STORE_PROFILE --env app-store --repo MoSattler/dialed
+   ```
+
+   ```bash
+   base64 -i Daymark_Widget_App_Store.mobileprovision | gh secret set WIDGET_APP_STORE_PROFILE --env app-store --repo MoSattler/dialed
    ```
 
    ```bash

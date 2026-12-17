@@ -34,7 +34,7 @@ Most streaks break the day you miss. Dialed asks something else: are you keeping
 - **Locked in, dialed in or building up.** Each habit shows how much of its pace you kept over the last 4 weeks. At 100% or more it's locked in, from 90% it's dialed in, and below that it's building up.
 - **A streak that survives rest days.** Do a habit once and its streak starts. It grows for as long as you keep 90% of your pace since that day, rest days included; each habit can set its own percentage. A dot marks each of its days.
 - **Know what today is worth.** A habit's page shows where you'd stand if you do it today and if you leave it, the last 4 weeks, and how the number has moved over 12 weeks.
-- **One score for everything.** The gauge on Today averages all your habits. The Score page breaks it down by habit.
+- **One score for everything.** The gauge on Today averages all your habits, and a Home Screen widget shows it too. The Score page breaks it down by habit.
 - **One reminder.** If you want it, one notification at 21:00 reminds you to check in, and the app icon shows how many habits are left to answer today.
 - **Yours alone.** No account, no ads, no tracking. Your habits are stored on your iPhone. If you turn on iCloud sync, they sync through your own iCloud account to your other iPhones.
 

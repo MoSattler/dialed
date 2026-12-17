@@ -365,4 +365,26 @@ final class ScoringTests: XCTestCase {
         let recent = scoring.overallTrend([started], today: today, days: 7)
         XCTAssertEqual(recent.map { $0 != nil }, [false, false, false, true, true, true, true])
     }
+
+    // MARK: Today's score
+
+    func testTodayScoreGivesTheChangeFromAWeekAgo() throws {
+        // Running every day for the last 2 weeks, after 2 weeks without: 14 of 27 today, 8 of 28 at the end of the day a week ago.
+        let running = history(perWeek: 7, doneBackFromYesterday: (0..<28).map { $0 < 14 })
+        let score = try XCTUnwrap(scoring.todayScore([running, HabitHistory(count: 3, per: .week)], today: today))
+        XCTAssertEqual(Scoring.percent(score.overall), 52)
+        XCTAssertEqual(score.change, 52 - 29)
+    }
+
+    func testTodayScoreHasNoChangeWithoutAScoreAWeekAgo() throws {
+        let started = history(perWeek: 7, doneBackFromYesterday: [true, true])
+        XCTAssertEqual(try XCTUnwrap(scoring.todayScore([started], today: today)).change, 0)
+        XCTAssertNil(scoring.todayScore([HabitHistory(count: 3, per: .week)], today: today))
+    }
+
+    func testAHistoryKeepsItsAnswersThroughCoding() throws {
+        let running = history(perWeek: 5, doneBackFromYesterday: spread(20), answeredToday: false)
+        let decoded = try JSONDecoder().decode(HabitHistory.self, from: JSONEncoder().encode(running))
+        XCTAssertEqual(decoded, running)
+    }
 }

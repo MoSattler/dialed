@@ -39,11 +39,12 @@ jobs:
           persist-credentials: false
 
       # From GitHub's "Sign Xcode applications" guide, with the profile where Xcode 16 and later keep profiles.
-      - name: Install the signing certificate and profile
+      - name: Install the signing certificate and profiles
         env:
           DIST_CERT_P12: ${{ secrets.DIST_CERT_P12 }}
           DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
           APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+          WIDGET_APP_STORE_PROFILE: ${{ secrets.WIDGET_APP_STORE_PROFILE }}
         run: |
           keychain="$RUNNER_TEMP/signing.keychain-db"
           keychain_password="$(uuidgen)"
@@ -59,9 +60,10 @@ jobs:
           profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
           mkdir -p "$profiles"
           echo -n "$APP_STORE_PROFILE" | base64 --decode -o "$profiles/dialed-app-store.mobileprovision"
+          echo -n "$WIDGET_APP_STORE_PROFILE" | base64 --decode -o "$profiles/dialed-widget-app-store.mobileprovision"
 
-      # Signed while archiving, with the certificate and profile above, so the app keeps its iCloud
-      # entitlements: an unsigned archive has none, and exporting it would leave sync out.
+      # Signed while archiving, with the certificate and profiles above, so the app keeps its iCloud and App
+      # Group entitlements: an unsigned archive has none, and exporting it would leave sync and the widget out.
       - name: Archive
         run: >-
           xcodebuild archive -project Dialed.xcodeproj -scheme Dialed -configuration Release
