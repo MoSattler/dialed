@@ -67,7 +67,7 @@ struct TodayView: View {
     @State private var isAtTop = true
     /// A short message at the bottom of the screen, shown for two seconds.
     @State private var toast: String?
-    /// Counts Yes answers. Each one clicks, like a dial settling into place, and chimes (`YesSound`).
+    /// Counts new Yes answers. Each one clicks, like a dial settling into place, and chimes (`YesSound`).
     @State private var yesCount = 0
 
     private let scoring = Scoring()
@@ -376,7 +376,8 @@ struct TodayView: View {
     private func answer(_ done: Bool?) {
         guard let current = selection,
               let habit = habits.first(where: { $0.persistentModelID == current.habitID }) else { return }
-        if done == true {
+        // Only a new Yes celebrates: answering Yes again on a day already Yes changes nothing.
+        if done == true, habit.entry(on: current.day)?.done != true {
             yesCount += 1
             YesSound.play()
         }
